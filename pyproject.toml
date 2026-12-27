@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pymss-marine"
+version = "0.0.1"
+description = "Unofficial Python port of the Marine Systems Simulator (MSS)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/Gjacquenot/pyMSS"
+Upstream = "https://github.com/cybergalactic/MSS"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pymss_marine"]
+
+# Keep the upstream submodule out of the source distribution.
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
