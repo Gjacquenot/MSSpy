@@ -1,0 +1,13 @@
+# One entry per upstream file that has been ported.
+# `blob` is the git hash of the upstream file at the time it was ported or last
+# reviewed: git -C upstream/MSS rev-parse HEAD:<source>
+
+[[port]]
+source = "LIBRARY/kinematics/Smtrx.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "6cc5afadcb868b8997b17facb79c87e2a65ed5c8"
+
+[[port]]
+source = "LIBRARY/kinematics/ssa.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "99ba54388a4216a9a5c3fd879098705a11295ba6"

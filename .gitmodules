@@ -1,0 +1,3 @@
+[submodule "upstream/MSS"]
+	path = upstream/MSS
+	url = https://github.com/cybergalactic/MSS
