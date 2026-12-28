@@ -10,6 +10,9 @@ function upstream_loop(folder, file, name, outputs, cut, edits)
   assert(~isempty(stop), '%s: no match for %s', name, cut);
   text = text(1:stop-1);
   header = sprintf('function [%s] = %s()', strjoin(outputs, ', '), name);
+  if isempty(regexp(text, '^function', 'once', 'lineanchors'))
+    text = [header sprintf('\n') text];  % a script, not a function
+  end
   edits = [{'^function[^\n]*', header, '^ *(clearvars|close all);', ''}, edits];
   for i = 1:2:numel(edits)
     text = regexprep(text, edits{i}, edits{i+1}, 'lineanchors', 'dotexceptnewline');
@@ -26,7 +29,7 @@ function record_sim(outdir, folder, craft, script, T_final, step, tables, edits,
   edits = [{'^T_final *= *[0-9]+;', sprintf('T_final = %g;', T_final), ...
             '^ *T_final *= *[0-9]+;', sprintf('T_final = %g;', T_final)}, edits];
   upstream_loop(folder, fullfile(craft, [script '.m']), name, tables, ...
-                '^ *%% PLOTS', edits);
+                '^ *%% +PLOTS', edits);
   rand('reset');
   randn('reset');
   out = cell(1, numel(tables));
@@ -60,6 +63,37 @@ record_sim(outdir, folder, ship, 'SIMsemisub', 120, 20, {'simdata'}, no_menu);
 for flag = 1:2
   edits = [{'ControlFlag *= *controlMethod\(methods\);', sprintf('ControlFlag = %d;', flag)}, no_menu];
   record_sim(outdir, folder, ship, 'SIMmariner', 130, 50, {'simdata'}, edits, sprintf('%d', flag));
+end
+
+ins = fullfile(mss, 'INS');
+no_seed = {'^ *rng\(1\);[^\n]*', ''};
+for flag = 1:2
+  edits = [no_seed, {'^headingFlag *= *1;', sprintf('headingFlag = %d;', flag)}];
+  record_sim(outdir, folder, ins, 'SIMquatMEKF', 1.5, 5, {'simdata'}, edits, sprintf('%d', flag));
+  record_sim(outdir, folder, ins, 'SIMquatObserver', 1.5, 5, {'simdata'}, edits, sprintf('%d', flag));
+end
+record_sim(outdir, folder, ins, 'SIMaidedINSheave', 2, 50, {'simdata', 'posdata'}, ...
+           {'^displayMethod[^\n]*', ''});
+
+% the choices of the two menus
+attitudes = {'compass', 'ahrs'};
+aidings = {'position', 'position_velocity'};
+for i = 1:2
+  for j = 1:2
+    choice = sprintf('attitudeMethod = ''%s''; aidingMethod = ''%s'';', attitudes{i}, aidings{j});
+    record_sim(outdir, folder, ins, 'SIMaidedINSeuler', 1, 50, ...
+               {'navEstimateData', 'attitudeData', 'arsBiasEstimateData', 'positionData'}, ...
+               {'^\[attitudeMethod, aidingMethod\] = displayMethod[^\n]*', choice}, ...
+               sprintf('%d%d', i, j));
+  end
+end
+% attitudeFlag, velFlag, applicationFlag, pseudoFlag
+choices = {[2 0 0 0], [1 1 1 0], [2 1 1 1], [1 0 0 0]};
+for i = 1:numel(choices)
+  choice = sprintf('attitudeFlag = %d; velFlag = %d; applicationFlag = %d; pseudoFlag = %d;', choices{i});
+  record_sim(outdir, folder, ins, 'SIMaidedINSquat', 1, 50, {'simdata', 'posdata'}, ...
+             {'^\[attitudeFlag,velFlag,applicationFlag,pseudoFlag\][^;]*;', choice}, ...
+             sprintf('%d', i));
 end
 
 rmpath(folder);
