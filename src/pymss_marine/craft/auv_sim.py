@@ -4,16 +4,62 @@ Each function runs the loop of the script with the same name and returns a
 dictionary of time histories, with one row per sample and angles in radians.
 The menus of MATLAB become arguments, and the plots are left out.
 
-The noise is drawn from ``rng``; pass a generator for repeatable results.
+The noise, the waves and the ocean currents are drawn from ``rng``; pass a
+generator for repeatable results. The scripts that call ``rng(1)`` use a
+generator seeded with 1 by default.
 """
 
 import numpy as np
+from scipy.linalg import expm
 
 from .._simulation import records, time_vector
-from ..gnc.utils import sat
-from ..library.kinematics import ssa
-from ..library.numerical_methods import rk4
-from .auv import DSRV
+from ..gnc.control import integralSMCheading
+from ..gnc.guidance import ALOS3D, ALOSpsi, Waypoints
+from ..gnc.reference_models import LOSobserver, refModel
+from ..gnc.utils import rangeCheck, sat
+from ..hydro.vessels import loadVessel
+from ..library.currents import oceanCurrents
+from ..library.kinematics import Hmtrx, Rquat, Rzyx, Tquat, euler2q, q2euler, ssa
+from ..library.numerical_methods import invQR, rk4
+from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
+from .auv import DSRV, lauvMarie, npsauv, remus100
+
+_WAVES = {
+    "spectrumType": "JONSWAP",
+    "spreadingFlag": True,
+    "numFreqIntervals": 100,
+    "numDirections": 24,
+}
+
+
+def _current_process(Vc: float, betaVc: float, vD_c: float, name: str) -> tuple:
+    """Return ``(current, parameters)`` of the stochastic ocean current."""
+    speed = np.hypot(Vc, vD_c)
+    gammaVc = np.arctan2(vD_c, Vc)
+    parameters = {
+        "h": 1.0,
+        "mean": [speed, betaVc, gammaVc],
+        "T": [100, 200, 200],
+        "sigma": [0.014 * speed, np.deg2rad(0.5), np.deg2rad(0.1)],
+        "min": [
+            0.5 * speed,
+            betaVc - np.deg2rad(20),
+            max(-np.pi / 2, gammaVc - np.deg2rad(15)),
+        ],
+        "max": [
+            1.5 * speed,
+            betaVc + np.deg2rad(20),
+            min(np.pi / 2, gammaVc + np.deg2rad(15)),
+        ],
+        "id": name,
+    }
+    return (speed, betaVc, gammaVc), parameters
+
+
+def _horizontal_current(R: np.ndarray, nu_c: np.ndarray) -> tuple:
+    """Return ``(Vc, betaVc, vD_c)`` of the current velocity ``nu_c`` in BODY."""
+    v_c_n = R @ nu_c[:3]
+    return np.hypot(v_c_n[0], v_c_n[1]), np.arctan2(v_c_n[1], v_c_n[0]), v_c_n[2]
 
 
 def SIMdsrv(T_final: float = 1000, *, rng=None) -> dict:
@@ -55,4 +101,605 @@ def SIMdsrv(T_final: float = 1000, *, rng=None) -> dict:
         delta_s = delta_s + h * (delta_c - delta_s) / T_delta
         z_int = z_int + h * (z - z_d)
         theta_int = theta_int + h * ssa(theta - theta_d)
+    return data
+
+
+def SIMnpsauv(T_final: float = 1500, ControlFlag: int = 1, *, rng=None) -> dict:
+    """Simulate the Naval Postgraduate School AUV in a stochastic ocean current.
+
+    ``ControlFlag`` selects depth and heading autopilots (1) or 3-D ALOS path
+    following (2). Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
+    ``u_com``, ``x`` (see ``npsauv``), ``Vc``, ``betaVc``, ``vD_c``,
+    ``alos = [y_e, z_e, alpha_c_hat, beta_c_hat]`` and ``current`` (in BODY).
+    """
+    if ControlFlag not in (1, 2):
+        raise ValueError("ControlFlag must be 1 or 2")
+    rng = np.random.default_rng() if rng is None else rng
+    h = 0.05
+    wpt = Waypoints(
+        x=[0, 50, 100, 0, 100, 200, 400],
+        y=[0, 200, 600, 950, 1300, 1800, 2200],
+        z=[0, 10, 100, 200, 200, 200, 150],
+    )
+    psi = np.arctan2(wpt.y[1] - wpt.y[0], wpt.x[1] - wpt.x[0])
+    U = 1
+    theta_d = q_d = r_d = a_d = 0.0
+    psi_d = psi
+
+    current, current_parameters = _current_process(
+        0.3, np.deg2rad(20), 0.1, "SIMnpsauv"
+    )
+
+    n, n_d = 1000.0, 1300
+    x = np.zeros(17)
+    x[0], x[11], x[16] = U, psi, n
+
+    _, _, M, B_delta = npsauv()
+    W = np.diag([5, 5, 1, 1])
+    B_pseudo = invQR(W) @ B_delta.T @ invQR(B_delta @ invQR(W) @ B_delta.T)
+
+    psi_step, z_step = np.deg2rad(-40), 30
+    z_int = theta_int = psi_int = 0.0
+    z_d = 0.0
+    wn_d_z, Kp_z, T_z, k_grad = 0.02, 0.1, 100, 0.1
+    zeta_d_psi, wn_d_psi, r_max = 1.0, 0.05, np.deg2rad(10.0)
+
+    Omega_n = np.array([0.6, 1.0])  # pitch and yaw
+    Zeta = np.array([0.8, 0.8])
+    M_control = np.array([M[4, 4], M[5, 5]])
+    Kp = M_control * Omega_n**2
+    Kd = M_control * (2 * Zeta * Omega_n)
+    Ki = (1 / 10) * Kp * Omega_n
+
+    Delta_h = Delta_v = 20
+    gamma_h = gamma_v = 0.001
+    M_theta, R_switch, K_f = np.deg2rad(20), 5, 0.4
+
+    currents, guidance = oceanCurrents(rng), ALOS3D()
+    data = records(
+        time_vector(T_final, h),
+        z_d=1,
+        theta_d=1,
+        psi_d=1,
+        r_d=1,
+        u_com=5,
+        x=17,
+        Vc=1,
+        betaVc=1,
+        vD_c=1,
+        alos=4,
+        current=3,
+    )
+    for i, t in enumerate(data["time"]):
+        u, _, w, _, q, r = x[:6]
+        xn, yn, zn, phi, theta, psi = x[6:12]
+        n = x[16]
+
+        nu_c, _ = currents(
+            *current, x[9:12], x[3:6], "stochastic", current_parameters, t
+        )
+        Vc, betaVc, vD_c = _horizontal_current(Rzyx(phi, theta, psi), nu_c)
+        data["current"][i] = nu_c[:3]
+
+        if ControlFlag == 1:
+            z_ref = z_step if t > 200 else 10
+            sigma = (
+                -u * np.sin(theta)
+                + w * np.cos(theta)
+                + Kp_z * ((zn - z_d) + (1 / T_z) * z_int)
+            )
+            if abs(w / u) > 0.176:
+                gradJ = -(u * np.cos(theta) + w * np.sin(theta))
+            else:
+                gradJ = -np.sign(u)
+            theta_d = theta_d - h * k_grad * gradJ * sigma
+            z_d = np.exp(-h * wn_d_z) * z_d + (1 - np.exp(-h * wn_d_z)) * z_ref
+            psi_ref = psi_step if t > 200 else 0.0
+            psi_d, r_d, a_d = refModel(
+                psi_d, r_d, a_d, psi_ref, r_max, zeta_d_psi, wn_d_psi, h, True
+            )
+        else:
+            psi_ref, theta_ref, *errors = guidance(
+                xn,
+                yn,
+                zn,
+                Delta_h,
+                Delta_v,
+                gamma_h,
+                gamma_v,
+                M_theta,
+                h,
+                R_switch,
+                wpt,
+            )
+            theta_d, q_d = LOSobserver(theta_d, q_d, theta_ref, h, K_f)
+            psi_d, r_d = LOSobserver(psi_d, r_d, psi_ref, h, K_f)
+            r_d = sat(r_d, r_max)
+            data["alos"][i] = errors
+
+        tau5 = -Kp[0] * ssa(theta - theta_d) - Kd[0] * (q - q_d) - Ki[0] * theta_int
+        tau6 = -Kp[1] * ssa(psi - psi_d) - Kd[1] * (r - r_d) - Ki[1] * psi_int
+        if n < n_d:
+            n = n + 1
+        u_com = np.append((1 / u**2) * B_pseudo @ [tau5, tau6], n)
+        u_com = sat(u_com, [*[np.deg2rad(20)] * 4, 1500])
+
+        for name, value in (
+            ("z_d", z_d),
+            ("theta_d", theta_d),
+            ("psi_d", psi_d),
+            ("r_d", r_d),
+            ("u_com", u_com),
+            ("x", x),
+            ("Vc", Vc),
+            ("betaVc", betaVc),
+            ("vD_c", vD_c),
+        ):
+            data[name][i] = value
+
+        x = rk4(lambda x, *a: npsauv(x, *a)[0], h, x, u_com, Vc, betaVc, vD_c)
+        z_int = z_int + h * (zn - z_d)
+        theta_int = theta_int + h * ssa(theta - theta_d)
+        psi_int = psi_int + h * ssa(psi - psi_d)
+    return data
+
+
+def _remus100_with_waves(x, ui, Vc, betaVc, vD_c, tau_wave):
+    """Add the wave loads at CO through the mass matrix of the REMUS 100."""
+    xdot, _, M = remus100(x, ui, Vc, betaVc, vD_c)
+    xdot[:6] = xdot[:6] + np.linalg.solve(M, tau_wave)
+    return xdot
+
+
+def SIMremus100(
+    T_final: float = 1400,
+    ControlFlag: int = 4,
+    KinematicsFlag: int = 2,
+    Hs: float = 1.0,
+    w0: float = 1.5,
+    beta_wave: float = np.deg2rad(140),
+    Vc: float = 0.5,
+    betaVc: float = np.deg2rad(30),
+    vD_c: float = 0.1,
+    currentModel: str = "stochastic",
+    *,
+    rng=None,
+) -> dict:
+    """Simulate the REMUS 100 AUV in waves and ocean currents.
+
+    ``ControlFlag``: depth control with PID (1) or sliding mode (2) heading
+    control, 2.5-D ALOS (3) or 3-D ALOS (4) path following. ``KinematicsFlag``:
+    Euler angles (1) or unit quaternions (2). ``Hs = 0`` is calm water.
+
+    Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``, ``Vc``,
+    ``betaVc``, ``vD_c``, ``ui``, ``x``, ``alos = [y_e, z_e, alpha_c_hat,
+    beta_c_hat]``, ``current`` (in BODY) and, with waves, ``tau_wave1``,
+    ``tau_wave2`` and ``waveElevation``.
+    """
+    if ControlFlag not in (1, 2, 3, 4):
+        raise ValueError("ControlFlag must be 1, 2, 3 or 4")
+    if KinematicsFlag not in (1, 2):
+        raise ValueError("KinematicsFlag must be 1 or 2")
+    rng = np.random.default_rng(1) if rng is None else rng
+    h = 0.05
+    RAO_update_period = 0.1
+
+    waveModel = None
+    initialDepth = 0.0
+    if Hs > 0:
+        vessel = loadVessel("remus100.mat")
+        H_wave = Hmtrx(vessel["r_bG"])
+        initialDepth = float(vessel["main"]["submergenceDepth"])
+        environment = {"Hs": Hs, "w0": w0, "beta_wave": beta_wave} | _WAVES
+        environment, waveModel = waveInitialization(vessel, environment, rng=rng)
+
+    wpt = Waypoints(
+        x=[0, -20, -100, 0, 200, 200, 400],
+        y=[0, 200, 600, 950, 1300, 1800, 2200],
+        z=[initialDepth, 10, 100, 100, 50, 50, 50],
+    )
+    zn = initialDepth
+    psi = np.arctan2(wpt.y[1] - wpt.y[0], wpt.x[1] - wpt.x[0])
+    U = 1
+    theta_d = q_d = r_d = a_d = 0.0
+    psi_d = psi
+
+    attitude = [0, 0, psi] if KinematicsFlag == 1 else euler2q(0, 0, psi)
+    x = np.concatenate(([U, 0, 0, 0, 0, 0, 0, 0, zn], attitude))
+
+    current, current_parameters = _current_process(Vc, betaVc, vD_c, "SIMremus100")
+
+    n_max, n_rate = 1525, 0.1
+    n_p, n_d = 1000.0, 1300
+    delta_max, z_max = np.deg2rad(20), 100
+    psi_step, z_step = np.deg2rad(-60), 30
+    z_int = theta_int = psi_int = 0.0
+    z_d, zdot_d, a_d_z = zn, 0.0, 0.0
+    Kp_z, T_z, k_grad = 0.1, 100, 0.1
+
+    Mauv = remus100()[2]
+    w_theta = 0.8
+    Kp_theta = Mauv[4, 4] * w_theta**2
+    Kd_theta = Mauv[4, 4] * 2 * 0.8 * w_theta
+    Ki_theta = Kp_theta * w_theta / 10
+    wn_d_z, w_max, theta_max = 0.05, 3.0, np.deg2rad(30.0)
+
+    K_yaw, T_yaw = 5 / 20, 1
+    zeta_d_psi, wn_d_psi, r_max = 1.0, 0.1, np.deg2rad(5.0)
+    lambda_, phi_b = 0.1, 0.1
+    K_d, K_sigma = (0.5, 0) if ControlFlag == 1 else (0, 0.05)
+
+    Delta_h = Delta_v = 20
+    gamma_h = gamma_v = 0.001
+    M_theta, R_switch = np.deg2rad(20), 5
+    K_f_psi, K_f_theta = 0.2, 0.5
+
+    rangeCheck(n_d, 0, n_max)
+    rangeCheck(z_step, 0, z_max)
+    rangeCheck(U, 0, 5)
+
+    currents, smc = oceanCurrents(rng), integralSMCheading()
+    alos2D, alos3D = ALOSpsi(), ALOS3D()
+    waves = {"tau_wave1": 6, "tau_wave2": 6, "waveElevation": 1}
+    data = records(
+        time_vector(T_final, h),
+        z_d=1,
+        theta_d=1,
+        psi_d=1,
+        r_d=1,
+        Vc=1,
+        betaVc=1,
+        vD_c=1,
+        ui=3,
+        x=x.size,
+        alos=4,
+        current=3,
+        **(waves if waveModel is not None else {}),
+    )
+    tau_wave = np.zeros(6)
+    nextRAOtime = 0.0
+    for i, t in enumerate(data["time"]):
+        u, v, w, _, q, r = x[:6]
+        xn, yn, zn = x[6:9]
+        if KinematicsFlag == 1:
+            phi, theta, psi = x[9:12]
+            R = Rzyx(phi, theta, psi)
+        else:
+            phi, theta, psi = q2euler(x[9:13])
+            R = Rquat(x[9:13])
+
+        nu_c, _ = currents(
+            *current,
+            x[9:],
+            x[3:6],
+            currentModel,
+            current_parameters,
+            t,
+        )
+        Vc, betaVc, vD_c = _horizontal_current(R, nu_c)
+        data["current"][i] = nu_c[:3]
+
+        if ControlFlag in (1, 2):
+            z_ref, psi_ref = (z_step, psi_step) if t > 200 else (10, 0.0)
+            delta_s = (
+                -Kp_theta * ssa(theta - theta_d)
+                - Kd_theta * (q - q_d)
+                - Ki_theta * theta_int
+            )
+            delta_s = sat(delta_s, delta_max)
+            sigma = (
+                -u * np.sin(theta)
+                + w * np.cos(theta)
+                - zdot_d
+                + Kp_z * ((zn - z_d) + z_int / T_z)
+            )
+            if abs(w / u) > 0.176:
+                gradJ = -(u * np.cos(theta) + w * np.sin(theta))
+            else:
+                gradJ = -np.sign(u)
+            theta_d = sat(theta_d - h * k_grad * gradJ * sigma, theta_max)
+            delta_r = smc(
+                psi,
+                r,
+                psi_d,
+                r_d,
+                a_d,
+                K_d,
+                K_sigma,
+                lambda_,
+                phi_b,
+                K_yaw,
+                T_yaw,
+                h,
+            )
+            delta_r = sat(delta_r, delta_max)
+            psi_d, r_d, a_d = refModel(
+                psi_d, r_d, a_d, psi_ref, r_max, zeta_d_psi, wn_d_psi, h, True
+            )
+        elif ControlFlag == 3:
+            delta_s = (
+                -Kp_theta * ssa(theta - theta_d)
+                - Kd_theta * (q - q_d)
+                - Ki_theta * theta_int
+            )
+            delta_s = sat(delta_s, delta_max)
+            delta_r = smc(
+                psi, r, psi_d, r_d, a_d, K_d, K_sigma, 1, phi_b, K_yaw, T_yaw, h
+            )
+            delta_r = sat(delta_r, delta_max)
+            psi_ref, _, _, k_active = alos2D(xn, yn, Delta_h, gamma_h, h, R_switch, wpt)
+            z_ref = wpt.z[k_active]
+            sigma = (
+                -u * np.sin(theta)
+                + w * np.cos(theta)
+                - zdot_d
+                + Kp_z * ((zn - z_d) + (1 / T_z) * z_int)
+            )
+            gradJ = -(u * np.cos(theta) + w * np.sin(theta))
+            theta_d = sat(theta_d - h * k_grad * gradJ * sigma, theta_max)
+            psi_d, r_d = LOSobserver(psi_d, r_d, psi_ref, h, K_f_psi)
+            r_d = sat(r_d, r_max)
+        else:
+            delta_r = smc(
+                psi, r, psi_d, r_d, a_d, K_d, K_sigma, 1, phi_b, K_yaw, T_yaw, h
+            )
+            delta_r = sat(delta_r, delta_max)
+            delta_s = (
+                -Kp_theta * ssa(theta - theta_d)
+                - Kd_theta * (q - q_d)
+                - Ki_theta * theta_int
+            )
+            delta_s = sat(delta_s, delta_max)
+            psi_ref, theta_ref, *errors = alos3D(
+                xn,
+                yn,
+                zn,
+                Delta_h,
+                Delta_v,
+                gamma_h,
+                gamma_v,
+                M_theta,
+                h,
+                R_switch,
+                wpt,
+            )
+            theta_d, q_d = LOSobserver(theta_d, q_d, theta_ref, h, K_f_theta)
+            psi_d, r_d = LOSobserver(psi_d, r_d, psi_ref, h, K_f_psi)
+            r_d = sat(r_d, r_max)
+            data["alos"][i] = errors
+
+        n_p = sat(n_p + sat(n_d - n_p, n_rate), n_max)
+        ui = np.array([delta_r, -delta_s, n_p])
+        for name, value in (
+            ("z_d", z_d),
+            ("theta_d", theta_d),
+            ("psi_d", psi_d),
+            ("r_d", r_d),
+            ("Vc", Vc),
+            ("betaVc", betaVc),
+            ("vD_c", vD_c),
+            ("ui", ui),
+            ("x", x),
+        ):
+            data[name][i] = value
+
+        if waveModel is not None:
+            updateTime = t + 10 * np.spacing(max(1, t))
+            if updateTime >= nextRAOtime:
+                tau_wave1_CG, waveElevation, waveModel = waveForceRAO(
+                    t,
+                    waveModel,
+                    np.hypot(u, v),
+                    psi,
+                    environment["beta_wave"],
+                    zn,
+                )
+                tau_wave2_CG, waveModel = waveDriftRAO(
+                    waveModel, psi, environment["beta_wave"], zn
+                )
+                tau_wave1 = H_wave.T @ tau_wave1_CG
+                tau_wave2 = H_wave.T @ tau_wave2_CG
+                tau_wave = tau_wave1 + tau_wave2
+                nextRAOtime = (
+                    np.floor(updateTime / RAO_update_period) + 1
+                ) * RAO_update_period
+            data["tau_wave1"][i] = tau_wave1
+            data["tau_wave2"][i] = tau_wave2
+            data["waveElevation"][i] = waveElevation
+
+        if KinematicsFlag == 1:
+            x = rk4(_remus100_with_waves, h, x, ui, Vc, betaVc, vD_c, tau_wave)
+        else:
+            xdot = _remus100_with_waves(x, ui, Vc, betaVc, vD_c, tau_wave)
+            quat = x[9:13].copy()
+            x = x.copy()
+            x[:6] = x[:6] + h * xdot[:6]
+            x[6:9] = x[6:9] + h * Rquat(quat) @ x[:3]
+            quat = expm(Tquat(x[3:6]) * h) @ quat
+            x[9:13] = quat / np.linalg.norm(quat)
+
+        e_z = zn - z_d
+        if (
+            ControlFlag == 4
+            or abs(theta_d) < theta_max
+            or np.sign(e_z) != np.sign(theta_d)
+        ):
+            z_int = z_int + h * e_z
+        theta_int = theta_int + h * ssa(theta - theta_d)
+        psi_int = psi_int + h * ssa(psi - psi_d)
+        if ControlFlag <= 3:
+            z_d, zdot_d, a_d_z = refModel(
+                z_d, zdot_d, a_d_z, z_ref, w_max, 1.0, wn_d_z, h, False
+            )
+    return data
+
+
+def SIMlauvMarie(
+    T_final: float = 1000,
+    ControlFlag: int = 1,
+    Hs: float = 0.3,
+    w0: float = 2.7,
+    beta_wave: float = np.deg2rad(140),
+    Vc: float = 0.3,
+    betaVc: float = np.deg2rad(20),
+    vD_c: float = 0.1,
+    *,
+    rng=None,
+) -> dict:
+    """Simulate the LAUV Marie in waves and a stochastic ocean current.
+
+    ``ControlFlag`` selects depth and heading autopilots (1) or 3-D ALOS path
+    following (2). Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
+    ``tau``, ``x = [nu, eta]``, ``Vc``, ``betaVc``, ``vD_c``, ``tau_wave1``,
+    ``tau_wave2``, ``waveElevation``, ``alos = [y_e, z_e, alpha_c_hat,
+    beta_c_hat]`` and ``current`` (in BODY).
+    """
+    if ControlFlag not in (1, 2):
+        raise ValueError("ControlFlag must be 1 or 2")
+    if not Hs > 0:
+        raise ValueError("Hs must be positive")
+    rng = np.random.default_rng(1) if rng is None else rng
+    h = 0.05
+    wpt = Waypoints(
+        x=[0, 50, 100, 0, 100, 200, 400],
+        y=[0, 200, 600, 950, 1300, 1800, 2200],
+        z=[0, 10, 100, 200, 200, 200, 150],
+    )
+    psi = np.arctan2(wpt.y[1] - wpt.y[0], wpt.x[1] - wpt.x[0])
+    U = 1
+    theta_d = q_d = r_d = a_d = 0.0
+    psi_d = psi
+    x = np.zeros(12)
+    x[0], x[11] = U, psi
+
+    current, current_parameters = _current_process(Vc, betaVc, vD_c, "SIMlauvMarie")
+
+    environment = {"Hs": Hs, "w0": w0, "beta_wave": beta_wave} | _WAVES
+    RAO_update_period = 0.1
+    model = lauvMarie()
+    vessel = model(x, np.zeros(6), Vc, betaVc, vD_c, w0)[1]
+    environment, waveModel = waveInitialization(vessel, environment, rng=rng)
+
+    psi_step, z_step = np.deg2rad(-40), 30
+    z_int = theta_int = psi_int = 0.0
+    z_d = zdot_d = 0.0
+    wn_d_z, Kp_z, T_z, k_grad = 0.02, 0.1, 100, 0.1
+    zeta_d_psi, wn_d_psi, r_max = 1.0, 0.05, np.deg2rad(10.0)
+
+    wn_theta, zeta_theta = (0.8, 1.0) if ControlFlag == 2 else (0.6, 0.8)
+    Omega_n = np.array([wn_theta, 1.0])  # pitch and yaw
+    Zeta = np.array([zeta_theta, 0.8])
+    M_control = np.array([vessel["M"][4, 4], vessel["M"][5, 5]])
+    Kp = M_control * Omega_n**2
+    Kd = M_control * (2 * Zeta * Omega_n)
+    Ki = (1 / 10) * Kp * Omega_n
+
+    Delta_h = Delta_v = 20
+    gamma_h = gamma_v = 0.001
+    M_theta, R_switch, K_f = np.deg2rad(20), 5, 0.4
+
+    currents, guidance = oceanCurrents(rng), ALOS3D()
+    data = records(
+        time_vector(T_final, h),
+        z_d=1,
+        theta_d=1,
+        psi_d=1,
+        r_d=1,
+        tau=6,
+        x=12,
+        Vc=1,
+        betaVc=1,
+        vD_c=1,
+        tau_wave1=6,
+        tau_wave2=6,
+        waveElevation=1,
+        alos=4,
+        current=3,
+    )
+    nextRAOtime = 0.0
+    for i, t in enumerate(data["time"]):
+        u, v, w, _, q, r = x[:6]
+        xn, yn, zn, phi, theta, psi = x[6:12]
+
+        nu_c, _ = currents(
+            *current, x[9:12], x[3:6], "stochastic", current_parameters, t
+        )
+        Vc, betaVc, vD_c = _horizontal_current(Rzyx(phi, theta, psi), nu_c)
+        data["current"][i] = nu_c[:3]
+
+        if ControlFlag == 1:
+            z_ref = z_step if t > 200 else 1
+            zdot_d = wn_d_z * (z_ref - z_d)
+            sigma = (
+                -u * np.sin(theta)
+                + w * np.cos(theta)
+                - zdot_d
+                + Kp_z * ((zn - z_d) + (1 / T_z) * z_int)
+            )
+            if abs(w / u) > 0.176:
+                gradJ = -(u * np.cos(theta) + w * np.sin(theta))
+            else:
+                gradJ = -np.sign(u)
+            theta_d = theta_d - h * k_grad * gradJ * sigma
+            z_d = np.exp(-h * wn_d_z) * z_d + (1 - np.exp(-h * wn_d_z)) * z_ref
+            psi_ref = psi_step if t > 200 else 0.0
+            psi_d, r_d, a_d = refModel(
+                psi_d, r_d, a_d, psi_ref, r_max, zeta_d_psi, wn_d_psi, h, True
+            )
+        else:
+            psi_ref, theta_ref, *errors = guidance(
+                xn,
+                yn,
+                zn,
+                Delta_h,
+                Delta_v,
+                gamma_h,
+                gamma_v,
+                M_theta,
+                h,
+                R_switch,
+                wpt,
+            )
+            theta_d, q_d = LOSobserver(theta_d, q_d, theta_ref, h, K_f)
+            psi_d, r_d = LOSobserver(psi_d, r_d, psi_ref, h, K_f)
+            r_d = sat(r_d, r_max)
+            data["alos"][i] = errors
+
+        tau5 = -Kp[0] * ssa(theta - theta_d) - Kd[0] * (q - q_d) - Ki[0] * theta_int
+        tau6 = -Kp[1] * ssa(psi - psi_d) - Kd[1] * (r - r_d) - Ki[1] * psi_int
+        tau = np.array([20, 0, 0, 0, tau5, tau6])
+
+        updateTime = t + 10 * np.spacing(max(1, t))
+        if updateTime >= nextRAOtime:
+            tau_wave1, waveElevation, waveModel = waveForceRAO(
+                t, waveModel, np.hypot(u, v), psi, environment["beta_wave"], zn
+            )
+            tau_wave2, waveModel = waveDriftRAO(
+                waveModel, psi, environment["beta_wave"], zn
+            )
+            nextRAOtime = (
+                np.floor(updateTime / RAO_update_period) + 1
+            ) * RAO_update_period
+
+        for name, value in (
+            ("z_d", z_d),
+            ("theta_d", theta_d),
+            ("psi_d", psi_d),
+            ("r_d", r_d),
+            ("tau", tau),
+            ("x", x),
+            ("Vc", Vc),
+            ("betaVc", betaVc),
+            ("vD_c", vD_c),
+            ("tau_wave1", tau_wave1),
+            ("tau_wave2", tau_wave2),
+            ("waveElevation", waveElevation),
+        ):
+            data[name][i] = value
+
+        tau_ext = tau + tau_wave1 + tau_wave2
+        x = rk4(lambda x, *a: model(x, *a)[0], h, x, tau_ext, Vc, betaVc, vD_c, w0)
+        z_int = z_int + h * (zn - z_d)
+        theta_int = theta_int + h * ssa(theta - theta_d)
+        psi_int = psi_int + h * ssa(psi - psi_d)
     return data

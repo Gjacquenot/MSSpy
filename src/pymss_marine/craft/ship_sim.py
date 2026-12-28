@@ -9,6 +9,7 @@ results.
 """
 
 import numpy as np
+from scipy.optimize import minimize
 
 from .._simulation import records, time_vector
 from ..gnc.allocation import allocPseudoinverse
@@ -21,6 +22,7 @@ from ..library.kinematics import Hmtrx, Rzyx, eulerang, ssa
 from ..library.modeling import thrConfig
 from ..library.numerical_methods import euler2, invQR, rk4
 from ..library.signal_filters import lowPassFilter
+from ..library.wave_response import waveInitialization, waveMotionRAO
 from .semisub import rig
 from .ship import (
     Lcontainer,
@@ -30,6 +32,7 @@ from .ship import (
     mariner,
     navalvessel,
     northernClipper,
+    osv,
     tanker,
     zeefakkel,
 )
@@ -453,4 +456,149 @@ def SIMsemisub(T_final: float = 200, *, rng=None) -> dict:
         J = eulerang(*eta[3:6])[0]
         nu_CG = nu_CG + h * nudot_CG
         eta_CG = eta_CG + h * J @ nu_CG
+    return data
+
+
+def _optimalAlloc(tau, lb, ub, previous, l_x, l_y, K_thr, h) -> np.ndarray:
+    """Allocate ``tau`` to the azimuth angles and squared propeller speeds.
+
+    Return ``[alpha; u]`` minimizing Fossen's (2027, Section 15.1.4) cost within
+    the bounds and rate limits. SLSQP replaces the SQP of ``fmincon``.
+    """
+    rate_max = np.array([0.3, 0.3, 0.1, 0.1, 0.1, 0.1])
+    lb, ub = lb.copy(), ub.copy()
+    lb[:6] = np.maximum(lb[:6], previous - h * rate_max)
+    ub[:6] = np.minimum(ub[:6], previous + h * rate_max)
+
+    thrust_max = np.diag(K_thr)
+    force_max = np.sum(thrust_max)
+    tau_scale = np.array([force_max, force_max, np.hypot(l_x, l_y) @ thrust_max])
+    tau_scaled = tau / tau_scale
+
+    def tau_thr(q):
+        T_thr = thrConfig(["T", "T", q[0], q[1]], l_x, l_y)
+        return (T_thr @ (K_thr @ q[2:6])) / tau_scale
+
+    def cost(x):
+        delta = x[:6] - previous
+        return (
+            np.sum(x[2:6] ** 2)
+            + 1000 * np.sum(x[6:] ** 2)
+            + np.sum(delta[:2] ** 2)
+            + 0.1 * np.sum(delta[2:] ** 2)
+        )
+
+    # The previous command and its slack are a feasible start
+    x0 = np.concatenate((previous, tau_scaled - tau_thr(previous)))
+    solution = minimize(
+        cost,
+        x0,
+        method="SLSQP",
+        bounds=list(zip(lb, ub, strict=True)),
+        constraints={
+            "type": "eq",
+            "fun": lambda x: tau_thr(x[:6]) + x[6:] - tau_scaled,
+        },
+        options={"ftol": 1e-12, "maxiter": 100},
+    ).x
+
+    if np.all(np.isfinite(solution[:6])):
+        candidate = np.clip(solution[:6], lb[:6], ub[:6])
+        slack = tau_scaled - tau_thr(candidate)
+        if cost(np.concatenate((candidate, slack))) <= cost(x0):
+            return candidate
+    return previous
+
+
+def SIMosv(T_final: float = 180, ALLOC: int = 1, *, rng=None) -> dict:
+    """Dynamic positioning of the offshore supply vessel with four thrusters.
+
+    ``ALLOC`` selects the pseudoinverse with fixed azimuth angles (0) or optimal
+    allocation (1). The waves add wave-frequency motion to the low-frequency
+    motion of the model; their phases are drawn from ``rng``, by default a
+    generator seeded with 1.
+
+    Fields: ``time``, ``eta``, ``nu``, ``ui = [n1, n2, n3, n4, alpha3,
+    alpha4]``, ``eta_WF``, ``nu_WF``, ``eta_total`` and ``nu_total``.
+    """
+    if ALLOC not in (0, 1):
+        raise ValueError("ALLOC must be 0 or 1")
+    rng = np.random.default_rng(1) if rng is None else rng
+    alpha_fixed = np.deg2rad([-60, 60])
+    h = 0.05
+    Vc, betaVc = 0.5, np.deg2rad(-140)
+    environment = {
+        "spectrumType": "JONSWAP",
+        "w0": 1.0,
+        "Hs": 2.5,
+        "spreadingFlag": False,
+        "numFreqIntervals": 100,
+        "numDirections": 1,
+    }
+    beta_wave = np.deg2rad(130)
+    omega_powerBased = environment["w0"] / 0.8772
+
+    model = osv()
+    _, _, M, thrusters, vessel = model(omega_powerBased=omega_powerBased)
+    # The coordinate origin is that of the model: midships on the design waterline
+    r_CO_CG = -np.ravel(vessel["main"]["CG"])
+    K_max = np.diag(np.ravel(thrusters["K_max"]))
+    n_max = np.ravel(thrusters["n_max"])
+    l_x, l_y = np.ravel(thrusters["l_x"]), np.ravel(thrusters["l_y"])
+    T_thr = thrConfig(["T", "T", *alpha_fixed], l_x, l_y)
+
+    az_max = np.deg2rad(60)
+    lb = np.array([-az_max, -az_max, -1, -1, -1, -1, -np.inf, -np.inf, -np.inf])
+    ub = -lb
+    command = np.concatenate((np.deg2rad([-28, 28]), np.zeros(4)))
+
+    wn = np.diag([0.30, 0.30, 0.30])
+    zeta = np.diag([0.50, 0.50, 1.00])
+    T_f = 30
+    eta = np.array([5, 5, 0, np.deg2rad(5), np.deg2rad(2), 0])
+    nu = np.zeros(6)
+    x = np.concatenate((nu, eta))
+
+    controller = PIDnonlinearMIMO()
+    data = records(time_vector(T_final, h), eta=6, nu=6, ui=6)
+    for i, t in enumerate(data["time"]):
+        eta_ref = np.array([0, 0, np.deg2rad(40) if t > 50 else 0])
+        tau = controller(eta, nu, eta_ref, M, wn, zeta, T_f, h)
+
+        if ALLOC == 0:
+            alpha_c = alpha_fixed
+            u_c = allocPseudoinverse(K_max, T_thr, np.eye(4), tau[[0, 1, 5]])
+            u_c = sat(u_c, 1)
+        else:
+            command = _optimalAlloc(tau[[0, 1, 5]], lb, ub, command, l_x, l_y, K_max, h)
+            alpha_c, u_c = command[:2], command[2:]
+        u_c = n_max**2 * u_c
+        n_c = np.sign(u_c) * np.sqrt(np.abs(u_c))
+        ui = np.concatenate((n_c, alpha_c))
+
+        data["eta"][i] = eta
+        data["nu"][i] = nu
+        data["ui"][i] = ui
+        x = rk4(lambda x, *a: model(x, *a)[0], h, x, ui, Vc, betaVc, omega_powerBased)
+        nu, eta = x[:6], x[6:]
+
+    eta_WF = np.zeros_like(data["eta"])
+    nu_WF = np.zeros_like(data["nu"])
+    _, waveModel = waveInitialization(vessel, environment, "motion", rng=rng)
+    Hinv = Hmtrx(r_CO_CG)
+    for i, t in enumerate(data["time"]):
+        eta, nu = data["eta"][i], data["nu"][i]
+        eta_WF_CG, nu_WF_CG, _, _, waveModel = waveMotionRAO(
+            t, waveModel, nu[0], eta[5], beta_wave
+        )
+        J = eulerang(*eta[3:])[0]
+        eta_WF[i] = J @ Hinv @ eta_WF_CG
+        nu_WF[i] = Hinv @ nu_WF_CG
+
+    data.update(
+        eta_WF=eta_WF,
+        nu_WF=nu_WF,
+        eta_total=data["eta"] + eta_WF,
+        nu_total=data["nu"] + nu_WF,
+    )
     return data
