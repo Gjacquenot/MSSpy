@@ -11,6 +11,27 @@ from pymss_marine.gnc.paths import PiecewisePolynomial
 DATA = Path(__file__).parent / "golden" / "data"
 
 
+class FakeRng:
+    """The same deterministic numbers as tests/golden/stubs/rand.m and randn.m."""
+
+    def __init__(self):
+        self.k = 0
+
+    def _sequence(self, size):
+        count = 1 if size is None else int(np.prod(size))
+        values = np.mod(
+            np.arange(self.k + 1, self.k + count + 1) * 0.6180339887498949, 1
+        )
+        self.k += count
+        return values[0] if size is None else values.reshape(size)
+
+    def random(self, size=None):
+        return self._sequence(size)
+
+    def standard_normal(self, size=None):
+        return 4 * (self._sequence(size) - 0.5)
+
+
 def load(name):
     return json.loads((DATA / f"{name}.json").read_text())
 
@@ -40,6 +61,8 @@ def assert_matches(actual, expected):
     expected = np.asarray(expected, dtype=float)  # null becomes NaN
     if expected.ndim == 0 and np.size(actual) == 1:
         actual = np.squeeze(actual)  # MATLAB has no 1-element vectors
+    if np.ndim(actual) > expected.ndim and np.squeeze(actual).shape == expected.shape:
+        actual = np.squeeze(actual)  # an (n, 1) matrix is recorded as a vector
     assert np.shape(actual) == expected.shape
     np.testing.assert_allclose(actual, expected, rtol=1e-9, atol=1e-9)
 

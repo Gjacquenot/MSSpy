@@ -84,3 +84,4 @@ record(outdir, 'llh2flat', 3, split(cellfun(@(v) [v origin], llh, 'UniformOutput
 
 run(fullfile(root, 'tests', 'golden', 'generate_library.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_gnc.m'));
+run(fullfile(root, 'tests', 'golden', 'generate_environment.m'));

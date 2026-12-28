@@ -411,3 +411,78 @@ blob = "753d4ad444b83cac2f6adbd5dd52249cf10f10a8"
 source = "GNC/EKF_5states.m"
 target = "src/pymss_marine/gnc/navigation.py"
 blob = "b598ac56265fcbb5fda3f9dce785ac5679c6ef14"
+
+[[port]]
+source = "LIBRARY/environment/blendermann94.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "4ff946391c5d18a23ac25d61e020d02d67b2d751"
+
+[[port]]
+source = "LIBRARY/environment/isherwood72.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "9027696d747c2dfdbe59dcba04fb5f56ec6ba1a8"
+
+[[port]]
+source = "LIBRARY/environment/hs2vw.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "610b6aa1b26f0d0a0f02e7d7fb8c69abbeed10cb"
+
+[[port]]
+source = "LIBRARY/environment/vw2hs.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "a5cbbe30c35176cde1d8ce485e20f9351c27fea8"
+
+[[port]]
+source = "LIBRARY/environment/encounter.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "751130fc1a07e6670d59d1efc27059b1a59a7a69"
+
+[[port]]
+source = "LIBRARY/environment/waveSpectrum.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "6b1d27efc1be4f04488a8cd408acd617b32ea811"
+
+[[port]]
+source = "LIBRARY/environment/torsetSpectrum.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "c3a49e2f03bbea6640ba810c4d1241d964e58616"
+
+[[port]]
+source = "LIBRARY/environment/waveDirectionalSpectrum.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "a0bc815367875acae8fb616dbdd244d3d3e6b13b"
+
+[[port]]
+source = "LIBRARY/environment/waveInitialization.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "74c40205eeeadb135c9b513145b6dcf365291a3d"
+
+[[port]]
+source = "LIBRARY/environment/waveEncounterPhase.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "599cc4665aabae7e4c28a7f79feae4625b52391c"
+
+[[port]]
+source = "LIBRARY/environment/waveForceRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "f46bec7a72c524beb40307e8782675da617f7178"
+
+[[port]]
+source = "LIBRARY/environment/waveMotionRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "0cf334357103f857f948979f431ff83e735fa054"
+
+[[port]]
+source = "LIBRARY/environment/waveDriftRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "6fb3d347ef5fa07c5f9a2c046212e6705e34dad4"
+
+[[port]]
+source = "LIBRARY/environment/spheroidRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "e7366763cbde669641028b2cef4cb9e1a793df76"
+
+[[port]]
+source = "LIBRARY/environment/oceanCurrents.m"
+target = "src/pymss_marine/library/currents.py"
+blob = "1ee8f030b98135850df25ca0d9b9959d996e695b"

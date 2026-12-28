@@ -14,7 +14,7 @@ music source separation, hence the different name.
 
 | Upstream | Ported | Not yet ported |
 |---|---|---|
-| `LIBRARY` | kinematics, modeling, numerical methods, signal filters, motion sickness, constants | `environment`, `maneuvering`, `vesselPeriods` |
+| `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants | `maneuvering`, `vesselPeriods`, `waveresponse345` |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation | `lqtracker`, `nomoto`, `utils` (except `rangeCheck`), `obsolete` |
 | `HYDRO` | `Hoerner`, `cylinderDrag` | everything else |
 | `CRAFT`, `INS`, `FDI_TOOLBOX` | | everything |
@@ -27,6 +27,8 @@ music source separation, hence the different name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
 - Plotting and printing options are not ported.
+- Functions that draw random numbers take an optional `rng`
+  (`numpy.random.Generator`). The same seed does not reproduce MATLAB's numbers.
 
 ```python
 from pymss_marine.gnc.guidance import LOSchi, Waypoints
