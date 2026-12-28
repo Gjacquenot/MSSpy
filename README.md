@@ -16,10 +16,10 @@ music source separation, hence the different name.
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests | `animateShip` (animation) |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, unit conversions | `nomoto` (plot only), MATLAB dialog and printing utilities, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig` | GUI and plotting, GDF geometry scripts, `vessel2ss` (needs `FDI_TOOLBOX`), `retardation2ss` (needs a MATLAB toolbox) |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss` | GUI and plotting, GDF geometry scripts, `retardation2ss` (needs a MATLAB toolbox) |
 | `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts | animations and GUIs |
 | `INS` | `functions`, the `SIM*` simulation scripts | |
-| `FDI_TOOLBOX` | | everything |
+| `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp` | plots and the two demo scripts |
 
 ## Differences from MATLAB
 
@@ -40,6 +40,11 @@ music source separation, hence the different name.
   parameters) are dictionaries with the same field names.
 - Functions that draw random numbers take an optional `rng`
   (`numpy.random.Generator`). The same seed does not reproduce MATLAB's numbers.
+- `FDIRadMod` and `vessel2ss` never prompt. The frequency range, wild points and
+  model order that MATLAB asks for are keyword arguments; by default all data
+  and the automatic order are used. `vessel2ss` returns the model and saves no
+  file. Fits of high order are ill-conditioned: check the response, not the
+  coefficients.
 
 ```python
 from pymss_marine.gnc.guidance import LOSchi, Waypoints
