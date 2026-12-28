@@ -45,6 +45,7 @@ def plotSIMeelume(data, basename=None, display=True):
             axes = panel(figure, 3, 1, j + 1, xlabel="Time (s)", ylabel=label)
             axes.plot(t, pos_b[:, j], label="Actual")
             axes.plot(t, data["positionReference"][:, j], label="Desired")
+        axes.invert_yaxis()  # the last panel is Down
         legend(axes)
 
         figure = new(4, "Eelume base trajectory", (8, 11))
