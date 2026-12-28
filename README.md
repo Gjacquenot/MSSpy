@@ -17,7 +17,7 @@ music source separation, hence the different name.
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests | `animateShip` (animation) |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, unit conversions | `nomoto` (plot only), MATLAB dialog and printing utilities, `obsolete` |
 | `HYDRO` | `Hoerner`, `cylinderDrag`, `computeManeuveringModel`, `resolveHydroVesselFile`, `hydrodynamicReference` | everything else |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel` | `eelume`, simulation scripts |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities | simulation scripts |
 | `INS` | `functions` | simulation scripts |
 | `FDI_TOOLBOX` | | everything |
 
