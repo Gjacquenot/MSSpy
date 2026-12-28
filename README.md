@@ -10,8 +10,31 @@ project is not affiliated with or endorsed by the MSS author.
 The unrelated [`pymss`](https://pypi.org/project/pymss/) package on PyPI does
 music source separation, hence the different name.
 
-**Status:** early. `LIBRARY/kinematics` is ported; nothing else yet, and nothing is
-published on PyPI. MATLAB vectors are 1-D NumPy arrays, and multiple outputs are tuples.
+**Status:** early, and nothing is published on PyPI.
+
+| Upstream | Ported | Not yet ported |
+|---|---|---|
+| `LIBRARY` | kinematics, modeling, numerical methods, signal filters, motion sickness, constants | `environment`, `maneuvering`, `vesselPeriods` |
+| `GNC` | guidance, control, reference models, paths, navigation, allocation | `lqtracker`, `nomoto`, `utils` (except `rangeCheck`), `obsolete` |
+| `HYDRO` | `Hoerner`, `cylinderDrag` | everything else |
+| `CRAFT`, `INS`, `FDI_TOOLBOX` | | everything |
+
+## Differences from MATLAB
+
+- MATLAB row and column vectors are 1-D NumPy arrays; multiple outputs are tuples.
+- Indices (waypoints, path samples) start at 0.
+- Functions that keep `persistent` variables are classes with the same name.
+  Create the object once, then call it with the MATLAB arguments. Create a new
+  object where MATLAB would use `clear`.
+- Plotting and printing options are not ported.
+
+```python
+from pymss_marine.gnc.guidance import LOSchi, Waypoints
+
+waypoints = Waypoints(x=[0, 50, 100], y=[0, 0, 40])
+guidance = LOSchi()
+chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
+```
 
 ## Install from source
 
