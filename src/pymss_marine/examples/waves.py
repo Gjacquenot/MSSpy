@@ -98,6 +98,11 @@ def exWaveForceRAO(
         "S_M": environment["S_M"],
         "Omega": environment["Omega"],
         "mu": environment["mu"],
+        "spectrumType": spectrumType,
+        "spreadingFlag": spreadingFlag,
+        "Hs": Hs,
+        "w0": w0,
+        "beta_wave": beta_wave,
     }
 
 
@@ -143,4 +148,9 @@ def exWaveMotionRAO(
         "S_M": environment["S_M"],
         "Omega": environment["Omega"],
         "mu": environment["mu"],
+        "spectrumType": spectrumType,
+        "spreadingFlag": spreadingFlag,
+        "Hs": Hs,
+        "w0": w0,
+        "beta_wave": beta_wave,
     }

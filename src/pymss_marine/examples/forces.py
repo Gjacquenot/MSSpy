@@ -36,6 +36,9 @@ def exWageningen(PD: float = 1.4, AEAO: float = 0.65, z: int = 4) -> dict:
         "KQdata": KQdata,
         "alpha": np.polyfit(Jdata, KTdata, 1),  # KT = alpha[0] * Ja + alpha[1]
         "beta": np.polyfit(Jdata, KQdata, 1),
+        "PD": PD,
+        "AEAO": AEAO,
+        "z": z,
     }
 
 

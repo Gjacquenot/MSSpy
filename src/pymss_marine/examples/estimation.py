@@ -82,7 +82,8 @@ def exEKF(
 def exEKFparamterEstimation(N: int = 4000, *, rng=None) -> dict:
     """Extended Kalman filter that also estimates a damping coefficient.
 
-    Fields: ``time``, ``x``, ``x_hat`` (state and coefficient) and ``y_m``.
+    Fields: ``time``, ``x``, ``x_hat`` (state and coefficient), ``y_m`` and the
+    true coefficient ``a``.
     """
     rng = _generator(rng)
     h, a, b = 0.05, -0.9, 1
@@ -112,6 +113,7 @@ def exEKFparamterEstimation(N: int = 4000, *, rng=None) -> dict:
         x_prd = x_hat + h * f_hat
         P_prd = Ad @ P_hat @ Ad.T + Ed @ Qd @ Ed.T
         x = x + h * x_dot
+    data["a"] = a
     return data
 
 
@@ -199,7 +201,8 @@ def exINSwaveFilter(T_final: float = 140, *, rng=None) -> dict:
 def exWaveFreqObserver(T_final: float = 200, *, rng=None) -> dict:
     """Estimate the wave encounter frequency.
 
-    Fields: ``time``, ``u_LF``, ``u`` and ``omega_e``.
+    Fields: ``time``, ``u_LF``, ``u``, ``omega_e`` and the true frequency
+    ``omega_0``.
     """
     t, u_LF, u, h = _wave_and_sawtooth(T_final, _generator(rng))
     K_f, w_f = 1, 4
@@ -209,6 +212,7 @@ def exWaveFreqObserver(T_final: float = 200, *, rng=None) -> dict:
     for k in range(t.size):
         x_hp, y_obs = highPassFilter(x_hp, u[k], 0.3, h)
         x, data["omega_e"][k] = waveFreqObserver(x, y_obs, w_f, K_f, h)
+    data["omega_0"] = 1.0
     return data
 
 
@@ -244,7 +248,7 @@ def exKalmanWavefilterAutopilot(
 
     Fields: ``time``, ``psi``, ``r``, ``delta``, ``delta_c``, ``psi_w``, the
     measurement ``y``, the estimates ``psi_w_hat``, ``psi_hat``, ``r_hat``,
-    ``b_hat``, and the true rudder bias ``b_true``.
+    ``b_hat``, the true rudder bias ``b_true`` and the command ``psi_ref``.
     """
     rng = _generator(rng)
     h = 0.1
@@ -305,6 +309,7 @@ def exKalmanWavefilterAutopilot(
         xw = Adw @ xw + Bdw * wave_noise
         wave_noise = rng.standard_normal() / np.sqrt(h)
     data["b_true"] = b_true
+    data["psi_ref"] = psi_ref
     return data
 
 
@@ -322,8 +327,8 @@ def exPassiveWavefilterAutopilot(
 
     Fields: ``time``, ``psi``, ``r``, ``delta``, ``delta_c``, ``psi_w``, the
     measurement ``y``, the estimates ``psi_w_hat``, ``psi_hat``, ``r_hat``,
-    ``b_hat``, the true bias ``bias_true`` (rudder or gyro) and the gyro
-    measurement ``y_r`` (NaN without gyro).
+    ``b_hat``, the true bias ``bias_true`` (rudder or gyro), the gyro
+    measurement ``y_r`` (NaN without gyro), ``psi_ref`` and ``sensor_option``.
     """
     if sensor_option not in (1, 2):
         raise ValueError("sensor_option must be 1 or 2")
@@ -398,6 +403,8 @@ def exPassiveWavefilterAutopilot(
         xs = Ads @ xs + Bds * delta_dot + Eds * b_true
         xw = Adw @ xw + Bdw * wave_noise
         wave_noise = rng.standard_normal() / np.sqrt(h)
+    data["psi_ref"] = psi_ref
+    data["sensor_option"] = sensor_option
     return data
 
 
@@ -409,7 +416,8 @@ def exPassiveWavefilterDP(
     The setpoint is applied at ``t_step``. Fields (3 columns each: north, east,
     heading): ``time``, ``eta``, ``nu``, the wave motion ``eta_w``, the
     measurement ``y``, ``eta_hat``, ``nu_hat``, ``eta_w_hat``, the load estimate
-    ``b_hat``, ``tau``, ``tau_command`` and ``eta_command``.
+    ``b_hat``, ``tau``, ``tau_command`` and ``eta_command``; also the true loads
+    ``b_true``, the setpoint ``eta_ref`` and the ship length ``L_full`` (m).
     """
     rng = _generator(rng)
     scale = 70
@@ -482,6 +490,7 @@ def exPassiveWavefilterDP(
 
         x = rk4(vesselDynamics, h, x, tau, y)
         xw = Adw @ xw + Bdw * rng.standard_normal() / np.sqrt(h)
+    data.update(b_true=b_true, eta_ref=eta_ref, L_full=scale * 1.255)
     return data
 
 

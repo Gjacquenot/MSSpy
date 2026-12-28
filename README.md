@@ -23,8 +23,8 @@ music source separation, hence the different name.
 | `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
-| `mssExamples` | all examples | `exINS_*` only refer to the `SIMaidedINS*` scripts |
-| `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` | |
+| `mssExamples` | all examples and their figures | `exINS_*` only refer to the `SIMaidedINS*` scripts |
+| `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` and their figures | |
 
 `mssCraft`, `mssHelp` and `mssPath`, which list files and set up the MATLAB path,
 are not ported either.
@@ -160,9 +160,10 @@ the ship images are left out.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
 - Functions compute and return data; they neither plot nor print. The figures of
-  the `SIM*` scripts are separate functions (see
-  [Run the simulations and see the figures](#run-the-simulations-and-see-the-figures)); the other
-  plots are not ported, and there are no animations.
+  the `SIM*` scripts, the examples and the demos are separate functions (see
+  [Run the simulations and see the figures](#run-the-simulations-and-see-the-figures)
+  and [Examples](#examples)). The plots of the toolboxes are not ported, and
+  there are no animations.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   `pymss_marine.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
@@ -224,14 +225,25 @@ depth = data["x"][:, 8]
 ## Examples
 
 Each script `exName.m` of `mssExamples` is a function `exName` that returns what
-the script plots or prints, with angles in radians. Nothing is plotted.
+the script plots or prints, with angles in radians. Its figures are drawn by
+`plotExName` in `pymss_marine.plotting.examples`, and those of the demos by
+`plotKinDemo`, `plotStabDemo` and `plotWaveDemo`:
 
 ```python
 from pymss_marine.examples.control import exSMC
+from pymss_marine.plotting.examples import plotExSMC
 
 data = exSMC(flag=2)
 heading = data["psi"]
+plotExSMC(data, basename="out/smc")  # out/smc_fig1.png, and a window
 ```
+
+The plot functions take the same `basename` and `display` arguments as those of
+the simulations (see [Plot from your own code](#plot-from-your-own-code)). Depth,
+heave position and heave velocity axes point downwards. `exAUVHydrostatics`,
+`exBoxShapedShip`, `exShipHydrostatics`, `exLQR`, `exLQtrack`, `exObsCtr`,
+`exQuest` and `exRegularWaveEstimation` draw nothing, and `ManDemo` only runs
+`exTurnCircle`, `exZigZag` or `exPullout`, whose plot functions draw its results.
 
 | Module | Functions |
 |---|---|

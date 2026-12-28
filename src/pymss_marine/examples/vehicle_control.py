@@ -75,7 +75,7 @@ def exMovingMass(T: float = 120) -> dict:
         "tau_p": tau_p,
         "tau_ca": tau_ca,
     }
-    return {name: value[:last] for name, value in series.items()}
+    return {name: value[:last] for name, value in series.items()} | {"xmax": xmax}
 
 
 def _hull_with_gyro(x, tauExt, vessel, Vc, betaVc, gyro, gyroEnabled):
@@ -236,6 +236,7 @@ def exUSVgyrostab(
         "environment": environment,
         "vessel": vessel,
         "gyro": gyro,
+        "rmsStart": rmsStart,
     }
 
 
@@ -363,6 +364,8 @@ def exWOPC(flag: int = 0, T_final: float = 10800) -> dict:
 
     return {
         "flag": flag,
+        "R_d": R_d,
+        "p_d": p_d,
         "M": M,
         "D": D,
         "loadNED": w_n,
