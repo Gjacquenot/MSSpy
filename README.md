@@ -1,4 +1,4 @@
-# pyMSS
+# msspy: Marine Systems Simulator in Python
 
 An **unofficial** Python port of the [Marine Systems Simulator (MSS)](https://github.com/cybergalactic/MSS),
 a MATLAB/Octave library by Thor I. Fossen for marine control systems. This
@@ -43,20 +43,64 @@ Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
 ```bash
 git clone https://github.com/Gjacquenot/pyMSS.git
 cd pyMSS
+python3 -m venv .venv       # Windows: py -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[plot]"
 ```
 
-### 2. Run a simulation
+This installs the package in a virtual environment, the folder `.venv` inside
+`pyMSS`. In a new terminal, run the `activate` line again before using `msspy`.
+
+#### Remove the virtual environment
+
+From the `pyMSS` folder:
+
+```bash
+deactivate      # leave the environment
+rm -rf .venv    # Windows: rmdir /s /q .venv (PowerShell: Remove-Item -Recurse -Force .venv)
+```
+
+This removes the `msspy` command and everything `pip` installed in `.venv`. The
+cloned files stay, so you can create the environment again with the steps above.
+
+### 2. Get help: the entry points
+
+The installation adds the `msspy` command. `python -m msspy` does the same, so
+use it if your shell does not find `msspy`.
+
+| Entry point | What it does |
+|---|---|
+| `msspy` | list the simulations, examples and demos, each with a short description |
+| `msspy NAME` | run one of them |
+| `msspy NAME --help` | describe it, with its options and their defaults |
+| `python -m msspy.scripts.run_SIMname` | run a simulation from its own module |
+
+Start with the list, then ask for the help of one program:
+
+```bash
+msspy
+```
+
+```bash
+msspy SIMremus100 --help
+```
+
+The names tell what they are: `SIMname` is one of the 26 simulations, `exName`
+one of the examples, and the demos are `KinDemo`, `ManDemo`, `StabDemo`,
+`WaveDemo`, `Demo_FDIRadMod_WA` and `Demo_FDIRadMod_NA`.
+
+In Python, `help` describes a function, its arguments and what it returns:
+
+```python
+from msspy.craft.auv_sim import SIMremus100
+
+help(SIMremus100)
+```
+
+### 3. Run a simulation
 
 ```bash
 python -m msspy SIMremus100
-```
-
-The installation also provides this command as `msspy SIMremus100`. To
-list everything that can be run, give no name:
-
-```bash
-python -m msspy
 ```
 
 The figure windows open when the simulation is done; close them to end the
@@ -92,7 +136,7 @@ and so on) are written out in `SETTINGS` in the program of the simulation, such 
 [`run_SIMremus100.py`](msspy/scripts/run_SIMremus100.py): change them for
 one run with an option, or edit them there.
 
-### 3. Choose a simulation
+### 4. Choose a simulation
 
 The run time is that of the default settings, measured on one cloud machine.
 Each name links to its program.
