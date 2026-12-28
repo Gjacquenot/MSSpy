@@ -12,7 +12,9 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=8", "pytest-cov>=6"]
+# Minor releases of ruff can add rules, so upgrade it on purpose.
+lint = ["ruff>=0.17,<0.18"]
 
 [project.urls]
 Repository = "https://github.com/Gjacquenot/pyMSS"
@@ -27,3 +29,16 @@ include = ["/src", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = ["--cov", "--cov-report=term-missing"]
+
+[tool.coverage.run]
+source = ["pymss_marine"]
+branch = true
+
+[tool.ruff]
+extend-exclude = ["upstream"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "NPY", "RUF"]
+# Names are kept as in the upstream MATLAB code (Rzyx, W, l) to ease tracing.
+ignore = ["N802", "N803", "N806", "E741"]

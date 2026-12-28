@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.skipif(
-    not (ROOT / "upstream" / "MSS" / ".git").exists(), reason="submodule not checked out"
+    not (ROOT / "upstream" / "MSS" / ".git").exists(),
+    reason="submodule not checked out",
 )
 def test_ported_files_match_pinned_upstream():
     result = subprocess.run(
