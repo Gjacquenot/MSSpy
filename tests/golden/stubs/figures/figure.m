@@ -3,6 +3,7 @@ function varargout = figure(varargin)
 global rec
 if nargin == 1 && isnumeric(varargin{1})
   n = varargin{1};
+  if isfield(rec, 'offset'), n = n + rec.offset; end
 else
   n = rec.last + 1;
 end
