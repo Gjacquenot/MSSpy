@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from msspy import __main__ as cli
-from msspy.scripts import _cli
+from msspy import craft
 
 FOUND = cli.programs()
 SIMULATIONS = [name for name, found in FOUND.items() if found[0] == "Simulations"]
@@ -51,26 +51,20 @@ def test_every_program_has_help_and_its_figures(name, capsys):
     assert "--basename" in text and "--no-display" in text
     pytest.importorskip("matplotlib")
     if name != "ManDemo":
-        assert (_cli.plot_function(name, {}) is None) == (name in NO_FIGURES)
+        assert (craft.plot_function(name, {}) is None) == (name in NO_FIGURES)
 
 
 def function_of(name):
     """The function that a program calls."""
-    if name.startswith("SIM"):
-        module = importlib.import_module(f"msspy.scripts.run_{name}")
-        return getattr(module, "simulation", None) or getattr(module, name)
     return FOUND[name][2].args[0]
 
 
 def keywords_of(name, *argv):
     """The arguments with which a program calls its function."""
-    settings = {}
-    if name in SIMULATIONS:
-        module = importlib.import_module(f"msspy.scripts.run_{name}")
-        settings = getattr(module, "SETTINGS", {})
-    args = vars(_cli.parser_of(name, function_of(name), settings).parse_args(argv))
+    settings = FOUND[name][2].keywords["settings"]
+    args = vars(craft.parser_of(name, function_of(name), settings).parse_args(argv))
     del args["basename"], args["display"]
-    return _cli.arguments_of(name, settings, args)
+    return craft.arguments_of(name, settings, args)
 
 
 @pytest.mark.parametrize("name", SIMULATIONS)
@@ -82,7 +76,7 @@ def test_settings_are_arguments_of_the_simulation(name):
 @pytest.mark.parametrize("name", SIMULATIONS)
 def test_every_option_of_a_simulation_is_described(name):
     function = function_of(name)
-    _, entries = _cli.docstring_of(function)
+    _, entries = craft.docstring_of(function)
     arguments = [a for a in inspect.signature(function).parameters if a != "rng"]
     assert list(entries) == arguments
     assert all(entries.values())
@@ -110,10 +104,10 @@ def test_options_are_passed_to_the_function():
     assert keywords["ControlFlag"] == 1
     assert keywords["beta_wave"] == 0.5
     assert keywords["currentModel"] == "constant"
-    assert keywords["KinematicsFlag"] == 2  # from the settings of the script
+    assert "KinematicsFlag" not in keywords  # the default of the function
 
 
-def test_settings_of_the_scripts():
+def test_settings_of_the_command_line():
     assert keywords_of("SIMfrigate") == {}
     assert keywords_of("SIMotter")["wavesEnabled"] is True
     assert keywords_of("SIMotter", "--no-wavesEnabled")["wavesEnabled"] is False
@@ -130,11 +124,11 @@ def test_settings_of_the_scripts():
 
 
 def test_hydrovessel_takes_the_name_of_a_vessel(monkeypatch):
-    module = importlib.import_module("msspy.scripts.run_SIMhydroVessel")
+    module = importlib.import_module("msspy.craft.hydrovessel_sim")
     calls = []
     monkeypatch.setattr(module, "SIMhydroVessel", lambda cfg, rng: calls.append(cfg))
     keywords = keywords_of("SIMhydroVessel", "--vessel", "s175.mat", "--T-final", "3")
-    module.simulation(**keywords)
+    function_of("SIMhydroVessel")(**keywords)
     assert calls[0]["simulation"]["T_final"] == 3
 
 
@@ -180,7 +174,9 @@ def test_errors(capsys):
     "module, argv, expected",
     [
         ("msspy", [], "SIMremus100"),
-        ("msspy.scripts.run_SIMfrigate", ["--help"], "--T-final"),
+        ("msspy.craft.auv_sim", ["SIMremus100", "--help"], "--T-final"),
+        ("msspy.craft.hydrovessel_sim", ["SIMhydroVessel", "--help"], "--vessel"),
+        ("msspy.ins.sim", [], "python -m msspy.ins.sim NAME"),
     ],
 )
 def test_python_m_runs_the_command_line(module, argv, expected):
@@ -192,3 +188,11 @@ def test_python_m_runs_the_command_line(module, argv, expected):
     )
     assert expected in result.stdout
     assert not result.stderr
+
+
+def test_a_module_lists_its_simulations(capsys):
+    name = "msspy.craft.auv_sim"
+    importlib.import_module(name)
+    assert craft.run_module(name, []) == 0
+    assert "SIMdsrv, SIMlauvMarie, SIMnpsauv, SIMremus100" in capsys.readouterr().out
+    assert craft.run_module(name, ["SIMfrigate"]) == 2

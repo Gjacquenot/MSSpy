@@ -18,6 +18,7 @@ from ..library.currents import oceanCurrents
 from ..library.kinematics import Rzyx, ssa
 from ..library.numerical_methods import invQR, rk4
 from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
+from . import MatlabRng, run_module
 from .rov import blueROV2, blueROV2Heavy
 
 _DEPTH_TIME = np.array([0.0, 20, 105, 150, 220])
@@ -218,3 +219,16 @@ def SIMblueROV2Heavy(T_final: float = 250, *, rng=None) -> dict:
         Simulated time (s).
     """
     return _simulate(blueROV2Heavy(), [0, 1, 2, 3, 4, 5], T_final, rng)
+
+
+# Starting values of the command line, where they differ from the
+# defaults of the functions
+SETTINGS = {
+    # the same waves as MATLAB
+    "SIMblueROV2": {"rng": lambda: MatlabRng(1)},
+    "SIMblueROV2Heavy": {"rng": lambda: MatlabRng(1)},
+}
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))

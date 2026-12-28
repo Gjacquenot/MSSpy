@@ -24,6 +24,7 @@ from ..library.modeling import thrConfig
 from ..library.numerical_methods import euler2, invQR, rk4
 from ..library.signal_filters import lowPassFilter
 from ..library.wave_response import waveInitialization, waveMotionRAO
+from . import run_module
 from .semisub import rig
 from .ship import (
     Lcontainer,
@@ -188,7 +189,7 @@ def SIMzeefakkel(T_final: float = 500) -> dict:
 
 
 def SIMmariner(T_final: float = 3000, ControlFlag: int = 1, *, rng=None) -> dict:
-    """Heading autopilot (1) or LOS path following (2) for the Mariner ship.
+    """Heading autopilot or LOS path following of the Mariner ship.
 
     Fields: ``time``, ``x`` (see ``mariner``), ``psi_d``, ``r_d``, ``chi_d``,
     ``omega_chi_d``, ``delta_c``, ``U_hat``, ``chi_hat`` and ``omega_chi_hat``,
@@ -674,3 +675,14 @@ def SIMosv(T_final: float = 180, ALLOC: int = 1, *, rng=None) -> dict:
         az_max=az_max,
     )
     return data
+
+
+# Starting values of the command line, where they differ from the
+# defaults of the functions
+SETTINGS = {
+    "SIMmariner": {"ControlFlag": 2},  # path following
+}
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))

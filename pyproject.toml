@@ -46,6 +46,3 @@ extend-exclude = ["upstream"]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "NPY", "RUF"]
 # Names are kept as in the upstream MATLAB code (Rzyx, W, l) to ease tracing.
 ignore = ["N801", "N802", "N803", "N806", "N815", "N816", "E741"]
-
-[tool.ruff.lint.per-file-ignores]
-"msspy/scripts/run_SIM*.py" = ["N999"]  # named after the MATLAB scripts
