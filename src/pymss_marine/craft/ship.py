@@ -7,8 +7,12 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from ..gnc.utils import sat
+from ..hydro.maneuvering import computeManeuveringModel
+from ..hydro.vessels import loadVessel
 from ..library.constants import mssConstants
-from ..library.modeling import addedMassSurge
+from ..library.currents import oceanCurrents
+from ..library.kinematics import Hmtrx, Smtrx, eulerang
+from ..library.modeling import XuuITTC, addedMassSurge, crossFlowDrag, m2c, thrConfig
 
 Array = NDArray[np.float64]
 
@@ -656,3 +660,96 @@ def navalvessel(x: ArrayLike, tau: ArrayLike) -> tuple[Array, float]:
 
     forces = np.array([Xh + Xc + Xe, Yh + Yc + Ye, Kh + Kc + Ke, Nh + Nc + Ne, p, r])
     return np.linalg.solve(M, forces), U
+
+
+class osv:
+    """Offshore supply vessel with two tunnel and two azimuth thrusters."""
+
+    def __init__(self):
+        self.vessel = None
+        self._current = oceanCurrents()
+
+    def __call__(
+        self,
+        x: ArrayLike | None = None,
+        ui: ArrayLike | None = None,
+        Vc: float = 0.0,
+        betaVc: float = 0.0,
+        omega_powerBased: float = 1.0,
+    ) -> tuple[Array, float, Array, dict, dict]:
+        """Return ``(xdot, U, M, thrusters, vessel)``.
+
+        ``x = [nu, eta]`` is referred to the point midships on the waterline, and
+        ``ui = [n1, n2, n3, n4, alpha3, alpha4]`` holds the shaft speeds (rpm)
+        and azimuth angles. Without ``x``, ``xdot`` is zero.
+        """
+        if (
+            self.vessel is None
+            or self.vessel["powerBased"]["omega_p"] != omega_powerBased
+        ):
+            vessel = computeManeuveringModel(loadVessel("supply.mat"), omega_powerBased)
+            self.vessel = vessel
+            self.r_bG = np.ravel(vessel["main"]["CG"])
+            self.H = Hmtrx(self.r_bG)
+            self.Hinv = Hmtrx(-self.r_bG)
+            self.M = self.H.T @ vessel["M"] @ self.H
+            Lpp = vessel["main"]["Lpp"]
+            self.thrusters = {
+                "K_max": np.array([400e3, 400e3, 420e3, 655e3]),  # N
+                "n_max": np.array([140.0, 140, 150, 200]),  # rpm
+                "l_x": np.array([37, 35, -Lpp / 2, -Lpp / 2]),
+                "l_y": np.array([0.0, 0, 7, -7]),
+            }
+        vessel = self.vessel
+        M = self.M.copy()
+        thrusters = dict(self.thrusters)
+        copy = {k: dict(v) if isinstance(v, dict) else v for k, v in vessel.items()}
+        if x is None:
+            return np.zeros(12), 0.0, M, thrusters, copy
+
+        x = _states(x, 12)
+        ui = _states(ui, 6, "u")
+        nu, eta = x[:6], x[6:]
+        nu_CG = self.H @ nu
+        J, R, _ = eulerang(*eta[3:6])
+        eta_CG = eta.copy()
+        eta_CG[2] = eta[2] + (R @ self.r_bG)[2] - self.r_bG[2]
+        U = np.linalg.norm(nu[:2])
+        omega = nu[3:6]
+
+        nu_c, nu_c_dot = self._current(Vc, betaVc, 0, eta[3:6], omega)
+        nu_r = nu - nu_c
+        nu_r_CG = nu_CG - nu_c
+
+        hull = vessel["main"]
+        zero = np.zeros((3, 3))
+        CRB_CG = np.block(
+            [
+                [hull["m"] * Smtrx(omega), zero],
+                [zero, -Smtrx(vessel["MRB"][3:, 3:] @ omega)],
+            ]
+        )
+        CA_CG = m2c(vessel["MA"], nu_r_CG)
+
+        u_r = nu_r_CG[0]
+        Xuu = XuuITTC(u_r, hull["rho"], hull["Lpp"], hull["B"], hull["T"], hull["C_B"])
+        base = vessel["D"]
+        D = base.copy()
+        D[0, 0] = base[0, 0] * np.exp(-3 * abs(u_r)) - Xuu * abs(u_r)
+        kappa = np.ravel(vessel["powerBased"]["nonlinear_456"])
+        for i in range(3, 6):
+            D[i, i] = base[i, i] * (1 + kappa[i - 3] * abs(nu_r_CG[i]))
+        tau_crossflow = crossFlowDrag(hull["Lpp"], hull["B"], hull["T"], nu_r)
+
+        T_thr = thrConfig(["T", "T", ui[4], ui[5]], thrusters["l_x"], thrusters["l_y"])
+        K_thr = thrusters["K_max"] / thrusters["n_max"] ** 2
+        n = ui[:4]
+        tau = T_thr @ (K_thr * np.abs(n) * n)
+        tau_thr = np.array([tau[0], tau[1], 0, 0, 0, tau[2]])
+
+        tau_CG = self.Hinv.T @ (tau_thr + tau_crossflow)
+        nu_dot_CG = nu_c_dot + vessel["Minv"] @ (
+            tau_CG - (CRB_CG + CA_CG + D) @ nu_r_CG - vessel["G"] @ eta_CG
+        )
+        xdot = np.concatenate((self.Hinv @ nu_dot_CG, J @ nu))
+        return xdot, U, M, thrusters, copy

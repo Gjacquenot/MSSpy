@@ -3,7 +3,7 @@
 root = pwd;
 mss = fullfile(root, 'upstream', 'MSS');
 addpath(genpath(fullfile(mss, 'LIBRARY')), fullfile(mss, 'GNC'), ...
-        fullfile(mss, 'GNC', 'utils'), fullfile(mss, 'HYDRO'), ...
+        fullfile(mss, 'GNC', 'utils'), genpath(fullfile(mss, 'HYDRO')), ...
         genpath(fullfile(mss, 'CRAFT')), fullfile(mss, 'INS', 'functions'));
 outdir = fullfile(root, 'tests', 'golden', 'data');
 
@@ -87,3 +87,4 @@ run(fullfile(root, 'tests', 'golden', 'generate_library.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_gnc.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_environment.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_craft.m'));
+run(fullfile(root, 'tests', 'golden', 'generate_vessels.m'));
