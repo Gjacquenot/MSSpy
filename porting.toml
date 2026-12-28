@@ -411,3 +411,238 @@ blob = "753d4ad444b83cac2f6adbd5dd52249cf10f10a8"
 source = "GNC/EKF_5states.m"
 target = "src/pymss_marine/gnc/navigation.py"
 blob = "b598ac56265fcbb5fda3f9dce785ac5679c6ef14"
+
+[[port]]
+source = "LIBRARY/environment/blendermann94.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "4ff946391c5d18a23ac25d61e020d02d67b2d751"
+
+[[port]]
+source = "LIBRARY/environment/isherwood72.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "9027696d747c2dfdbe59dcba04fb5f56ec6ba1a8"
+
+[[port]]
+source = "LIBRARY/environment/hs2vw.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "610b6aa1b26f0d0a0f02e7d7fb8c69abbeed10cb"
+
+[[port]]
+source = "LIBRARY/environment/vw2hs.m"
+target = "src/pymss_marine/library/wind.py"
+blob = "a5cbbe30c35176cde1d8ce485e20f9351c27fea8"
+
+[[port]]
+source = "LIBRARY/environment/encounter.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "751130fc1a07e6670d59d1efc27059b1a59a7a69"
+
+[[port]]
+source = "LIBRARY/environment/waveSpectrum.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "6b1d27efc1be4f04488a8cd408acd617b32ea811"
+
+[[port]]
+source = "LIBRARY/environment/torsetSpectrum.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "c3a49e2f03bbea6640ba810c4d1241d964e58616"
+
+[[port]]
+source = "LIBRARY/environment/waveDirectionalSpectrum.m"
+target = "src/pymss_marine/library/wave_spectra.py"
+blob = "a0bc815367875acae8fb616dbdd244d3d3e6b13b"
+
+[[port]]
+source = "LIBRARY/environment/waveInitialization.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "74c40205eeeadb135c9b513145b6dcf365291a3d"
+
+[[port]]
+source = "LIBRARY/environment/waveEncounterPhase.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "599cc4665aabae7e4c28a7f79feae4625b52391c"
+
+[[port]]
+source = "LIBRARY/environment/waveForceRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "f46bec7a72c524beb40307e8782675da617f7178"
+
+[[port]]
+source = "LIBRARY/environment/waveMotionRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "0cf334357103f857f948979f431ff83e735fa054"
+
+[[port]]
+source = "LIBRARY/environment/waveDriftRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "6fb3d347ef5fa07c5f9a2c046212e6705e34dad4"
+
+[[port]]
+source = "LIBRARY/environment/spheroidRAO.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "e7366763cbde669641028b2cef4cb9e1a793df76"
+
+[[port]]
+source = "LIBRARY/environment/oceanCurrents.m"
+target = "src/pymss_marine/library/currents.py"
+blob = "1ee8f030b98135850df25ca0d9b9959d996e695b"
+
+[[port]]
+source = "CRAFT/AUV/models/DSRV.m"
+target = "src/pymss_marine/craft/auv.py"
+blob = "3432c6812179cfd65c5917ea935604a4da461be7"
+
+[[port]]
+source = "CRAFT/AUV/models/remus100.m"
+target = "src/pymss_marine/craft/auv.py"
+blob = "690b8dc971e9b39117bc5664bde2bf56ee2d21dd"
+
+[[port]]
+source = "CRAFT/AUV/models/npsauv.m"
+target = "src/pymss_marine/craft/auv.py"
+blob = "f3a116bf80d16f9fb8a44946133622768ecd9863"
+
+[[port]]
+source = "CRAFT/SHIP/models/mariner.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "e0ff61f3a515f11553b195af796187201f116b91"
+
+[[port]]
+source = "CRAFT/SHIP/models/container.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "f83af28474377a4901388e22a4a19a64969fce62"
+
+[[port]]
+source = "CRAFT/SHIP/models/Lcontainer.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "d00ff061ee586e648da59b48f00f0e64780888b2"
+
+[[port]]
+source = "CRAFT/SHIP/models/tanker.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "6ae40ec9995da1ac7ed8d931bd45e4efcc08223e"
+
+[[port]]
+source = "CRAFT/SHIP/models/clarke83.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "26b7a45a639556ce73977e270c0e4ea985c18a55"
+
+[[port]]
+source = "CRAFT/SHIP/models/frigate.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "09a6a154881d6be90af12696def8f0bdfc10bd56"
+
+[[port]]
+source = "CRAFT/SHIP/models/zeefakkel.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "15d89796f20b4a63f007245071788473cc23166d"
+
+[[port]]
+source = "CRAFT/SHIP/models/northernClipper.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "e8c1910d6a1da6d859c2f3239899c64e4e8b3a4e"
+
+[[port]]
+source = "CRAFT/SHIP/models/navalvessel.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "d2d45bb7125b31284ac4181d46b2a3b5b25f7662"
+
+[[port]]
+source = "CRAFT/SHIP/models/semisubModels/rig.m"
+target = "src/pymss_marine/craft/semisub.py"
+blob = "5c733f02e1e1074158495bb5f4095b7c57f00c16"
+
+[[port]]
+source = "CRAFT/SHIP/models/semisubModels/data_rig.m"
+target = "src/pymss_marine/craft/semisub.py"
+blob = "362bfbc304d0ecece30895deffe4c9f8283862d7"
+
+[[port]]
+source = "CRAFT/USV/models/otter_legacy.m"
+target = "src/pymss_marine/craft/usv.py"
+blob = "94f6807513f602ad6de57b36599bb56de332e435"
+
+[[port]]
+source = "CRAFT/USV/models/surveyUSV.m"
+target = "src/pymss_marine/craft/usv.py"
+blob = "39a40b5dd2b5e0ad4c6501cb04fe036b3ec41e96"
+
+[[port]]
+source = "CRAFT/UAV/models/skywalkerX8.m"
+target = "src/pymss_marine/craft/uav.py"
+blob = "a19569df7d1c5a561a5b52777a2383ce584316dc"
+
+[[port]]
+source = "INS/functions/gravity.m"
+target = "src/pymss_marine/ins/functions.py"
+blob = "f01cb4b426345b048651aab34e1a0c6a8c145ed1"
+
+[[port]]
+source = "CRAFT/AUV/models/lauvMarie.m"
+target = "src/pymss_marine/craft/auv.py"
+blob = "ab6a313404bd23c1d677168658bb290988bc8699"
+
+[[port]]
+source = "CRAFT/ROV/models/blueROV2.m"
+target = "src/pymss_marine/craft/rov.py"
+blob = "e296109e1579bc53079840dc49d02ee430ba4d8c"
+
+[[port]]
+source = "CRAFT/ROV/models/blueROV2Heavy.m"
+target = "src/pymss_marine/craft/rov.py"
+blob = "00353ed2b4fa9c31ae899a220e44a4bd2418fd8e"
+
+[[port]]
+source = "CRAFT/SHIP/models/osv.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "957416d48aed470cbbaa745f2ee70c3277c0f14a"
+
+[[port]]
+source = "CRAFT/USV/models/otter.m"
+target = "src/pymss_marine/craft/usv.py"
+blob = "a853d310aecbf90f051ad7900efc6acbe4be8a56"
+
+[[port]]
+source = "CRAFT/hydroVessel.m"
+target = "src/pymss_marine/craft/hydrovessel.py"
+blob = "0a154d8925b667e709c1c7c25ee23daf3ce0b164"
+
+[[port]]
+source = "HYDRO/computeManeuveringModel.m"
+target = "src/pymss_marine/hydro/maneuvering.py"
+blob = "eed2a30d865464f9eddb54131e50de1da6383d5f"
+
+[[port]]
+source = "HYDRO/utils/resolveHydroVesselFile.m"
+target = "src/pymss_marine/hydro/vessels.py"
+blob = "6bb2e7cef5d2a0427f58ccc558efb0b12da82c6c"
+
+[[port]]
+source = "HYDRO/utils/hydrodynamicReference.m"
+target = "src/pymss_marine/hydro/vessels.py"
+blob = "77a58ebc818954b5141ad0a43dde6d66ff1bea04"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/supply/supply.mat"
+target = "src/pymss_marine/hydro/vessel_data/supply.mat"
+blob = "5a196244f3edab00a751f4f0b5339b891dda1a11"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/otter/otter_80kg.mat"
+target = "src/pymss_marine/hydro/vessel_data/otter_80kg.mat"
+blob = "809996bed7a65c9fb8433e6f7ba4b4aee4c0f256"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/LAUV_marie/LAUV_marie.mat"
+target = "src/pymss_marine/hydro/vessel_data/LAUV_marie.mat"
+blob = "92c836b0a6fe9d101394becd2966df979a6f0b5c"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/blueROV2/blueROV2.mat"
+target = "src/pymss_marine/hydro/vessel_data/blueROV2.mat"
+blob = "07e1b3c01048106af447828b2a34924c662eeb69"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/blueROV2Heavy/blueROV2Heavy.mat"
+target = "src/pymss_marine/hydro/vessel_data/blueROV2Heavy.mat"
+blob = "516bb6c8080379ccaf51c42bc267117b6b516229"
