@@ -831,3 +831,53 @@ blob = "df8b5d68733158a11dc18efd7e8e7685678337e7"
 source = "HYDRO/utils/ABCtransform.m"
 target = "src/pymss_marine/hydro/identification.py"
 blob = "8bce75e162bc14739f30eaf5edf26be3bcccf5a8"
+
+[[port]]
+source = "CRAFT/AUV/SIMdsrv.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "54e4716c96da9a61a0522a7655453bd70fb3b48e"
+
+[[port]]
+source = "CRAFT/SHIP/SIMclarke83.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "6172e0ddb5291d9a5fa374a3d52825370e64348a"
+
+[[port]]
+source = "CRAFT/SHIP/SIMcontainer.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "2e0b06b74ff6c381e0331dbc5f17f33a95b6f406"
+
+[[port]]
+source = "CRAFT/SHIP/SIMfrigate.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "f358c766077f8ad83073e78354cb5d13000d0f93"
+
+[[port]]
+source = "CRAFT/SHIP/SIMmariner.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "7625e5a52dfa6cd276f62904626180ddd337f102"
+
+[[port]]
+source = "CRAFT/SHIP/SIMnavalvessel.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "1e54da98058288db56f1710ff5dd7774ad6fe647"
+
+[[port]]
+source = "CRAFT/SHIP/SIMnorthernClipper.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "9e78d5d2edab24ff11e74f1010388e71d56dec2c"
+
+[[port]]
+source = "CRAFT/SHIP/SIMsemisub.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "89bd3eeeb77826d1501d7342c21ec40290498734"
+
+[[port]]
+source = "CRAFT/SHIP/SIMtanker.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "3ec39d18b4742babeb2cd163972443f842d038b1"
+
+[[port]]
+source = "CRAFT/SHIP/SIMzeefakkel.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "19f3ea2fa4401a2a051bf118e8391edba541c8ec"
