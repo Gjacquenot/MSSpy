@@ -7,7 +7,7 @@ of the MATLAB script. All of them have the arguments
 saved at 300 dpi as ``<basename>_fig<n>.png``, and ``display`` shows the
 figures. They return the figures by their number.
 
-Matplotlib is needed: ``pip install "msspy[plot]"``.
+Matplotlib is needed: ``pip install matplotlib``.
 """
 
 from .analysis import (
