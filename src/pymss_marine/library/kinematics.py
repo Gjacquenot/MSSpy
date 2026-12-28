@@ -148,7 +148,7 @@ def eulerang(phi: float, theta: float, psi: float) -> tuple[Array, Array, Array]
 
 
 def Rll(l: float, mu: float) -> Array:
-    """Return the rotation matrix from NED to ECEF (longitude ``l``, latitude ``mu``)."""
+    """Return the NED-to-ECEF rotation matrix at longitude ``l``, latitude ``mu``."""
     cl, sl = np.cos(l), np.sin(l)
     cmu, smu = np.cos(mu), np.sin(mu)
     return np.array(
@@ -196,7 +196,9 @@ def Tquat(u: ArrayLike) -> Array:
         T[1:, 0] = u
         T[1:, 1:] = -Smtrx(u)
         return 0.5 * T
-    raise ValueError("Input must have 4 (unit quaternion) or 3 (angular rates) elements")
+    raise ValueError(
+        "Input must have 4 (unit quaternion) or 3 (angular rates) elements"
+    )
 
 
 def quatern(q: ArrayLike) -> tuple[Array, Array, Array]:
