@@ -5,7 +5,7 @@ Runs MSS ``SIMosv.m`` with pymss_marine and draws its figures::
     python scripts/run_SIMosv.py
     python scripts/run_SIMosv.py --basename out/osv --no-display
 
-The default run takes a few minutes.
+The default run takes about half a minute.
 """
 
 from _cli import arguments
