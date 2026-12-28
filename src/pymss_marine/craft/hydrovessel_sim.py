@@ -1,0 +1,146 @@
+"""6-DOF vessel simulation in waves and current, from MSS ``SIMhydroVessel.m``.
+
+The GUI is replaced by ``hydroVesselConfig``, and the plots are left out.
+"""
+
+from collections.abc import Mapping
+from pathlib import Path
+
+import numpy as np
+
+from .._simulation import records, time_vector
+from ..gnc.control import PIDnonlinearMIMO, headingAutopilot
+from ..hydro.config import hydroVesselConfig
+from ..hydro.maneuvering import computeManeuveringModel
+from ..hydro.vessels import loadVessel
+from ..library.numerical_methods import rk4
+from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
+from .hydrovessel import hydroVessel
+
+
+def SIMhydroVessel(cfg: Mapping | str | Path = "supply.mat", *, rng=None) -> dict:
+    """Simulate a vessel under DP or heading control.
+
+    ``cfg`` is a vessel data file or the output of ``hydroVesselConfig``. The
+    wave phases are drawn from ``rng``, by default a generator seeded with 1.
+
+    Fields: ``time``, ``eta``, ``nu``, ``tau``, ``tau_wave1``, ``tau_wave2`` and
+    ``waveElevation``, and the ``environment`` and ``vessel`` used.
+    """
+    if not isinstance(cfg, Mapping):
+        cfg = hydroVesselConfig(cfg)
+    mode = cfg["control"]["mode"]
+    if mode not in ("headingAutopilot", "DPsystem"):
+        raise ValueError(f"Unsupported control system: {mode}")
+    rng = np.random.default_rng(1) if rng is None else rng
+
+    matFile = cfg["vessel"]["matFile"]
+    vessel = loadVessel(matFile)
+    damping = cfg["damping"]
+    for key, value in zip(
+        ("kappa_4", "kappa_5", "kappa_6"), damping["nonlinear_456"], strict=True
+    ):
+        vessel[key] = value
+
+    environment, waveModel = waveInitialization(vessel, cfg["environment"], rng=rng)
+    MRB = np.array(vessel["MRB"], dtype=float)
+    if (
+        vessel["main"]["name"].lower() == "tanker"
+        and MRB[2, 4] != 0
+        and MRB[1, 5] == 0
+        and MRB[5, 1] == 0
+    ):
+        MRB[1, 5] = MRB[5, 1] = -MRB[2, 4]
+        vessel["MRB"] = MRB
+
+    if "T_1236" in damping:
+        aperiodicDamping, delta_zeta = damping["T_1236"], damping["delta_zeta_45"]
+    else:
+        aperiodicDamping, delta_zeta = damping["T_126"], damping["delta_zeta_345"]
+    vessel = computeManeuveringModel(
+        vessel, environment["w0"], aperiodicDamping, delta_zeta
+    )
+
+    h = cfg["simulation"]["h"]
+    dp, heading = cfg["control"]["dp"], cfg["control"]["heading"]
+    controller = PIDnonlinearMIMO() if mode == "DPsystem" else headingAutopilot()
+    data = records(
+        time_vector(cfg["simulation"]["T_final"], h),
+        eta=6,
+        nu=6,
+        tau=6,
+        tau_wave1=6,
+        tau_wave2=6,
+        waveElevation=1,
+    )
+    x = np.concatenate((cfg["initial"]["nu"], cfg["initial"]["eta"]))
+    tau_wave1, tau_wave2 = np.zeros(6), np.zeros(6)
+    waveElevation = 0.0
+    nextRAOtime = 0.0
+    eta_ref, psi_ref = dp["eta_ref"], heading["psi_ref"]
+    for i, t in enumerate(data["time"]):
+        nu, eta = x[:6], x[6:]
+        if t > cfg["control"]["setpointChangeTime"]:
+            eta_ref, psi_ref = dp["eta_ref_after"], heading["psi_ref_after"]
+
+        if mode == "DPsystem":
+            tau = controller(
+                eta,
+                nu,
+                eta_ref,
+                np.diag(np.diag(vessel["M"])),
+                np.diag(dp["wn"]),
+                np.diag(dp["zeta"]),
+                dp["T_f"],
+                h,
+            )
+        else:
+            tauN = controller(
+                eta[5],
+                nu[5],
+                psi_ref,
+                heading["r_max"],
+                vessel["M"][5, 5],
+                heading["wn"],
+                heading["zeta"],
+                h,
+            )
+            tau = np.array([heading["tauX"], 0, 0, 0, 0, tauN])
+
+        updateTime = t + 10 * np.spacing(max(1, t))
+        if updateTime >= nextRAOtime:
+            tau_wave1, waveElevation, waveModel = waveForceRAO(
+                t,
+                waveModel,
+                np.hypot(nu[0], nu[1]),
+                eta[5],
+                environment["beta_wave"],
+            )
+            if waveModel.hasDriftRAO:
+                tau_wave2, waveModel = waveDriftRAO(
+                    waveModel, eta[5], environment["beta_wave"]
+                )
+            period = cfg["RAO_update_period"]
+            nextRAOtime = (np.floor(updateTime / period) + 1) * period
+
+        for name, value in (
+            ("eta", eta),
+            ("nu", nu),
+            ("tau", tau),
+            ("tau_wave1", tau_wave1),
+            ("tau_wave2", tau_wave2),
+            ("waveElevation", waveElevation),
+        ):
+            data[name][i] = value
+        tau_ext = tau + tau_wave1 + tau_wave2
+        x = rk4(
+            hydroVessel,
+            h,
+            x,
+            tau_ext,
+            vessel,
+            environment["Vc"],
+            environment["betaVc"],
+        )
+    data.update(environment=environment, vessel=vessel)
+    return data

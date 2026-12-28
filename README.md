@@ -16,9 +16,9 @@ music source separation, hence the different name.
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests | `animateShip` (animation) |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, unit conversions | `nomoto` (plot only), MATLAB dialog and printing utilities, `obsolete` |
-| `HYDRO` | `Hoerner`, `cylinderDrag`, `computeManeuveringModel`, `resolveHydroVesselFile`, `hydrodynamicReference` | everything else |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, `SIMeelume` | the other simulation scripts |
-| `INS` | `functions` | simulation scripts |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig` | GUI and plotting, GDF geometry scripts, `vessel2ss` (needs `FDI_TOOLBOX`), `retardation2ss` (needs a MATLAB toolbox) |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts | animations and GUIs |
+| `INS` | `functions`, the `SIM*` simulation scripts | |
 | `FDI_TOOLBOX` | | everything |
 
 ## Differences from MATLAB
@@ -28,12 +28,12 @@ music source separation, hence the different name.
 - Functions that keep `persistent` variables are classes with the same name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
-- Plotting and printing options are not ported. The maneuvering tests return
-  the data that MATLAB plots, as does `SIMeelume`, which also has no animation.
+- Plotting and printing options are not ported. The maneuvering tests and the
+  simulations return the data that MATLAB plots; there are no animations.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   `pymss_marine.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
-  `CRAFT` models are part of the package (copies from MSS, MIT license); pass a
-  path to load another one.
+  `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
+  (copies from MSS, MIT license); pass a path to load another one.
 - `computeManeuveringModel` returns a new dictionary and never prompts: where
   MATLAB would ask, it uses the upstream default, or raises if there is none.
 - MATLAB structures passed to vehicle models (`vessel`, `gyro`, flight
@@ -48,6 +48,34 @@ waypoints = Waypoints(x=[0, 50, 100], y=[0, 0, 40])
 guidance = LOSchi()
 chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 ```
+
+## Simulations
+
+Each MSS script `SIMname.m` is a function `SIMname` that returns a dictionary of
+time histories, with angles in radians. The choices of the MATLAB menus are
+keyword arguments, with the same defaults.
+
+```python
+from pymss_marine.craft.auv_sim import SIMremus100
+
+data = SIMremus100(T_final=60, ControlFlag=4, Hs=0.5)
+depth = data["x"][:, 8]
+```
+
+| Module | Functions |
+|---|---|
+| `craft.auv_sim` | `SIMdsrv`, `SIMlauvMarie`, `SIMnpsauv`, `SIMremus100` |
+| `craft.rov_sim` | `SIMblueROV2`, `SIMblueROV2Heavy` |
+| `craft.ship_sim` | `SIMclarke83`, `SIMcontainer`, `SIMfrigate`, `SIMmariner`, `SIMnavalvessel`, `SIMnorthernClipper`, `SIMosv`, `SIMsemisub`, `SIMtanker`, `SIMzeefakkel` |
+| `craft.usv_sim` | `SIMotter`, `SIMsurveyUSV` |
+| `craft.uav_sim` | `SIMskywalkerX8` |
+| `craft.snake_sim` | `SIMeelume` |
+| `craft.hydrovessel_sim` | `SIMhydroVessel` |
+| `ins.sim` | `SIMaidedINSeuler`, `SIMaidedINSheave`, `SIMaidedINSquat`, `SIMquatMEKF`, `SIMquatObserver` |
+
+Where MATLAB uses a toolbox solver, the port uses SciPy: `SIMosv` allocates
+thrust with SLSQP instead of `fmincon`, and `SIMskywalkerX8` trims with least
+squares instead of `fminsearch`.
 
 ## Install from source
 

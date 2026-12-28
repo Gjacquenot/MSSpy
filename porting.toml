@@ -781,3 +781,218 @@ blob = "bb8016513f32aabf6484a4527782dfda544a3c2c"
 source = "CRAFT/SNAKE/SIMeelume.m"
 target = "src/pymss_marine/craft/snake_sim.py"
 blob = "d2861e0dc87891a5b51c611b961c809110c67114"
+
+[[port]]
+source = "HYDRO/vessels_wamit/wamit2vessel.m"
+target = "src/pymss_marine/hydro/wamit.py"
+blob = "c34b50c7a9a7a17206de857d2cebdd75dab25052"
+
+[[port]]
+source = "HYDRO/utils/readWamitMeanDrift.m"
+target = "src/pymss_marine/hydro/wamit.py"
+blob = "c4a2f33382a99638107474deee0c5fe331b2ce3e"
+
+[[port]]
+source = "HYDRO/DPperiods.m"
+target = "src/pymss_marine/hydro/periods.py"
+blob = "61c0d39c4906e0ba4ab73344f1527503d730ad2f"
+
+[[port]]
+source = "HYDRO/checkHydroVessel.m"
+target = "src/pymss_marine/hydro/check.py"
+blob = "384739b6eab998eed013f9c0022f78af26504de2"
+
+[[port]]
+source = "HYDRO/utils/invfreqs.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "f8ecb797528113db8217cb9ce9dc53313452cd21"
+
+[[port]]
+source = "HYDRO/utils/freqs.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "4d7385ef8eeb7b2aab01c0765d7b33529d96eea0"
+
+[[port]]
+source = "HYDRO/utils/fit_siso_fresp.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "8c905209d23522a5edaa4dd8c17bc4a72b510370"
+
+[[port]]
+source = "HYDRO/utils/imp2svd.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "87c49424c646176b96a45c5345bc79fe1e0e172c"
+
+[[port]]
+source = "HYDRO/utils/retardation.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "df8b5d68733158a11dc18efd7e8e7685678337e7"
+
+[[port]]
+source = "HYDRO/utils/ABCtransform.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "8bce75e162bc14739f30eaf5edf26be3bcccf5a8"
+
+[[port]]
+source = "CRAFT/AUV/SIMdsrv.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "54e4716c96da9a61a0522a7655453bd70fb3b48e"
+
+[[port]]
+source = "CRAFT/SHIP/SIMclarke83.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "6172e0ddb5291d9a5fa374a3d52825370e64348a"
+
+[[port]]
+source = "CRAFT/SHIP/SIMcontainer.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "2e0b06b74ff6c381e0331dbc5f17f33a95b6f406"
+
+[[port]]
+source = "CRAFT/SHIP/SIMfrigate.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "f358c766077f8ad83073e78354cb5d13000d0f93"
+
+[[port]]
+source = "CRAFT/SHIP/SIMmariner.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "7625e5a52dfa6cd276f62904626180ddd337f102"
+
+[[port]]
+source = "CRAFT/SHIP/SIMnavalvessel.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "1e54da98058288db56f1710ff5dd7774ad6fe647"
+
+[[port]]
+source = "CRAFT/SHIP/SIMnorthernClipper.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "9e78d5d2edab24ff11e74f1010388e71d56dec2c"
+
+[[port]]
+source = "CRAFT/SHIP/SIMsemisub.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "89bd3eeeb77826d1501d7342c21ec40290498734"
+
+[[port]]
+source = "CRAFT/SHIP/SIMtanker.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "3ec39d18b4742babeb2cd163972443f842d038b1"
+
+[[port]]
+source = "CRAFT/SHIP/SIMzeefakkel.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "19f3ea2fa4401a2a051bf118e8391edba541c8ec"
+
+[[port]]
+source = "INS/SIMaidedINSeuler.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "6d3a7b4b77fb5d5d26a0111c50785386941c2278"
+
+[[port]]
+source = "INS/SIMaidedINSheave.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "59e3336e910492eff07910110c59ace3f5fc0ae7"
+
+[[port]]
+source = "INS/SIMaidedINSquat.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "184786cef80ca0f054d90a6651c0e8f67890d927"
+
+[[port]]
+source = "INS/SIMquatMEKF.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "431aa2bc3108dc1dd96395beec98e49147359068"
+
+[[port]]
+source = "INS/SIMquatObserver.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "f04d89c56d41c609fff4bb53f7fe2872a419cf48"
+
+[[port]]
+source = "CRAFT/AUV/SIMnpsauv.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "90d3eac64f119f0a15083a0518857a2423b98220"
+
+[[port]]
+source = "CRAFT/AUV/SIMremus100.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "cde5b1607202901f2d89e1d09eff35848bd65501"
+
+[[port]]
+source = "CRAFT/AUV/SIMlauvMarie.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "1f1ea77dfdc6169e230b6ca76dd49d22eeac31b7"
+
+[[port]]
+source = "CRAFT/ROV/SIMblueROV2.m"
+target = "src/pymss_marine/craft/rov_sim.py"
+blob = "1e4e23e51dc81561e3bb6cc7a3bbfc8955e6671d"
+
+[[port]]
+source = "CRAFT/ROV/SIMblueROV2Heavy.m"
+target = "src/pymss_marine/craft/rov_sim.py"
+blob = "d44bc761344e818f2b50e13f7214c2cb16d6f6c3"
+
+[[port]]
+source = "CRAFT/SHIP/SIMosv.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "89bcfdbcd49577444ecffc377734803c45cac62f"
+
+[[port]]
+source = "CRAFT/USV/SIMotter.m"
+target = "src/pymss_marine/craft/usv_sim.py"
+blob = "308b4f5bdacb302a82c00b26f7fdb942e9a10935"
+
+[[port]]
+source = "CRAFT/USV/SIMsurveyUSV.m"
+target = "src/pymss_marine/craft/usv_sim.py"
+blob = "1e6692c89573e3a088797e2964195296fe290c6e"
+
+[[port]]
+source = "CRAFT/UAV/SIMskywalkerX8.m"
+target = "src/pymss_marine/craft/uav_sim.py"
+blob = "70df8c3a2408a7858e2fb9cf902d0b35e68f4fc6"
+
+[[port]]
+source = "CRAFT/SIMhydroVessel.m"
+target = "src/pymss_marine/craft/hydrovessel_sim.py"
+blob = "eca7052a3d4bc5d38aa7ffc13195cf8c3f4280de"
+
+[[port]]
+source = "HYDRO/utils/hydroVesselConfig.m"
+target = "src/pymss_marine/hydro/config.py"
+blob = "ecaa67a1e6d49d4f1c1a673bd2860c0061bed7b4"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/remus100/remus100.mat"
+target = "src/pymss_marine/hydro/vessel_data/remus100.mat"
+blob = "3199918dc305ed9c8d017b695661ccacc1d40394"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/surveyUSV/surveyUSV.mat"
+target = "src/pymss_marine/hydro/vessel_data/surveyUSV.mat"
+blob = "0c6c8501a3e7e1b5ec4da06be85624868e09749d"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/S175/s175.mat"
+target = "src/pymss_marine/hydro/vessel_data/s175.mat"
+blob = "fec03aca7fa87cde3a8159402840965c99b37339"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/testShip/testShip.mat"
+target = "src/pymss_marine/hydro/vessel_data/testShip.mat"
+blob = "7aba444e7a82117cda94416be3563b257490736f"
+
+[[port]]
+source = "HYDRO/vessels_wamit/tanker.mat"
+target = "src/pymss_marine/hydro/vessel_data/tanker.mat"
+blob = "f604c8e0c5284010901e692fa9f6d9d82cf9a56a"
+
+[[port]]
+source = "HYDRO/vessels_wamit/fpso.mat"
+target = "src/pymss_marine/hydro/vessel_data/fpso.mat"
+blob = "7405456b54acdc7a44e140a32f8ed1801672ba6a"
+
+[[port]]
+source = "HYDRO/vessels_wamit/semisub.mat"
+target = "src/pymss_marine/hydro/vessel_data/semisub.mat"
+blob = "fd786ca7eade9b1b4938cf1eae3d11a8df0cbd75"

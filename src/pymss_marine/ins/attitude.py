@@ -27,13 +27,16 @@ def quatObserver(
     quat: ArrayLike,
     b_ars: ArrayLike,
     h: float,
-    Ki: float,
+    Ki: ArrayLike,
     k1: float,
     k2: float,
     m_ref: ArrayLike,
     imu_meas: ArrayLike,
 ) -> tuple[Array, Array]:
-    """Nonlinear attitude observer. Return ``(quat, b_ars)`` at the next step."""
+    """Nonlinear attitude observer. Return ``(quat, b_ars)`` at the next step.
+
+    The integral gain ``Ki`` of the bias estimate is a scalar or a 3x3 matrix.
+    """
     quat = np.asarray(quat, dtype=float).ravel()
     b_ars = np.asarray(b_ars, dtype=float).ravel()
     imu = np.asarray(imu_meas, dtype=float).ravel()
@@ -52,7 +55,9 @@ def quatObserver(
         )
 
     quat = expm(Tquat(w_imu - b_ars + sigma) * h) @ quat
-    return _unit(quat), b_ars - h * Ki * sigma
+    Ki = np.asarray(Ki, dtype=float)
+    correction = Ki @ sigma if Ki.ndim == 2 else Ki * sigma
+    return _unit(quat), b_ars - h * correction
 
 
 def quatMEKF(
