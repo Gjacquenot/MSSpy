@@ -4,1390 +4,1390 @@
 
 [[port]]
 source = "LIBRARY/kinematics/ecef2llh.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "e04360f6754482934b1e325b29a6ff51af43b584"
 
 [[port]]
 source = "LIBRARY/kinematics/euler2q.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "709f81968ac48ac25630944ca79871fdc426dd9e"
 
 [[port]]
 source = "LIBRARY/kinematics/eulerang.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "1a9c158bb56631169c0a668d72c1137094f1aac1"
 
 [[port]]
 source = "LIBRARY/kinematics/flat2llh.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "c1c3f3c5640269d2ce1457606036b1c960b0a39f"
 
 [[port]]
 source = "LIBRARY/kinematics/Hmtrx.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "64409a8bea693d073185239067104aa257d16bc2"
 
 [[port]]
 source = "LIBRARY/kinematics/llh2ecef.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "db5fe7d9c8a0b51fb97e53edfcf332b218f07ccf"
 
 [[port]]
 source = "LIBRARY/kinematics/llh2flat.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "bfaba0943ae47ecca4cdf75e124c1bab678025a1"
 
 [[port]]
 source = "LIBRARY/kinematics/q2euler.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "60b762a3b126ddb057ddcbcea5e333b5c6a08150"
 
 [[port]]
 source = "LIBRARY/kinematics/quatern.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "33ee9123c0c58abff2760d409fdbbd08c5cbf9d9"
 
 [[port]]
 source = "LIBRARY/kinematics/quatprod.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "c5bf4ed81fdc942a5f80dcd9902a3e7b2efeb39e"
 
 [[port]]
 source = "LIBRARY/kinematics/quest.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "5e2f8939c2faf960bde3db60560d7db888f702de"
 
 [[port]]
 source = "LIBRARY/kinematics/quest6dof.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "95aaa40f1f061c7d6558252a4d18f298e7c70b33"
 
 [[port]]
 source = "LIBRARY/kinematics/R2euler.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "98ac45ae01ddc0ab5320f12d8f38aafd3c936b2a"
 
 [[port]]
 source = "LIBRARY/kinematics/Rll.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "e4dcd8fe82410896b655c1f4448fd4c2b04063ee"
 
 [[port]]
 source = "LIBRARY/kinematics/Rquat.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "e7fd5e1457f53b82ec6f603f4bbf54ba1a8ac3e9"
 
 [[port]]
 source = "LIBRARY/kinematics/Rzyx.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "91391190233b3e46f5743ccf45280f99eae58e8d"
 
 [[port]]
 source = "LIBRARY/kinematics/Smtrx.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "6cc5afadcb868b8997b17facb79c87e2a65ed5c8"
 
 [[port]]
 source = "LIBRARY/kinematics/ssa.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "99ba54388a4216a9a5c3fd879098705a11295ba6"
 
 [[port]]
 source = "LIBRARY/kinematics/Tquat.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "85cdc0a47baf08aeb441d512111c6acaf5a93a5b"
 
 [[port]]
 source = "LIBRARY/kinematics/Tzyx.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "2f5de74ab723063946105850f7ee18ff312ce3fa"
 
 [[port]]
 source = "LIBRARY/kinematics/vex.m"
-target = "pymss_marine/library/kinematics.py"
+target = "msspy/library/kinematics.py"
 blob = "108e5bfa5b76abd150842bb017ac4b61786e059e"
 
 [[port]]
 source = "LIBRARY/mssConstants.m"
-target = "pymss_marine/library/constants.py"
+target = "msspy/library/constants.py"
 blob = "247d45602b373e1f60561648537b9982ab7cea4f"
 
 [[port]]
 source = "LIBRARY/numericalMethods/euler2.m"
-target = "pymss_marine/library/numerical_methods.py"
+target = "msspy/library/numerical_methods.py"
 blob = "99c34a149e527aa0a3931c6646bae19a67d41831"
 
 [[port]]
 source = "LIBRARY/numericalMethods/expm_squaresPade.m"
-target = "pymss_marine/library/numerical_methods.py"
+target = "msspy/library/numerical_methods.py"
 blob = "70d0383fda952ea232c033e51da8d9312069f6a4"
 
 [[port]]
 source = "LIBRARY/numericalMethods/expm_taylor.m"
-target = "pymss_marine/library/numerical_methods.py"
+target = "msspy/library/numerical_methods.py"
 blob = "ca67cb6b3f8ca7497d25f09ebe0865f107ff1214"
 
 [[port]]
 source = "LIBRARY/numericalMethods/invQR.m"
-target = "pymss_marine/library/numerical_methods.py"
+target = "msspy/library/numerical_methods.py"
 blob = "426ad4aafa2c198447628e7ae2b2c52f47bc79d7"
 
 [[port]]
 source = "LIBRARY/numericalMethods/rk4.m"
-target = "pymss_marine/library/numerical_methods.py"
+target = "msspy/library/numerical_methods.py"
 blob = "36ffb66a4b86eb812303f3bf6ec700cd23ab2dde"
 
 [[port]]
 source = "LIBRARY/signalFilters/highPassFilter.m"
-target = "pymss_marine/library/signal_filters.py"
+target = "msspy/library/signal_filters.py"
 blob = "6dc5c7eb91588a01e7c007f41548acac86c1a7a7"
 
 [[port]]
 source = "LIBRARY/signalFilters/lowPassFilter.m"
-target = "pymss_marine/library/signal_filters.py"
+target = "msspy/library/signal_filters.py"
 blob = "93fd3efb16df6d29fe1f7d73c349932f8d3387ce"
 
 [[port]]
 source = "LIBRARY/signalFilters/makeIntegrator.m"
-target = "pymss_marine/library/signal_filters.py"
+target = "msspy/library/signal_filters.py"
 blob = "5cc2bd12932aeda4d4762e79f1a29cae6f26b389"
 
 [[port]]
 source = "LIBRARY/signalFilters/makeLowPass.m"
-target = "pymss_marine/library/signal_filters.py"
+target = "msspy/library/signal_filters.py"
 blob = "199840a34a88281475c33c2a27dcb7b85490adfa"
 
 [[port]]
 source = "LIBRARY/signalFilters/notchFilter.m"
-target = "pymss_marine/library/signal_filters.py"
+target = "msspy/library/signal_filters.py"
 blob = "d00feff7b740e825172cd3a932aa8c99b54b025c"
 
 [[port]]
 source = "LIBRARY/signalFilters/sawToothWave.m"
-target = "pymss_marine/library/signal_filters.py"
+target = "msspy/library/signal_filters.py"
 blob = "d256ae5bcca3ab44bf8ce3689a2e985eb75d84ec"
 
 [[port]]
 source = "LIBRARY/signalFilters/waveFreqObserver.m"
-target = "pymss_marine/library/signal_filters.py"
+target = "msspy/library/signal_filters.py"
 blob = "2adcb728167f07abc509711844a03b8c64cb82af"
 
 [[port]]
 source = "LIBRARY/motionSickness/HMmsi.m"
-target = "pymss_marine/library/motion_sickness.py"
+target = "msspy/library/motion_sickness.py"
 blob = "893fda1b947b6ab03e7698d6065a909af7841fd4"
 
 [[port]]
 source = "LIBRARY/motionSickness/ISOmsi.m"
-target = "pymss_marine/library/motion_sickness.py"
+target = "msspy/library/motion_sickness.py"
 blob = "068a20a286c16ba6e2853b7b4841f8c628a9437f"
 
 [[port]]
 source = "LIBRARY/modeling/addedMassSurge.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "09b4a9383042aa1f43d9a024d7bca602696771a2"
 
 [[port]]
 source = "LIBRARY/modeling/coeffLiftDrag.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "870b40f62a412231d64d4510c82859767ef0e8b5"
 
 [[port]]
 source = "LIBRARY/modeling/crossFlowDrag.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "d1e85e50fbf3322352c66920c01e4c87266025b3"
 
 [[port]]
 source = "LIBRARY/modeling/Dmtrx.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "d1b7c51843ade2eb4214c4aec60109ae4bae43b0"
 
 [[port]]
 source = "LIBRARY/modeling/forceLiftDrag.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "c9a62a8799b57b2a74ddf2d8973e0fb56f709d6f"
 
 [[port]]
 source = "LIBRARY/modeling/GM_surfaced2submerged.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "67d8c23e5851063307996ae1987abb8b620c249f"
 
 [[port]]
 source = "LIBRARY/modeling/Gmtrx.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "06e85f4ef991e3515164aa9ba3ff6c787b09abe4"
 
 [[port]]
 source = "LIBRARY/modeling/gRvect.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "abeeb995bc9a839ea4bc77bfdcd0c269ebe601dd"
 
 [[port]]
 source = "LIBRARY/modeling/gvect.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "d756f967dc63bbcbb4266c78ff913921ce615388"
 
 [[port]]
 source = "LIBRARY/modeling/imlay61.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "51721aea64c53fc7117376ccb8af9e491305c27d"
 
 [[port]]
 source = "LIBRARY/modeling/m2c.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "ecee098a37e5d0365fc30baa9be150b804c1b015"
 
 [[port]]
 source = "LIBRARY/modeling/modalFromMDG.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "a8cfbbdbc805174c89439b69a417b8bd195339a6"
 
 [[port]]
 source = "LIBRARY/modeling/rbody.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "8ffdcd1616f10387079b1883e5d77dba251dc33d"
 
 [[port]]
 source = "LIBRARY/modeling/spheroid.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "238d91ae071d593ba0fff87f15e587d09c20e057"
 
 [[port]]
 source = "LIBRARY/modeling/thrConfig.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "879d90270510b9036111475354493a33135ff2ec"
 
 [[port]]
 source = "LIBRARY/modeling/wageningen.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "35e12992407c86c9396af72ad88179ae7d1ad5f4"
 
 [[port]]
 source = "LIBRARY/modeling/XuuITTC.m"
-target = "pymss_marine/library/modeling.py"
+target = "msspy/library/modeling.py"
 blob = "22668352b979ad5feab004b8d0ea9bc6aac75599"
 
 [[port]]
 source = "LIBRARY/modeling/utiles/WageningData.mat"
-target = "pymss_marine/library/wageningen_data.py"
+target = "msspy/library/wageningen_data.py"
 blob = "df09c9c5bf9d89e32f47b0b3e32c3d6738035818"
 
 [[port]]
 source = "HYDRO/Hoerner.m"
-target = "pymss_marine/hydro/drag.py"
+target = "msspy/hydro/drag.py"
 blob = "9e055682165329ed096feb52b3e157115fd73a47"
 
 [[port]]
 source = "HYDRO/cylinderDrag.m"
-target = "pymss_marine/hydro/drag.py"
+target = "msspy/hydro/drag.py"
 blob = "9d044a9734a3cd8255c622e82da169670a6c37d9"
 
 [[port]]
 source = "GNC/utils/rangeCheck.m"
-target = "pymss_marine/gnc/utils.py"
+target = "msspy/gnc/utils.py"
 blob = "41cdba2d1d0aff504bc2104d903cd133fea367fe"
 
 [[port]]
 source = "GNC/sat.m"
-target = "pymss_marine/gnc/utils.py"
+target = "msspy/gnc/utils.py"
 blob = "eeff792424f25b33f2d7c469a5d3ef97bf712a0a"
 
 [[port]]
 source = "GNC/satlim.m"
-target = "pymss_marine/gnc/utils.py"
+target = "msspy/gnc/utils.py"
 blob = "20023aca88ede8d82ae4847e77f93a8c0db279b9"
 
 [[port]]
 source = "GNC/allocPseudoinverse.m"
-target = "pymss_marine/gnc/allocation.py"
+target = "msspy/gnc/allocation.py"
 blob = "301794c3bfff1fc837df7e3f7035b8ac861a4af6"
 
 [[port]]
 source = "GNC/refModel.m"
-target = "pymss_marine/gnc/reference_models.py"
+target = "msspy/gnc/reference_models.py"
 blob = "f83bd02bec3c67ce1c0759b31d8596553813fe88"
 
 [[port]]
 source = "GNC/refModelPolyExp.m"
-target = "pymss_marine/gnc/reference_models.py"
+target = "msspy/gnc/reference_models.py"
 blob = "be9c10d6e28d36b2dc06d64dcb46465206f3e317"
 
 [[port]]
 source = "GNC/LOSobserver.m"
-target = "pymss_marine/gnc/reference_models.py"
+target = "msspy/gnc/reference_models.py"
 blob = "e8fe09cb33d7dbda7ee92771462b1ecb1817b1db"
 
 [[port]]
 source = "GNC/headingAutopilot.m"
-target = "pymss_marine/gnc/control.py"
+target = "msspy/gnc/control.py"
 blob = "4d618fc92d7a6a334483a7a67b11cd14f8b82d77"
 
 [[port]]
 source = "GNC/integralSMCheading.m"
-target = "pymss_marine/gnc/control.py"
+target = "msspy/gnc/control.py"
 blob = "86480ff1e9c0fe10380e0b79e227aa81c31977cd"
 
 [[port]]
 source = "GNC/PIDnonlinearMIMO.m"
-target = "pymss_marine/gnc/control.py"
+target = "msspy/gnc/control.py"
 blob = "77189214f574dca8f72c75e3b534bf85a6e20054"
 
 [[port]]
 source = "GNC/LOSchi.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "69798a123f4695ec8ff89c56aa6950f5df2b0c9a"
 
 [[port]]
 source = "GNC/ILOSpsi.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "d7875291d9985e56c5739f7daabc0d57f30519e6"
 
 [[port]]
 source = "GNC/ALOSpsi.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "b1fffbde2e5afd0a919e3ab9a721df1cf2e73aad"
 
 [[port]]
 source = "GNC/ALOS3D.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "454f82ca8306ff1ae52a3694d2947ad0c416da57"
 
 [[port]]
 source = "GNC/crosstrack.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "4d6107031cd77dd6909502999cc424f80263f0a4"
 
 [[port]]
 source = "GNC/crosstrackWpt.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "97a22e976381b2a9aa05ac759a986e8665e486b8"
 
 [[port]]
 source = "GNC/crosstrackWpt3D.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "ae387c61a8a1bd1ad34a7ba8d8e49a165064f3e6"
 
 [[port]]
 source = "GNC/addIntermediateWaypoints.m"
-target = "pymss_marine/gnc/guidance.py"
+target = "msspy/gnc/guidance.py"
 blob = "c45dd0f2f6920ead67391ed06c8f3081cdf081ca"
 
 [[port]]
 source = "GNC/hermiteSpline.m"
-target = "pymss_marine/gnc/paths.py"
+target = "msspy/gnc/paths.py"
 blob = "bf25a41c956f32092e495013ba93a9d578f0d817"
 
 [[port]]
 source = "GNC/ALOSpsiHermite.m"
-target = "pymss_marine/gnc/paths.py"
+target = "msspy/gnc/paths.py"
 blob = "61b66fcefaf4ca5bfb26a2c2a871929b3545cca8"
 
 [[port]]
 source = "GNC/projectToPath.m"
-target = "pymss_marine/gnc/paths.py"
+target = "msspy/gnc/paths.py"
 blob = "311b796fc03a0844c614948fbd855402e64a29b0"
 
 [[port]]
 source = "GNC/hybridPath.m"
-target = "pymss_marine/gnc/paths.py"
+target = "msspy/gnc/paths.py"
 blob = "98a420e8fb20162149e6c793f532660aac95d771"
 
 [[port]]
 source = "GNC/getPathSignals.m"
-target = "pymss_marine/gnc/paths.py"
+target = "msspy/gnc/paths.py"
 blob = "2a118a0f509634d9ff79d9eb74ede7c6862a06d2"
 
 [[port]]
 source = "GNC/order3.m"
-target = "pymss_marine/gnc/paths.py"
+target = "msspy/gnc/paths.py"
 blob = "83f1177f80d68c550cf5651cd8580fea314de554"
 
 [[port]]
 source = "GNC/order5.m"
-target = "pymss_marine/gnc/paths.py"
+target = "msspy/gnc/paths.py"
 blob = "753d4ad444b83cac2f6adbd5dd52249cf10f10a8"
 
 [[port]]
 source = "GNC/EKF_5states.m"
-target = "pymss_marine/gnc/navigation.py"
+target = "msspy/gnc/navigation.py"
 blob = "b598ac56265fcbb5fda3f9dce785ac5679c6ef14"
 
 [[port]]
 source = "LIBRARY/environment/blendermann94.m"
-target = "pymss_marine/library/wind.py"
+target = "msspy/library/wind.py"
 blob = "4ff946391c5d18a23ac25d61e020d02d67b2d751"
 
 [[port]]
 source = "LIBRARY/environment/isherwood72.m"
-target = "pymss_marine/library/wind.py"
+target = "msspy/library/wind.py"
 blob = "9027696d747c2dfdbe59dcba04fb5f56ec6ba1a8"
 
 [[port]]
 source = "LIBRARY/environment/hs2vw.m"
-target = "pymss_marine/library/wind.py"
+target = "msspy/library/wind.py"
 blob = "610b6aa1b26f0d0a0f02e7d7fb8c69abbeed10cb"
 
 [[port]]
 source = "LIBRARY/environment/vw2hs.m"
-target = "pymss_marine/library/wind.py"
+target = "msspy/library/wind.py"
 blob = "a5cbbe30c35176cde1d8ce485e20f9351c27fea8"
 
 [[port]]
 source = "LIBRARY/environment/encounter.m"
-target = "pymss_marine/library/wave_spectra.py"
+target = "msspy/library/wave_spectra.py"
 blob = "751130fc1a07e6670d59d1efc27059b1a59a7a69"
 
 [[port]]
 source = "LIBRARY/environment/waveSpectrum.m"
-target = "pymss_marine/library/wave_spectra.py"
+target = "msspy/library/wave_spectra.py"
 blob = "6b1d27efc1be4f04488a8cd408acd617b32ea811"
 
 [[port]]
 source = "LIBRARY/environment/torsetSpectrum.m"
-target = "pymss_marine/library/wave_spectra.py"
+target = "msspy/library/wave_spectra.py"
 blob = "c3a49e2f03bbea6640ba810c4d1241d964e58616"
 
 [[port]]
 source = "LIBRARY/environment/waveDirectionalSpectrum.m"
-target = "pymss_marine/library/wave_spectra.py"
+target = "msspy/library/wave_spectra.py"
 blob = "a0bc815367875acae8fb616dbdd244d3d3e6b13b"
 
 [[port]]
 source = "LIBRARY/environment/waveInitialization.m"
-target = "pymss_marine/library/wave_response.py"
+target = "msspy/library/wave_response.py"
 blob = "74c40205eeeadb135c9b513145b6dcf365291a3d"
 
 [[port]]
 source = "LIBRARY/environment/waveEncounterPhase.m"
-target = "pymss_marine/library/wave_response.py"
+target = "msspy/library/wave_response.py"
 blob = "599cc4665aabae7e4c28a7f79feae4625b52391c"
 
 [[port]]
 source = "LIBRARY/environment/waveForceRAO.m"
-target = "pymss_marine/library/wave_response.py"
+target = "msspy/library/wave_response.py"
 blob = "f46bec7a72c524beb40307e8782675da617f7178"
 
 [[port]]
 source = "LIBRARY/environment/waveMotionRAO.m"
-target = "pymss_marine/library/wave_response.py"
+target = "msspy/library/wave_response.py"
 blob = "0cf334357103f857f948979f431ff83e735fa054"
 
 [[port]]
 source = "LIBRARY/environment/waveDriftRAO.m"
-target = "pymss_marine/library/wave_response.py"
+target = "msspy/library/wave_response.py"
 blob = "6fb3d347ef5fa07c5f9a2c046212e6705e34dad4"
 
 [[port]]
 source = "LIBRARY/environment/spheroidRAO.m"
-target = "pymss_marine/library/wave_response.py"
+target = "msspy/library/wave_response.py"
 blob = "e7366763cbde669641028b2cef4cb9e1a793df76"
 
 [[port]]
 source = "LIBRARY/environment/oceanCurrents.m"
-target = "pymss_marine/library/currents.py"
+target = "msspy/library/currents.py"
 blob = "1ee8f030b98135850df25ca0d9b9959d996e695b"
 
 [[port]]
 source = "CRAFT/AUV/models/DSRV.m"
-target = "pymss_marine/craft/auv.py"
+target = "msspy/craft/auv.py"
 blob = "3432c6812179cfd65c5917ea935604a4da461be7"
 
 [[port]]
 source = "CRAFT/AUV/models/remus100.m"
-target = "pymss_marine/craft/auv.py"
+target = "msspy/craft/auv.py"
 blob = "690b8dc971e9b39117bc5664bde2bf56ee2d21dd"
 
 [[port]]
 source = "CRAFT/AUV/models/npsauv.m"
-target = "pymss_marine/craft/auv.py"
+target = "msspy/craft/auv.py"
 blob = "f3a116bf80d16f9fb8a44946133622768ecd9863"
 
 [[port]]
 source = "CRAFT/SHIP/models/mariner.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "e0ff61f3a515f11553b195af796187201f116b91"
 
 [[port]]
 source = "CRAFT/SHIP/models/container.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "f83af28474377a4901388e22a4a19a64969fce62"
 
 [[port]]
 source = "CRAFT/SHIP/models/Lcontainer.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "d00ff061ee586e648da59b48f00f0e64780888b2"
 
 [[port]]
 source = "CRAFT/SHIP/models/tanker.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "6ae40ec9995da1ac7ed8d931bd45e4efcc08223e"
 
 [[port]]
 source = "CRAFT/SHIP/models/clarke83.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "26b7a45a639556ce73977e270c0e4ea985c18a55"
 
 [[port]]
 source = "CRAFT/SHIP/models/frigate.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "09a6a154881d6be90af12696def8f0bdfc10bd56"
 
 [[port]]
 source = "CRAFT/SHIP/models/zeefakkel.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "15d89796f20b4a63f007245071788473cc23166d"
 
 [[port]]
 source = "CRAFT/SHIP/models/northernClipper.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "e8c1910d6a1da6d859c2f3239899c64e4e8b3a4e"
 
 [[port]]
 source = "CRAFT/SHIP/models/navalvessel.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "d2d45bb7125b31284ac4181d46b2a3b5b25f7662"
 
 [[port]]
 source = "CRAFT/SHIP/models/semisubModels/rig.m"
-target = "pymss_marine/craft/semisub.py"
+target = "msspy/craft/semisub.py"
 blob = "5c733f02e1e1074158495bb5f4095b7c57f00c16"
 
 [[port]]
 source = "CRAFT/SHIP/models/semisubModels/data_rig.m"
-target = "pymss_marine/craft/semisub.py"
+target = "msspy/craft/semisub.py"
 blob = "362bfbc304d0ecece30895deffe4c9f8283862d7"
 
 [[port]]
 source = "CRAFT/USV/models/otter_legacy.m"
-target = "pymss_marine/craft/usv.py"
+target = "msspy/craft/usv.py"
 blob = "94f6807513f602ad6de57b36599bb56de332e435"
 
 [[port]]
 source = "CRAFT/USV/models/surveyUSV.m"
-target = "pymss_marine/craft/usv.py"
+target = "msspy/craft/usv.py"
 blob = "39a40b5dd2b5e0ad4c6501cb04fe036b3ec41e96"
 
 [[port]]
 source = "CRAFT/UAV/models/skywalkerX8.m"
-target = "pymss_marine/craft/uav.py"
+target = "msspy/craft/uav.py"
 blob = "a19569df7d1c5a561a5b52777a2383ce584316dc"
 
 [[port]]
 source = "INS/functions/gravity.m"
-target = "pymss_marine/ins/functions.py"
+target = "msspy/ins/functions.py"
 blob = "f01cb4b426345b048651aab34e1a0c6a8c145ed1"
 
 [[port]]
 source = "CRAFT/AUV/models/lauvMarie.m"
-target = "pymss_marine/craft/auv.py"
+target = "msspy/craft/auv.py"
 blob = "ab6a313404bd23c1d677168658bb290988bc8699"
 
 [[port]]
 source = "CRAFT/ROV/models/blueROV2.m"
-target = "pymss_marine/craft/rov.py"
+target = "msspy/craft/rov.py"
 blob = "e296109e1579bc53079840dc49d02ee430ba4d8c"
 
 [[port]]
 source = "CRAFT/ROV/models/blueROV2Heavy.m"
-target = "pymss_marine/craft/rov.py"
+target = "msspy/craft/rov.py"
 blob = "00353ed2b4fa9c31ae899a220e44a4bd2418fd8e"
 
 [[port]]
 source = "CRAFT/SHIP/models/osv.m"
-target = "pymss_marine/craft/ship.py"
+target = "msspy/craft/ship.py"
 blob = "957416d48aed470cbbaa745f2ee70c3277c0f14a"
 
 [[port]]
 source = "CRAFT/USV/models/otter.m"
-target = "pymss_marine/craft/usv.py"
+target = "msspy/craft/usv.py"
 blob = "a853d310aecbf90f051ad7900efc6acbe4be8a56"
 
 [[port]]
 source = "CRAFT/hydroVessel.m"
-target = "pymss_marine/craft/hydrovessel.py"
+target = "msspy/craft/hydrovessel.py"
 blob = "0a154d8925b667e709c1c7c25ee23daf3ce0b164"
 
 [[port]]
 source = "HYDRO/computeManeuveringModel.m"
-target = "pymss_marine/hydro/maneuvering.py"
+target = "msspy/hydro/maneuvering.py"
 blob = "eed2a30d865464f9eddb54131e50de1da6383d5f"
 
 [[port]]
 source = "HYDRO/utils/resolveHydroVesselFile.m"
-target = "pymss_marine/hydro/vessels.py"
+target = "msspy/hydro/vessels.py"
 blob = "6bb2e7cef5d2a0427f58ccc558efb0b12da82c6c"
 
 [[port]]
 source = "HYDRO/utils/hydrodynamicReference.m"
-target = "pymss_marine/hydro/vessels.py"
+target = "msspy/hydro/vessels.py"
 blob = "77a58ebc818954b5141ad0a43dde6d66ff1bea04"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/supply/supply.mat"
-target = "pymss_marine/hydro/vessel_data/supply.mat"
+target = "msspy/hydro/vessel_data/supply.mat"
 blob = "5a196244f3edab00a751f4f0b5339b891dda1a11"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/otter/otter_80kg.mat"
-target = "pymss_marine/hydro/vessel_data/otter_80kg.mat"
+target = "msspy/hydro/vessel_data/otter_80kg.mat"
 blob = "809996bed7a65c9fb8433e6f7ba4b4aee4c0f256"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/LAUV_marie/LAUV_marie.mat"
-target = "pymss_marine/hydro/vessel_data/LAUV_marie.mat"
+target = "msspy/hydro/vessel_data/LAUV_marie.mat"
 blob = "92c836b0a6fe9d101394becd2966df979a6f0b5c"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/blueROV2/blueROV2.mat"
-target = "pymss_marine/hydro/vessel_data/blueROV2.mat"
+target = "msspy/hydro/vessel_data/blueROV2.mat"
 blob = "07e1b3c01048106af447828b2a34924c662eeb69"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/blueROV2Heavy/blueROV2Heavy.mat"
-target = "pymss_marine/hydro/vessel_data/blueROV2Heavy.mat"
+target = "msspy/hydro/vessel_data/blueROV2Heavy.mat"
 blob = "516bb6c8080379ccaf51c42bc267117b6b516229"
 
 [[port]]
 source = "INS/functions/ins_ahrs.m"
-target = "pymss_marine/ins/filters.py"
+target = "msspy/ins/filters.py"
 blob = "d1f7a51c4b7768fa238d46fc292da35a52bd26e3"
 
 [[port]]
 source = "INS/functions/ins_euler.m"
-target = "pymss_marine/ins/filters.py"
+target = "msspy/ins/filters.py"
 blob = "5633bfb1698f4df227596ce1f6850efbd5f8e461"
 
 [[port]]
 source = "INS/functions/ins_heave.m"
-target = "pymss_marine/ins/filters.py"
+target = "msspy/ins/filters.py"
 blob = "3b3887760618d710406778f6b1a21c960f6f9518"
 
 [[port]]
 source = "INS/functions/ins_mekf.m"
-target = "pymss_marine/ins/filters.py"
+target = "msspy/ins/filters.py"
 blob = "ac024525efd08027b8ba1e4442c4e365d5497176"
 
 [[port]]
 source = "INS/functions/ins_mekf_psi.m"
-target = "pymss_marine/ins/filters.py"
+target = "msspy/ins/filters.py"
 blob = "010c3f94f0dfb506237756f2c8225258bacd2e28"
 
 [[port]]
 source = "INS/functions/quatMEKF.m"
-target = "pymss_marine/ins/attitude.py"
+target = "msspy/ins/attitude.py"
 blob = "d247f918542d0bdfee21eef34a823750d32778ab"
 
 [[port]]
 source = "INS/functions/quatObserver.m"
-target = "pymss_marine/ins/attitude.py"
+target = "msspy/ins/attitude.py"
 blob = "d66763fb7dd61ba4ea5cf05da7cb16b32d5111f9"
 
 [[port]]
 source = "INS/functions/acc2rollpitch.m"
-target = "pymss_marine/ins/attitude.py"
+target = "msspy/ins/attitude.py"
 blob = "087c1ab4a0713bc9dfad3594313138b8e975ca56"
 
 [[port]]
 source = "INS/functions/staticRollPitchYaw.m"
-target = "pymss_marine/ins/attitude.py"
+target = "msspy/ins/attitude.py"
 blob = "f4fe7ee2d2e1ac7489502fd79b268e2041cbb225"
 
 [[port]]
 source = "INS/functions/magneticField.m"
-target = "pymss_marine/ins/attitude.py"
+target = "msspy/ins/attitude.py"
 blob = "ab2366798f7853bcf75d1ac2c6cd4b53bd6d1200"
 
 [[port]]
 source = "INS/functions/insSignal.m"
-target = "pymss_marine/ins/signals.py"
+target = "msspy/ins/signals.py"
 blob = "568e11e966a320656d9a4ba9e275cadd5d9190fc"
 
 [[port]]
 source = "LIBRARY/modeling/vesselPeriods.m"
-target = "pymss_marine/library/periods.py"
+target = "msspy/library/periods.py"
 blob = "73e0187a089976b72eb6e9b034133192a8d036ce"
 
 [[port]]
 source = "LIBRARY/maneuvering/turncircle.m"
-target = "pymss_marine/library/maneuvering.py"
+target = "msspy/library/maneuvering.py"
 blob = "5f9095954015b03d5bc0a086606504cec56eafc4"
 
 [[port]]
 source = "LIBRARY/maneuvering/zigzag.m"
-target = "pymss_marine/library/maneuvering.py"
+target = "msspy/library/maneuvering.py"
 blob = "1c8d9a9b4d3baa1079737035881cf84f9b1cd82d"
 
 [[port]]
 source = "LIBRARY/maneuvering/pullout.m"
-target = "pymss_marine/library/maneuvering.py"
+target = "msspy/library/maneuvering.py"
 blob = "4d5a4089eb3fc249a621e8de5bf5c88ab63b9392"
 
 [[port]]
 source = "LIBRARY/maneuvering/zigzag6dof.m"
-target = "pymss_marine/library/maneuvering.py"
+target = "msspy/library/maneuvering.py"
 blob = "2707c609813aa10310eaddf391fe9562d9468643"
 
 [[port]]
 source = "GNC/lqtracker.m"
-target = "pymss_marine/gnc/control.py"
+target = "msspy/gnc/control.py"
 blob = "b48ae978cdc4532c30c0da84a0761dcba35565c4"
 
 [[port]]
 source = "GNC/utils/conversion.m"
-target = "pymss_marine/gnc/utils.py"
+target = "msspy/gnc/utils.py"
 blob = "127d7b4ba728edd934dcfdaa1a928c7b562ea4ab"
 
 [[port]]
 source = "CRAFT/SNAKE/models/eelume.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "73d61ad556adab7ac3753497a9eb75f6075ea7cb"
 
 [[port]]
 source = "CRAFT/SNAKE/models/private/eelumeBuild.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "74e34708c1009c03fed0f672ba7e3aec9a9daabd"
 
 [[port]]
 source = "CRAFT/SNAKE/models/private/eelumeRigidBodyMass.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "9fadbd81cd405793ed35739a9a45a27871722298"
 
 [[port]]
 source = "CRAFT/SNAKE/models/private/eelumeAddedMass.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "b50b1fead50e80c1a67b8ccd27b7a7e9a5db5f2e"
 
 [[port]]
 source = "CRAFT/SNAKE/models/private/eelumeDrag.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "28605611fcd82f3afa7ddfa2184a586b3020e920"
 
 [[port]]
 source = "CRAFT/SNAKE/models/eelumeUtils/eelumeJointKinematics.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "8a176a76505c4096e7fe561461aa4d2e0f34425c"
 
 [[port]]
 source = "CRAFT/SNAKE/models/eelumeUtils/eelumeLinkPoses.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "70e7ad0e6ddc699155030af76b2d9a73b3878c79"
 
 [[port]]
 source = "CRAFT/SNAKE/models/eelumeUtils/eelumeThrusterMatrix.m"
-target = "pymss_marine/craft/snake.py"
+target = "msspy/craft/snake.py"
 blob = "bb8016513f32aabf6484a4527782dfda544a3c2c"
 
 [[port]]
 source = "CRAFT/SNAKE/SIMeelume.m"
-target = "pymss_marine/craft/snake_sim.py"
+target = "msspy/craft/snake_sim.py"
 blob = "d2861e0dc87891a5b51c611b961c809110c67114"
 
 [[port]]
 source = "HYDRO/vessels_wamit/wamit2vessel.m"
-target = "pymss_marine/hydro/wamit.py"
+target = "msspy/hydro/wamit.py"
 blob = "c34b50c7a9a7a17206de857d2cebdd75dab25052"
 
 [[port]]
 source = "HYDRO/utils/readWamitMeanDrift.m"
-target = "pymss_marine/hydro/wamit.py"
+target = "msspy/hydro/wamit.py"
 blob = "c4a2f33382a99638107474deee0c5fe331b2ce3e"
 
 [[port]]
 source = "HYDRO/DPperiods.m"
-target = "pymss_marine/hydro/periods.py"
+target = "msspy/hydro/periods.py"
 blob = "61c0d39c4906e0ba4ab73344f1527503d730ad2f"
 
 [[port]]
 source = "HYDRO/checkHydroVessel.m"
-target = "pymss_marine/hydro/check.py"
+target = "msspy/hydro/check.py"
 blob = "384739b6eab998eed013f9c0022f78af26504de2"
 
 [[port]]
 source = "HYDRO/utils/invfreqs.m"
-target = "pymss_marine/hydro/identification.py"
+target = "msspy/hydro/identification.py"
 blob = "f8ecb797528113db8217cb9ce9dc53313452cd21"
 
 [[port]]
 source = "HYDRO/utils/freqs.m"
-target = "pymss_marine/hydro/identification.py"
+target = "msspy/hydro/identification.py"
 blob = "4d7385ef8eeb7b2aab01c0765d7b33529d96eea0"
 
 [[port]]
 source = "HYDRO/utils/fit_siso_fresp.m"
-target = "pymss_marine/hydro/identification.py"
+target = "msspy/hydro/identification.py"
 blob = "8c905209d23522a5edaa4dd8c17bc4a72b510370"
 
 [[port]]
 source = "HYDRO/utils/imp2svd.m"
-target = "pymss_marine/hydro/identification.py"
+target = "msspy/hydro/identification.py"
 blob = "87c49424c646176b96a45c5345bc79fe1e0e172c"
 
 [[port]]
 source = "HYDRO/utils/retardation.m"
-target = "pymss_marine/hydro/identification.py"
+target = "msspy/hydro/identification.py"
 blob = "df8b5d68733158a11dc18efd7e8e7685678337e7"
 
 [[port]]
 source = "HYDRO/utils/ABCtransform.m"
-target = "pymss_marine/hydro/identification.py"
+target = "msspy/hydro/identification.py"
 blob = "8bce75e162bc14739f30eaf5edf26be3bcccf5a8"
 
 [[port]]
 source = "CRAFT/AUV/SIMdsrv.m"
-target = "pymss_marine/craft/auv_sim.py"
+target = "msspy/craft/auv_sim.py"
 blob = "54e4716c96da9a61a0522a7655453bd70fb3b48e"
 
 [[port]]
 source = "CRAFT/SHIP/SIMclarke83.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "6172e0ddb5291d9a5fa374a3d52825370e64348a"
 
 [[port]]
 source = "CRAFT/SHIP/SIMcontainer.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "2e0b06b74ff6c381e0331dbc5f17f33a95b6f406"
 
 [[port]]
 source = "CRAFT/SHIP/SIMfrigate.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "f358c766077f8ad83073e78354cb5d13000d0f93"
 
 [[port]]
 source = "CRAFT/SHIP/SIMmariner.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "7625e5a52dfa6cd276f62904626180ddd337f102"
 
 [[port]]
 source = "CRAFT/SHIP/SIMnavalvessel.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "1e54da98058288db56f1710ff5dd7774ad6fe647"
 
 [[port]]
 source = "CRAFT/SHIP/SIMnorthernClipper.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "9e78d5d2edab24ff11e74f1010388e71d56dec2c"
 
 [[port]]
 source = "CRAFT/SHIP/SIMsemisub.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "89bd3eeeb77826d1501d7342c21ec40290498734"
 
 [[port]]
 source = "CRAFT/SHIP/SIMtanker.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "3ec39d18b4742babeb2cd163972443f842d038b1"
 
 [[port]]
 source = "CRAFT/SHIP/SIMzeefakkel.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "19f3ea2fa4401a2a051bf118e8391edba541c8ec"
 
 [[port]]
 source = "INS/SIMaidedINSeuler.m"
-target = "pymss_marine/ins/sim.py"
+target = "msspy/ins/sim.py"
 blob = "6d3a7b4b77fb5d5d26a0111c50785386941c2278"
 
 [[port]]
 source = "INS/SIMaidedINSheave.m"
-target = "pymss_marine/ins/sim.py"
+target = "msspy/ins/sim.py"
 blob = "59e3336e910492eff07910110c59ace3f5fc0ae7"
 
 [[port]]
 source = "INS/SIMaidedINSquat.m"
-target = "pymss_marine/ins/sim.py"
+target = "msspy/ins/sim.py"
 blob = "184786cef80ca0f054d90a6651c0e8f67890d927"
 
 [[port]]
 source = "INS/SIMquatMEKF.m"
-target = "pymss_marine/ins/sim.py"
+target = "msspy/ins/sim.py"
 blob = "431aa2bc3108dc1dd96395beec98e49147359068"
 
 [[port]]
 source = "INS/SIMquatObserver.m"
-target = "pymss_marine/ins/sim.py"
+target = "msspy/ins/sim.py"
 blob = "f04d89c56d41c609fff4bb53f7fe2872a419cf48"
 
 [[port]]
 source = "CRAFT/AUV/SIMnpsauv.m"
-target = "pymss_marine/craft/auv_sim.py"
+target = "msspy/craft/auv_sim.py"
 blob = "90d3eac64f119f0a15083a0518857a2423b98220"
 
 [[port]]
 source = "CRAFT/AUV/SIMremus100.m"
-target = "pymss_marine/craft/auv_sim.py"
+target = "msspy/craft/auv_sim.py"
 blob = "cde5b1607202901f2d89e1d09eff35848bd65501"
 
 [[port]]
 source = "CRAFT/AUV/SIMlauvMarie.m"
-target = "pymss_marine/craft/auv_sim.py"
+target = "msspy/craft/auv_sim.py"
 blob = "1f1ea77dfdc6169e230b6ca76dd49d22eeac31b7"
 
 [[port]]
 source = "CRAFT/ROV/SIMblueROV2.m"
-target = "pymss_marine/craft/rov_sim.py"
+target = "msspy/craft/rov_sim.py"
 blob = "1e4e23e51dc81561e3bb6cc7a3bbfc8955e6671d"
 
 [[port]]
 source = "CRAFT/ROV/SIMblueROV2Heavy.m"
-target = "pymss_marine/craft/rov_sim.py"
+target = "msspy/craft/rov_sim.py"
 blob = "d44bc761344e818f2b50e13f7214c2cb16d6f6c3"
 
 [[port]]
 source = "CRAFT/SHIP/SIMosv.m"
-target = "pymss_marine/craft/ship_sim.py"
+target = "msspy/craft/ship_sim.py"
 blob = "89bcfdbcd49577444ecffc377734803c45cac62f"
 
 [[port]]
 source = "CRAFT/USV/SIMotter.m"
-target = "pymss_marine/craft/usv_sim.py"
+target = "msspy/craft/usv_sim.py"
 blob = "308b4f5bdacb302a82c00b26f7fdb942e9a10935"
 
 [[port]]
 source = "CRAFT/USV/SIMsurveyUSV.m"
-target = "pymss_marine/craft/usv_sim.py"
+target = "msspy/craft/usv_sim.py"
 blob = "1e6692c89573e3a088797e2964195296fe290c6e"
 
 [[port]]
 source = "CRAFT/UAV/SIMskywalkerX8.m"
-target = "pymss_marine/craft/uav_sim.py"
+target = "msspy/craft/uav_sim.py"
 blob = "70df8c3a2408a7858e2fb9cf902d0b35e68f4fc6"
 
 [[port]]
 source = "CRAFT/SIMhydroVessel.m"
-target = "pymss_marine/craft/hydrovessel_sim.py"
+target = "msspy/craft/hydrovessel_sim.py"
 blob = "eca7052a3d4bc5d38aa7ffc13195cf8c3f4280de"
 
 [[port]]
 source = "HYDRO/utils/hydroVesselConfig.m"
-target = "pymss_marine/hydro/config.py"
+target = "msspy/hydro/config.py"
 blob = "ecaa67a1e6d49d4f1c1a673bd2860c0061bed7b4"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/remus100/remus100.mat"
-target = "pymss_marine/hydro/vessel_data/remus100.mat"
+target = "msspy/hydro/vessel_data/remus100.mat"
 blob = "3199918dc305ed9c8d017b695661ccacc1d40394"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/surveyUSV/surveyUSV.mat"
-target = "pymss_marine/hydro/vessel_data/surveyUSV.mat"
+target = "msspy/hydro/vessel_data/surveyUSV.mat"
 blob = "0c6c8501a3e7e1b5ec4da06be85624868e09749d"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/S175/s175.mat"
-target = "pymss_marine/hydro/vessel_data/s175.mat"
+target = "msspy/hydro/vessel_data/s175.mat"
 blob = "fec03aca7fa87cde3a8159402840965c99b37339"
 
 [[port]]
 source = "HYDRO/vessels_capytaine/testShip/testShip.mat"
-target = "pymss_marine/hydro/vessel_data/testShip.mat"
+target = "msspy/hydro/vessel_data/testShip.mat"
 blob = "7aba444e7a82117cda94416be3563b257490736f"
 
 [[port]]
 source = "HYDRO/vessels_wamit/tanker.mat"
-target = "pymss_marine/hydro/vessel_data/tanker.mat"
+target = "msspy/hydro/vessel_data/tanker.mat"
 blob = "f604c8e0c5284010901e692fa9f6d9d82cf9a56a"
 
 [[port]]
 source = "HYDRO/vessels_wamit/fpso.mat"
-target = "pymss_marine/hydro/vessel_data/fpso.mat"
+target = "msspy/hydro/vessel_data/fpso.mat"
 blob = "7405456b54acdc7a44e140a32f8ed1801672ba6a"
 
 [[port]]
 source = "HYDRO/vessels_wamit/semisub.mat"
-target = "pymss_marine/hydro/vessel_data/semisub.mat"
+target = "msspy/hydro/vessel_data/semisub.mat"
 blob = "fd786ca7eade9b1b4938cf1eae3d11a8df0cbd75"
 
 [[port]]
 source = "FDI_TOOLBOX/EditAB.m"
-target = "pymss_marine/fdi/radiation.py"
+target = "msspy/fdi/radiation.py"
 blob = "c24b920d3b9e96117d24c547ecdf95e908e738de"
 
 [[port]]
 source = "FDI_TOOLBOX/FDIRadMod.m"
-target = "pymss_marine/fdi/radiation.py"
+target = "msspy/fdi/radiation.py"
 blob = "1ecbb8f482801f4566ab6bb4638bb819875992bb"
 
 [[port]]
 source = "FDI_TOOLBOX/ident_retardation_FD.m"
-target = "pymss_marine/fdi/radiation.py"
+target = "msspy/fdi/radiation.py"
 blob = "06437e02633a7ff14067b337b6ed5946af4e6e10"
 
 [[port]]
 source = "FDI_TOOLBOX/ident_retardation_FDna.m"
-target = "pymss_marine/fdi/radiation.py"
+target = "msspy/fdi/radiation.py"
 blob = "cf92ca6de826b283b06a462ecb3ed2d826010f70"
 
 [[port]]
 source = "FDI_TOOLBOX/fit_siso_fresp.m"
-target = "pymss_marine/hydro/identification.py"
+target = "msspy/hydro/identification.py"
 blob = "c538bc3135009116c78b56329d3aa6b026e49572"
 
 [[port]]
 source = "HYDRO/utils/vessel2ss.m"
-target = "pymss_marine/hydro/statespace.py"
+target = "msspy/hydro/statespace.py"
 blob = "7f67f9127dbd5f65b071d402d4d3fc4f5a794738"
 
 [[port]]
 source = "mssExamples/exEKF.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "3d2695f7dff3fad21c6125b539ad8e48e150e6d7"
 
 [[port]]
 source = "mssExamples/exEKFparamterEstimation.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "1535fcb11ea07257f3c182655ff8d93bfa22a93f"
 
 [[port]]
 source = "mssExamples/exINSwaveFilter.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "673ccefe46ce014c4d6fa2ce36659d46947c2295"
 
 [[port]]
 source = "mssExamples/exKF.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "36c93e3a0bea121dc4a553283af198c4a5d009a7"
 
 [[port]]
 source = "mssExamples/exKalmanWavefilterAutopilot.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "f2e899dbd9b76843550e24606b510d79e004183f"
 
 [[port]]
 source = "mssExamples/exOtterEKF.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "94d31ee06df2119bb47d4ace668bb22eb15ca6ec"
 
 [[port]]
 source = "mssExamples/exPassiveObs.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "632df5d0e37dd65bae191b4e852619ce25c1b694"
 
 [[port]]
 source = "mssExamples/exPassiveWavefilterAutopilot.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "b9a36d389a597eb2fa1b93362316eb6b0896ef41"
 
 [[port]]
 source = "mssExamples/exPassiveWavefilterDP.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "8fe984b9e49c5421e8d423a47b8259aa2b26cff3"
 
 [[port]]
 source = "mssExamples/exQuest.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "d2ed030c5e8d079eccfb1cd04973bd16b6389ec5"
 
 [[port]]
 source = "mssExamples/exWaveFreqObserver.m"
-target = "pymss_marine/examples/estimation.py"
+target = "msspy/examples/estimation.py"
 blob = "cfb923b1ede05c60f30bb0ebf68073909aaa20c3"
 
 [[port]]
 source = "mssExamples/exFeedback.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "725ca91dd3563e1dda612bfb03bf35d88e3c02e8"
 
 [[port]]
 source = "mssExamples/exIntWindup.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "33e8c4e939637f6a8fb2b8dab7de2dae61dc9207"
 
 [[port]]
 source = "mssExamples/exKT.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "ee988ab5c0369a8687ddcb2d2681793f4b14590c"
 
 [[port]]
 source = "mssExamples/exLQFinHor.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "0868c7428c1118a4de8659a3ca0709f9cc08a87e"
 
 [[port]]
 source = "mssExamples/exLQR.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "d19677dc08f5fef1a6fae86977ccd0a3f534481b"
 
 [[port]]
 source = "mssExamples/exLQtrack.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "64c6fb5dcd453dbf28cb35801be20c675d9a24ea"
 
 [[port]]
 source = "mssExamples/exObsCtr.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "8668059627d8ef4606f17acb8db1bcabad617be6"
 
 [[port]]
 source = "mssExamples/exQuadProg.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "eb0a9145db483047c73032e50cf2609dfbba45f4"
 
 [[port]]
 source = "mssExamples/exRefMod.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "0773ffa87e73b7a35928c73681657722a39f5296"
 
 [[port]]
 source = "mssExamples/exSMC.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "e14aec11a5eb9d4061f76cdb2e4359362becb002"
 
 [[port]]
 source = "mssExamples/exSTA.m"
-target = "pymss_marine/examples/control.py"
+target = "msspy/examples/control.py"
 blob = "83e14ed26c6f7bd3032575ff828cefbd3a6f2836"
 
 [[port]]
 source = "mssExamples/exFFT.m"
-target = "pymss_marine/examples/analysis.py"
+target = "msspy/examples/analysis.py"
 blob = "ddbb0cc55835b53a76cd6a3cec66db81c4face16"
 
 [[port]]
 source = "mssExamples/exLinspec.m"
-target = "pymss_marine/examples/analysis.py"
+target = "msspy/examples/analysis.py"
 blob = "5f34aecde7fb743d5e7326af0dd445c9bcb4ee7e"
 
 [[port]]
 source = "mssExamples/exMDS.m"
-target = "pymss_marine/examples/analysis.py"
+target = "msspy/examples/analysis.py"
 blob = "699bdc43784093046e65a7a8606793a361acd700"
 
 [[port]]
 source = "mssExamples/exMSI.m"
-target = "pymss_marine/examples/analysis.py"
+target = "msspy/examples/analysis.py"
 blob = "6ca06b900c7e5c2410cfe1663032a16772291a64"
 
 [[port]]
 source = "mssExamples/exNomoto.m"
-target = "pymss_marine/examples/analysis.py"
+target = "msspy/examples/analysis.py"
 blob = "f23b8bcd6b3cec8ba749141a394af42d2173a499"
 
 [[port]]
 source = "mssExamples/exRegularWaveEstimation.m"
-target = "pymss_marine/examples/analysis.py"
+target = "msspy/examples/analysis.py"
 blob = "8046eeb13b2b7a817a89465e6f4c034354c81bf4"
 
 [[port]]
 source = "mssExamples/exResonance.m"
-target = "pymss_marine/examples/analysis.py"
+target = "msspy/examples/analysis.py"
 blob = "5240a5e54267d05f92a7ae2f27cb1b092d2a3726"
 
 [[port]]
 source = "mssExamples/exAUVHydrostatics.m"
-target = "pymss_marine/examples/hydrostatics.py"
+target = "msspy/examples/hydrostatics.py"
 blob = "15079964217316c021109e64f94d334c6c0a0a5d"
 
 [[port]]
 source = "mssExamples/exShipHydrostatics.m"
-target = "pymss_marine/examples/hydrostatics.py"
+target = "msspy/examples/hydrostatics.py"
 blob = "c5d137f7863b731d309c461627e2818e2dbcc38a"
 
 [[port]]
 source = "mssExamples/exBoxShapedShip.m"
-target = "pymss_marine/examples/hydrostatics.py"
+target = "msspy/examples/hydrostatics.py"
 blob = "dfd5ce0ff957ba1d7113eb22b7d6407b88ac1148"
 
 [[port]]
 source = "mssExamples/exLoadCondition.m"
-target = "pymss_marine/examples/hydrostatics.py"
+target = "msspy/examples/hydrostatics.py"
 blob = "e2177b0df16f0658783fcc97a2c4c7c38793a695"
 
 [[port]]
 source = "mssExamples/exPlotGM.m"
-target = "pymss_marine/examples/hydrostatics.py"
+target = "msspy/examples/hydrostatics.py"
 blob = "44c98ab3e400195ef45022cc21e0df2befb6e892"
 
 [[port]]
 source = "mssExamples/exHermiteWaypoints.m"
-target = "pymss_marine/examples/paths.py"
+target = "msspy/examples/paths.py"
 blob = "1f6faf7e16feda8e19671c8e40acb2aee821358a"
 
 [[port]]
 source = "mssExamples/exHybridPath.m"
-target = "pymss_marine/examples/paths.py"
+target = "msspy/examples/paths.py"
 blob = "7c365f59ca416884dafce54ebf083a612d89d4c5"
 
 [[port]]
 source = "mssExamples/exPathGen.m"
-target = "pymss_marine/examples/paths.py"
+target = "msspy/examples/paths.py"
 blob = "0cc9a0a1c2f10c4dfcde0c3c1bff78b9bee6869d"
 
 [[port]]
 source = "mssExamples/exSpline.m"
-target = "pymss_marine/examples/paths.py"
+target = "msspy/examples/paths.py"
 blob = "a8e761a838c87b847de6ef8c11cfb4780eb0d366"
 
 [[port]]
 source = "mssExamples/exWageningen.m"
-target = "pymss_marine/examples/forces.py"
+target = "msspy/examples/forces.py"
 blob = "2c0ed392301562930c5626a9ca51e8a5cd6adc5f"
 
 [[port]]
 source = "mssExamples/exWindForce.m"
-target = "pymss_marine/examples/forces.py"
+target = "msspy/examples/forces.py"
 blob = "609ebec1b24580ff807cc3b466966dc8978a9db4"
 
 [[port]]
 source = "mssExamples/exPlotRAO.m"
-target = "pymss_marine/examples/waves.py"
+target = "msspy/examples/waves.py"
 blob = "fa2a90869fac8a6ddafaa001b12f5114976c3002"
 
 [[port]]
 source = "mssExamples/exWaveForceRAO.m"
-target = "pymss_marine/examples/waves.py"
+target = "msspy/examples/waves.py"
 blob = "bd8c67420383049192549d09e473d0beb5d40856"
 
 [[port]]
 source = "mssExamples/exWaveMotionRAO.m"
-target = "pymss_marine/examples/waves.py"
+target = "msspy/examples/waves.py"
 blob = "1849fe12cc5529f098e8c241bdc33c92d285c59b"
 
 [[port]]
 source = "mssExamples/exPullout.m"
-target = "pymss_marine/examples/maneuvering.py"
+target = "msspy/examples/maneuvering.py"
 blob = "06976fab4eb06f99f1f6c5b173ed6183ba4cbe4b"
 
 [[port]]
 source = "mssExamples/exTurnCircle.m"
-target = "pymss_marine/examples/maneuvering.py"
+target = "msspy/examples/maneuvering.py"
 blob = "09d771c1472c76e6e774c67e33fb435762b01102"
 
 [[port]]
 source = "mssExamples/exZigZag.m"
-target = "pymss_marine/examples/maneuvering.py"
+target = "msspy/examples/maneuvering.py"
 blob = "13fd68554467b7c4ff00a8024d6ce74d28ea6b80"
 
 [[port]]
 source = "mssExamples/exRRD1.m"
-target = "pymss_marine/examples/maneuvering.py"
+target = "msspy/examples/maneuvering.py"
 blob = "660a8b0638d88847ce729371ca9a1fe23c959a63"
 
 [[port]]
 source = "mssExamples/exRRD2.m"
-target = "pymss_marine/examples/maneuvering.py"
+target = "msspy/examples/maneuvering.py"
 blob = "477606444b120567cb1aff3bfa374a7cfc82d47b"
 
 [[port]]
 source = "mssExamples/exRRD3.m"
-target = "pymss_marine/examples/maneuvering.py"
+target = "msspy/examples/maneuvering.py"
 blob = "ed7b93357541029c9c617be3fddfc323a3f47f2d"
 
 [[port]]
 source = "mssExamples/exManeuveringModel.m"
-target = "pymss_marine/examples/maneuvering.py"
+target = "msspy/examples/maneuvering.py"
 blob = "ddb401de1d7145229ebbddd01e2e693616df9308"
 
 [[port]]
 source = "mssExamples/exMovingMass.m"
-target = "pymss_marine/examples/vehicle_control.py"
+target = "msspy/examples/vehicle_control.py"
 blob = "1e66e80a61756a398438ae92a2e5fc73076eb554"
 
 [[port]]
 source = "mssExamples/exUSVgyrostab.m"
-target = "pymss_marine/examples/vehicle_control.py"
+target = "msspy/examples/vehicle_control.py"
 blob = "68ff5184b5fbeddac017a7b99beb95e273fe8885"
 
 [[port]]
 source = "mssExamples/exWOPC.m"
-target = "pymss_marine/examples/vehicle_control.py"
+target = "msspy/examples/vehicle_control.py"
 blob = "74ea4511442e0ee4f7fc2cbe9ec3c83d084fabdc"
 
 [[port]]
 source = "mssDemos/KinDemo.m"
-target = "pymss_marine/demos.py"
+target = "msspy/demos.py"
 blob = "1d8344e84d635b690613854de7fc66b6c96dd676"
 
 [[port]]
 source = "mssDemos/ManDemo.m"
-target = "pymss_marine/demos.py"
+target = "msspy/demos.py"
 blob = "2ac5f33cb26206258936e341660d63872968ef57"
 
 [[port]]
 source = "mssDemos/StabDemo.m"
-target = "pymss_marine/demos.py"
+target = "msspy/demos.py"
 blob = "368f547383e92ef9cdd3cdf64c90990aae1b9238"
 
 [[port]]
 source = "mssDemos/WaveDemo.m"
-target = "pymss_marine/demos.py"
+target = "msspy/demos.py"
 blob = "ad43313a715ce44014057951daa235ef4ad889ba"
 
 [[port]]
 source = "mssExamples/data/s175_speedDependent.mat"
-target = "pymss_marine/examples/data/s175_speedDependent.mat"
+target = "msspy/examples/data/s175_speedDependent.mat"
 blob = "ad0eb08ffe76fd408f2b5ef1158cad10f07781bf"
 
 [[port]]
 source = "CRAFT/SHIP/models/shipModels/dataCaptPlaush.m"
-target = "pymss_marine/craft/ship_data.py"
+target = "msspy/craft/ship_data.py"
 blob = "98e5b7b6b148cb3e7938dad299050d718c5f820f"
 
 [[port]]
 source = "CRAFT/SHIP/models/shipModels/dataContainer.m"
-target = "pymss_marine/craft/ship_data.py"
+target = "msspy/craft/ship_data.py"
 blob = "500435f146a0a9c48974af4d271fe7ec4d07a77b"
 
 [[port]]
 source = "CRAFT/SHIP/models/shipModels/dataPretoria.m"
-target = "pymss_marine/craft/ship_data.py"
+target = "msspy/craft/ship_data.py"
 blob = "1b158ea6e0d7d410213d53bcdb333e7be5b3e44e"
 
 [[port]]
 source = "CRAFT/SHIP/models/shipModels/dataSpirit.m"
-target = "pymss_marine/craft/ship_data.py"
+target = "msspy/craft/ship_data.py"
 blob = "62ea307e1ab95cb5dd916ce864910a490830863b"
 
 [[port]]
 source = "CRAFT/SHIP/models/navalVesselRAOs/forceRAO_navalvessel.m"
-target = "pymss_marine/craft/ship_data.py"
+target = "msspy/craft/ship_data.py"
 blob = "ca54bb2b0614698ed935aeed2f546b2cfe3ef879"
 
 [[port]]
 source = "CRAFT/SHIP/models/navalVesselRAOs/forceRAO_navalvessel.mat"
-target = "pymss_marine/craft/data/forceRAO_navalvessel.mat"
+target = "msspy/craft/data/forceRAO_navalvessel.mat"
 blob = "34943cbee3874be88b498b60638b01d07fd6f9f9"
 
 [[port]]
 source = "HYDRO/vessels_wamit/fpso_wamitData/config_parameters.m"
-target = "pymss_marine/hydro/wamit_config.py"
+target = "msspy/hydro/wamit_config.py"
 blob = "d33f84b692b45a0334428d776057e9cdf35fe9db"
 
 [[port]]
 source = "HYDRO/vessels_wamit/semisub_wamitData/config_parameters.m"
-target = "pymss_marine/hydro/wamit_config.py"
+target = "msspy/hydro/wamit_config.py"
 blob = "4234a443bcd2535764b474adb27cbe4b531d3fd0"
 
 [[port]]
 source = "HYDRO/vessels_wamit/tanker_wamitData/config_parameters.m"
-target = "pymss_marine/hydro/wamit_config.py"
+target = "msspy/hydro/wamit_config.py"
 blob = "ca03529833cdb4c15d82a2d547a1c95e710cb090"
 
 [[port]]
 source = "LIBRARY/environment/waveresponse345.m"
-target = "pymss_marine/library/wave_response.py"
+target = "msspy/library/wave_response.py"
 blob = "bbbe2624c7d5a7a5757f0e07fb563a4fb95d6835"
 
 [[port]]
 source = "GNC/nomoto.m"
-target = "pymss_marine/gnc/nomoto.py"
+target = "msspy/gnc/nomoto.py"
 blob = "56714d0fd7cd330baafd5dd673210743cdd26106"
 
 [[port]]
 source = "FDI_TOOLBOX/Demo_FDIRadMod_NA.m"
-target = "pymss_marine/fdi/demos.py"
+target = "msspy/fdi/demos.py"
 blob = "cdb8b7a57b21b932d65f9b3dbde17aa7e890ab51"
 
 [[port]]
 source = "FDI_TOOLBOX/Demo_FDIRadMod_WA.m"
-target = "pymss_marine/fdi/demos.py"
+target = "msspy/fdi/demos.py"
 blob = "b12a8e1343cb199f7e3d4d882e044a3c97ae2066"
 
 [[port]]
 source = "HYDRO/utils/plotSIMhydroVessel.m"
-target = "pymss_marine/plotting/hydrovessel.py"
+target = "msspy/plotting/hydrovessel.py"
 blob = "346e8480ea0d319baea88f9ee6066b8911d92059"
 
 [[port]]
 source = "HYDRO/plotRAO.m"
-target = "pymss_marine/plotting/examples/waves.py"
+target = "msspy/plotting/examples/waves.py"
 blob = "eb9b70c17457085a9eae956216f6e679fe388b90"

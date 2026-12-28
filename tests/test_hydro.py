@@ -4,11 +4,11 @@ import numpy as np
 import pytest
 from golden_utils import assert_matches, assert_outputs, load
 
-from pymss_marine.hydro import identification, wamit
-from pymss_marine.hydro.check import checkHydroVessel
-from pymss_marine.hydro.maneuvering import computeManeuveringModel
-from pymss_marine.hydro.periods import DPperiods
-from pymss_marine.hydro.vessels import loadVessel
+from msspy.hydro import identification, wamit
+from msspy.hydro.check import checkHydroVessel
+from msspy.hydro.maneuvering import computeManeuveringModel
+from msspy.hydro.periods import DPperiods
+from msspy.hydro.vessels import loadVessel
 
 WAMIT = Path(__file__).parents[1] / "upstream/MSS/HYDRO/vessels_wamit"
 
@@ -138,9 +138,7 @@ def test_checkHydroVessel_reports_problems(monkeypatch, change, message):
             del vessel[name]
         else:
             vessel[name] = value
-    monkeypatch.setattr(
-        "pymss_marine.hydro.check.loadVessel", lambda path: dict(vessel)
-    )
+    monkeypatch.setattr("msspy.hydro.check.loadVessel", lambda path: dict(vessel))
     result = checkHydroVessel("supply.mat")
     assert any(message in line for line in result.summary)
 

@@ -2,11 +2,11 @@ import numpy as np
 import pytest
 from golden_utils import assert_matches, load
 
-from pymss_marine.craft import ship_data
-from pymss_marine.fdi import demos
-from pymss_marine.gnc.nomoto import nomoto
-from pymss_marine.hydro.wamit_config import config_parameters
-from pymss_marine.library.wave_response import waveresponse345
+from msspy.craft import ship_data
+from msspy.fdi import demos
+from msspy.gnc.nomoto import nomoto
+from msspy.hydro.wamit_config import config_parameters
+from msspy.library.wave_response import waveresponse345
 
 SCRIPTS = load("vars_case")
 

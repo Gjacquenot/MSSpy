@@ -5,8 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from pymss_marine.gnc.guidance import Waypoints
-from pymss_marine.gnc.paths import PiecewisePolynomial
+from msspy.gnc.guidance import Waypoints
+from msspy.gnc.paths import PiecewisePolynomial
 
 DATA = Path(__file__).parent / "golden" / "data"
 

@@ -1,0 +1,381 @@
+"""Strapdown INS and attitude estimation simulations, from the MSS ``INS/SIM*.m``.
+
+Each function runs the loop of the script with the same name and returns a
+dictionary of time histories, with angles in radians. The menus of MATLAB become
+arguments; ``msspy.plotting`` draws the figures.
+
+The sensor noise is drawn from ``rng``; pass a generator for repeatable results.
+The scripts that call ``rng(1)`` use a generator seeded with 1 by default.
+"""
+
+import numpy as np
+from scipy.linalg import block_diag
+
+from .._simulation import time_vector
+from ..library.constants import mssConstants
+from ..library.kinematics import euler2q, q2euler
+from .attitude import magneticField, quatMEKF, quatObserver
+from .filters import ins_ahrs, ins_euler, ins_heave, ins_mekf, ins_mekf_psi
+from .functions import gravity
+from .signals import insSignal
+
+
+def _tolerance(T_final: float) -> float:
+    """Tolerance used to decide whether a slow measurement is due."""
+    return 10 * np.spacing(max(1.0, T_final))
+
+
+def _attitude_simulation(estimator, T_final, headingFlag, testSignalNo, rng) -> dict:
+    """Run ``estimator`` at 1000 Hz with heading measurements at 100 Hz.
+
+    ``estimator(quat, b_ars, imu_meas, m_ref)`` returns the next quaternion and
+    bias. The samples of the result are the instants of the slow measurements.
+    """
+    if headingFlag not in (1, 2):
+        raise ValueError("headingFlag must be 1 or 2")
+    rng = np.random.default_rng(1) if rng is None else rng
+    h_fast, h_slow = 1 / 1000, 1 / 100
+
+    quat = np.array([1.0, 0, 0, 0])
+    b_ars_prd = np.zeros(3)
+    m_ref, _, mu, _ = magneticField(4)
+    x = np.concatenate((np.zeros(12), [0.05, 0.05, -0.1]))
+
+    tol = _tolerance(T_final)
+    t = time_vector(T_final, h_fast)
+    N_slow = time_vector(T_final, h_slow).size
+    euler = np.zeros((N_slow, 3))
+    euler_est = np.zeros((N_slow, 3))
+    b_ars = np.zeros((N_slow, 3))
+    quat_est = np.zeros((N_slow, 4))
+    b_ars_est = np.zeros((N_slow, 3))
+    k = 0
+    for t_i in t:
+        x, f_imu, w_imu, m_imu = insSignal(
+            x, h_fast, t_i, mu, m_ref, testSignalNo, rng=rng
+        )
+        slow = t_i + tol >= k * h_slow
+        imu_meas = np.concatenate((f_imu, w_imu))
+        if slow:
+            heading = m_imu if headingFlag == 1 else [x[11]]
+            imu_meas = np.concatenate((imu_meas, heading))
+        quat, b_ars_prd = estimator(quat, b_ars_prd, h_fast, imu_meas, m_ref)
+        if slow:
+            euler[k] = x[9:12]
+            b_ars[k] = x[12:15]
+            quat_est[k] = quat
+            b_ars_est[k] = b_ars_prd
+            euler_est[k] = q2euler(quat)
+            k += 1
+
+    return {
+        "t": h_slow * np.arange(N_slow),
+        "euler": euler,
+        "euler_est": euler_est,
+        "b_ars": b_ars,
+        "quat_est": quat_est,
+        "b_ars_est": b_ars_est,
+    }
+
+
+def SIMquatMEKF(
+    T_final: float = 60,
+    headingFlag: int = 1,
+    testSignalNo: int = 2,
+    *,
+    rng=None,
+) -> dict:
+    """Attitude estimation with the multiplicative extended Kalman filter.
+
+    ``headingFlag`` selects a 3-axis magnetometer (1) or a compass (2). Fields:
+    ``t``, ``euler``, ``euler_est``, ``b_ars``, ``quat_est``, ``b_ars_est``.
+    """
+    Qd = np.diag([1, 1, 1, 0.1, 0.1, 0.1])
+    state = {"P": np.diag([np.deg2rad(20) ** 2] * 3 + [0.5**2] * 3)}
+    Rd = 0.1 * np.eye(6 if headingFlag == 1 else 4)
+    T_ars = 300
+
+    def estimator(quat, b_ars, h, imu_meas, m_ref):
+        quat, b_ars, state["P"] = quatMEKF(
+            quat, b_ars, state["P"], h, Qd, Rd, T_ars, m_ref, imu_meas
+        )
+        return quat, b_ars
+
+    return _attitude_simulation(estimator, T_final, headingFlag, testSignalNo, rng)
+
+
+def SIMquatObserver(
+    T_final: float = 60,
+    headingFlag: int = 1,
+    testSignalNo: int = 2,
+    *,
+    rng=None,
+) -> dict:
+    """Attitude estimation with the nonlinear quaternion observer.
+
+    Arguments and fields are those of ``SIMquatMEKF``.
+    """
+    k1, k2 = (1000, 500) if headingFlag == 1 else (1500, 50)
+    Ki = 0.3 * np.eye(3)
+
+    def estimator(quat, b_ars, h, imu_meas, m_ref):
+        return quatObserver(quat, b_ars, h, Ki, k1, k2, m_ref, imu_meas)
+
+    return _attitude_simulation(estimator, T_final, headingFlag, testSignalNo, rng)
+
+
+def SIMaidedINSheave(T_final: float = 200, *, rng=None) -> dict:
+    """Heave estimation with an INS aided by pressure measurements at 10 Hz.
+
+    Fields: ``t``, ``x`` (true down position, velocity and accelerometer bias),
+    ``x_hat`` (their estimates), ``t_m`` and ``y_m`` (depth measurements), and
+    the sampling frequencies ``f_s`` and ``f_pos`` (Hz).
+    """
+    rng = np.random.default_rng() if rng is None else rng
+    h, h_pos = 1 / 1000, 1 / 10
+    p_0 = 101325
+    rho = mssConstants().rho_water
+    m_ref, _, mu, _ = magneticField(1)
+    g = gravity(mu)
+
+    T_acc = np.inf
+    sigma_z = 0.01
+    sigma_p = rho * g * sigma_z
+    Rd = sigma_z**2
+    P_prd = np.diag([0.5**2, 0.1**2, 0.05**2])
+    Qd = np.diag([0.1**2, 1e-4**2])
+
+    x_ins = np.zeros(3)
+    x = np.zeros(15)
+    x[6:9] = [0.1, 0.3, -0.1]
+    x[12:15] = [0.05, 0.1, -0.05]
+
+    tol = _tolerance(T_final)
+    t = time_vector(T_final, h)
+    estimator = ins_heave()
+    truth, estimate = np.zeros((t.size, 3)), np.zeros((t.size, 3))
+    t_m, y_m = [], []
+    for i, t_i in enumerate(t):
+        x, f_imu, _, _ = insSignal(x, h, t_i, mu, m_ref, rng=rng)
+        phi, theta = x[9], x[10]
+        pressure = ()
+        if t_i + tol >= len(t_m) * h_pos:
+            p = p_0 + rho * g * x[2] + sigma_p * rng.standard_normal()
+            t_m.append(t_i)
+            y_m.append((p - p_0) / (rho * g))
+            pressure = (p_0, p)
+        x_ins, P_prd = estimator(
+            x_ins, P_prd, h, Qd, Rd, T_acc, mu, rho, f_imu, phi, theta, *pressure
+        )
+        truth[i] = x[[2, 5, 8]]
+        estimate[i] = x_ins
+
+    return {
+        "t": t,
+        "x": truth,
+        "x_hat": estimate,
+        "t_m": np.array(t_m),
+        "y_m": np.array(y_m),
+        "f_s": 1 / h,
+        "f_pos": 1 / h_pos,
+    }
+
+
+def SIMaidedINSeuler(
+    T_final: float = 100,
+    attitudeMethod: str = "compass",
+    aidingMethod: str = "position",
+    *,
+    rng=None,
+) -> dict:
+    """Aided INS with Euler angles, at 1000 Hz with aiding at 5 Hz.
+
+    ``attitudeMethod`` is "compass" (15-state ESKF) or "ahrs" (9-state ESKF with
+    external attitude) and ``aidingMethod`` "position" or "position_velocity".
+
+    Fields: ``t``, ``x`` (true state, see ``insSignal``), ``x_hat = [p, v,
+    b_acc]``, ``theta_hat``, ``b_ars_hat`` (NaN with "ahrs") and ``position =
+    [t, y_pos]``, and ``attitudeMethod``, ``f_fast`` and ``f_slow`` (Hz).
+    """
+    if attitudeMethod not in ("compass", "ahrs"):
+        raise ValueError("attitudeMethod must be 'compass' or 'ahrs'")
+    if aidingMethod not in ("position", "position_velocity"):
+        raise ValueError("aidingMethod must be 'position' or 'position_velocity'")
+    rng = np.random.default_rng() if rng is None else rng
+    compass = attitudeMethod == "compass"
+    useVelocity = aidingMethod == "position_velocity"
+
+    h, h_slow = 1 / 1000, 1 / 5
+    sigma_pos, sigma_vel, sigma_psi, sigma_g = 0.05, 0.01, np.deg2rad(1), 0.1
+    q_f, q_b_acc, q_w, q_b_ars = 1e-3, 1e-5, 1e-3, 1e-5
+    T_acc = T_ars = np.inf
+
+    m_ref, _, mu, _ = magneticField(1)
+    x = np.zeros(15)
+    x[6:9] = [0.1, 0.3, -0.1]
+    x[12:15] = [0.05, 0.1, -0.05]
+
+    R_aiding = [sigma_pos**2] * 3 + ([sigma_vel**2] * 3 if useVelocity else [])
+    if compass:
+        P_prd = np.eye(15)
+        Qd = np.diag(np.repeat([q_f, q_b_acc, q_w, q_b_ars], 3))
+        Rd = np.diag(R_aiding + [sigma_g**2] * 3 + [sigma_psi**2])
+    else:
+        P_prd = np.eye(9)
+        Qd = np.diag(np.repeat([q_f, q_b_acc], 3))
+        Rd = np.diag(R_aiding)
+    x_ins = np.zeros(15 if compass else 9)
+
+    tol = _tolerance(T_final)
+    t = time_vector(T_final, h)
+    truth = np.zeros((t.size, 15))
+    x_hat = np.zeros((t.size, 9))
+    theta_hat = np.zeros((t.size, 3))
+    b_ars_hat = np.full((t.size, 3), np.nan)
+    position = []
+    for i, t_i in enumerate(t):
+        x, f_imu, w_imu, _ = insSignal(x, h, t_i, mu, m_ref, 1, rng=rng)
+        y_psi, y_ahrs = x[11], x[9:12]
+
+        aiding = {}
+        if t_i + tol >= len(position) * h_slow:
+            y_pos = x[:3] + 0.05 * rng.standard_normal(3)
+            y_vel = x[3:6] + 0.01 * rng.standard_normal(3)
+            position.append([t_i, *y_pos])
+            aiding["y_pos"] = y_pos
+            if useVelocity:
+                aiding["y_vel"] = y_vel
+
+        if compass:
+            imu_meas = np.concatenate((f_imu, w_imu))
+            x_ins, P_prd = ins_euler(
+                x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, imu_meas, y_psi, **aiding
+            )
+            theta_hat[i] = x_ins[9:12]
+            b_ars_hat[i] = x_ins[12:15]
+        else:
+            x_ins, P_prd = ins_ahrs(
+                x_ins, P_prd, mu, h, Qd, Rd, T_acc, f_imu, y_ahrs, **aiding
+            )
+            theta_hat[i] = y_ahrs
+        truth[i] = x
+        x_hat[i] = x_ins[:9]
+
+    return {
+        "t": t,
+        "x": truth,
+        "x_hat": x_hat,
+        "theta_hat": theta_hat,
+        "b_ars_hat": b_ars_hat,
+        "position": np.array(position),
+        "attitudeMethod": attitudeMethod,
+        "f_fast": 1 / h,
+        "f_slow": 1 / h_slow,
+    }
+
+
+def SIMaidedINSquat(
+    T_final: float = 60,
+    attitudeFlag: int = 2,
+    velFlag: bool = False,
+    applicationFlag: bool = False,
+    pseudoFlag: bool = False,
+    *,
+    rng=None,
+) -> dict:
+    """Aided INS with a unit quaternion (MEKF), at 1000 Hz with aiding at 5 Hz.
+
+    ``attitudeFlag`` selects a compass (1) or a magnetometer (2), ``velFlag``
+    velocity aiding, ``applicationFlag`` the gravity reference vector (for small
+    roll and pitch angles) and ``pseudoFlag`` the pseudo measurement of the sea
+    level.
+
+    Fields: ``t``, ``x`` (true state, see ``insSignal``), ``x_ins = [p, v,
+    b_acc, q, b_ars]`` (with one more state if ``pseudoFlag``) and ``position =
+    [t, y_pos]``, and the sampling frequencies ``f_fast`` and ``f_slow`` (Hz).
+    """
+    if attitudeFlag not in (1, 2):
+        raise ValueError("attitudeFlag must be 1 or 2")
+    rng = np.random.default_rng() if rng is None else rng
+    h, h_slow, h_mag = 1 / 1000, 1 / 5, 1 / 100
+
+    m_ref, _, mu, _ = magneticField(1)
+    x = np.zeros(15)
+    x[6:9] = [0.1, 0.3, -0.1]
+    x[12:15] = [0.05, 0.1, -0.05]
+
+    P_prd = 10 * np.eye(15)
+    Qd = np.diag([0.01] * 6 + [0.1] * 3 + [0.001] * 3)
+    if pseudoFlag:
+        Qd, P_prd = block_diag(Qd, 0.01), block_diag(P_prd, 1)
+    Rd = {
+        "position": np.eye(3),
+        "velocity": 0.1 * np.eye(3),
+        "magnetometer": 0.01 * np.eye(3),
+        "compass": 0.01,
+        "gravityRefVector": 10 * np.eye(3),
+        "pseudoMeasSeaLevel": 0.01,
+        "applicationFlag": applicationFlag,
+        "pseudoFlag": pseudoFlag,
+    }
+    T_acc = T_ars = np.inf
+
+    x_ins = np.concatenate((np.zeros(9), euler2q(0, 0, 0), np.zeros(3)))
+    if pseudoFlag:
+        x_ins = np.append(x_ins, 0)
+
+    tol = _tolerance(T_final)
+    t = time_vector(T_final, h)
+    truth = np.zeros((t.size, 15))
+    estimate = np.zeros((t.size, x_ins.size))
+    headingIndex = 0
+    position = []
+    for i, t_i in enumerate(t):
+        x, f_imu, w_imu, m_imu = insSignal(x, h, t_i, mu, m_ref, 1, rng=rng)
+
+        imu_meas = np.concatenate((f_imu, w_imu))
+        y_psi = None
+        if t_i + tol >= headingIndex * h_mag:
+            headingIndex += 1
+            imu_meas = np.concatenate((imu_meas, m_imu))
+            y_psi = x[11]
+
+        aiding = {}
+        if t_i + tol >= len(position) * h_slow:
+            y_pos = x[:3] + 0.05 * rng.standard_normal(3)
+            y_vel = x[3:6] + 0.01 * rng.standard_normal(3)
+            position.append([t_i, *y_pos])
+            aiding["y_pos"] = y_pos
+            if velFlag:
+                aiding["y_vel"] = y_vel
+
+        if attitudeFlag == 2:
+            x_ins, P_prd = ins_mekf(
+                x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, imu_meas, m_ref, **aiding
+            )
+        else:
+            x_ins, P_prd = ins_mekf_psi(
+                x_ins,
+                P_prd,
+                mu,
+                h,
+                Qd,
+                Rd,
+                T_acc,
+                T_ars,
+                f_imu,
+                w_imu,
+                y_psi,
+                **aiding,
+            )
+        truth[i] = x
+        estimate[i] = x_ins
+
+    return {
+        "t": t,
+        "x": truth,
+        "x_ins": estimate,
+        "position": np.array(position),
+        "f_fast": 1 / h,
+        "f_slow": 1 / h_slow,
+    }
