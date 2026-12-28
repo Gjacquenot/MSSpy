@@ -881,3 +881,28 @@ blob = "3ec39d18b4742babeb2cd163972443f842d038b1"
 source = "CRAFT/SHIP/SIMzeefakkel.m"
 target = "src/pymss_marine/craft/ship_sim.py"
 blob = "19f3ea2fa4401a2a051bf118e8391edba541c8ec"
+
+[[port]]
+source = "INS/SIMaidedINSeuler.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "6d3a7b4b77fb5d5d26a0111c50785386941c2278"
+
+[[port]]
+source = "INS/SIMaidedINSheave.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "59e3336e910492eff07910110c59ace3f5fc0ae7"
+
+[[port]]
+source = "INS/SIMaidedINSquat.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "184786cef80ca0f054d90a6651c0e8f67890d927"
+
+[[port]]
+source = "INS/SIMquatMEKF.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "431aa2bc3108dc1dd96395beec98e49147359068"
+
+[[port]]
+source = "INS/SIMquatObserver.m"
+target = "src/pymss_marine/ins/sim.py"
+blob = "f04d89c56d41c609fff4bb53f7fe2872a419cf48"
