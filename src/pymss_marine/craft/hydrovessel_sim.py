@@ -1,6 +1,7 @@
 """6-DOF vessel simulation in waves and current, from MSS ``SIMhydroVessel.m``.
 
-The GUI is replaced by ``hydroVesselConfig``, and the plots are left out.
+The GUI is replaced by ``hydroVesselConfig``, and
+``plotting.plotSIMhydroVessel`` draws the figures.
 """
 
 from collections.abc import Mapping

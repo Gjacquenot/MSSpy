@@ -95,3 +95,4 @@ run(fullfile(root, 'tests', 'golden', 'generate_sim.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_fdi.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_examples.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_data.m'));
+run(fullfile(root, 'tests', 'golden', 'generate_plots.m'));

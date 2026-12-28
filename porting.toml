@@ -1381,3 +1381,8 @@ blob = "cdb8b7a57b21b932d65f9b3dbde17aa7e890ab51"
 source = "FDI_TOOLBOX/Demo_FDIRadMod_WA.m"
 target = "src/pymss_marine/fdi/demos.py"
 blob = "b12a8e1343cb199f7e3d4d882e044a3c97ae2066"
+
+[[port]]
+source = "HYDRO/utils/plotSIMhydroVessel.m"
+target = "src/pymss_marine/plotting/hydrovessel.py"
+blob = "346e8480ea0d319baea88f9ee6066b8911d92059"
