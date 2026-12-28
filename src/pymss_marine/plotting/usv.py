@@ -52,6 +52,7 @@ def plotSIMotter(data, basename=None, display=True):
             [*nu[:, :3].T, *np.rad2deg(nu[:, 3:6]).T],
             _VELOCITIES,
         )
+        rows[2].invert_yaxis()  # w is positive downwards
         rows[-1].lines[0].set_label("r")
         rows[-1].plot(t, np.rad2deg(data["r_d"]), label="$r_d$")
         legend(rows[-1])

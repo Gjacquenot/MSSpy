@@ -36,12 +36,9 @@ def _plot(data, basename, display, vehicle):
         legend(axes)
 
         signals = np.column_stack((nu[:, :3], np.rad2deg(nu[:, 3:])))
-        _components(
-            new(3, f"{vehicle} Body Velocities", (11, 9)),
-            t,
-            signals,
-            _VELOCITIES,
-        )
+        figure = new(3, f"{vehicle} Body Velocities", (11, 9))
+        _components(figure, t, signals, _VELOCITIES)
+        figure.axes[2].invert_yaxis()  # w is positive downwards
 
         figure = new(4, f"{vehicle} Euler Angles and Heading Tracking", (9, 8))
         angles = np.rad2deg(eta[:, 3:6])

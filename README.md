@@ -146,9 +146,9 @@ figures = plotSIMremus100(data, basename="out/remus100", display=False)
 is a dictionary of Matplotlib figures, with the MATLAB figure numbers as keys.
 
 The curves are those of MATLAB. Vertical axes of Down values (depth, heave
-position, Down velocity) point downwards in every figure, where MATLAB does so
-only for some. Panels that show North, East and Down together keep the usual
-direction. Colors differ, legends are added where several
+position, Down velocity and the heave velocity `w`) point downwards, where
+MATLAB does so only for some. Panels that show several components together
+(North, East and Down, or `u`, `v` and `w`) keep the usual direction. Colors differ, legends are added where several
 curves share a panel, and the photo and particulars windows of the vehicle and
 the ship images are left out.
 
