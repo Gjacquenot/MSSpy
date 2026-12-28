@@ -341,6 +341,7 @@ def plotSIMosv(data, basename=None, display=True):
         legend(axes)
         axes = panel(figure, 3, 2, 2, xlabel="Time (s)", title="CO heave (m)")
         motion(axes, eta[:, 2], eta_total[:, 2])
+        axes.invert_yaxis()  # heave is positive downwards
         legend(axes)
         for index, dof, title in (
             (3, 3, "Roll angle (deg)"),
@@ -369,6 +370,8 @@ def plotSIMosv(data, basename=None, display=True):
         for j in range(3):
             axes = panel(figure, 3, 3, 4 + j, title=linear[j])
             motion(axes, nu[:, j], nu_total[:, j])
+            if j == 2:  # w is positive downwards
+                axes.invert_yaxis()
             axes = panel(figure, 3, 3, 7 + j, xlabel="Time (s)", title=angular[j])
             motion(axes, np.rad2deg(nu[:, 3 + j]), np.rad2deg(nu_total[:, 3 + j]))
 

@@ -24,7 +24,8 @@ def _velocities(new, t, nu):
     signals = [*nu[:, :3].T, *np.rad2deg(nu[:, 3:6]).T]
     names = ["Surge velocity (m/s)", "Sway velocity (m/s)", "Heave velocity (m/s)"]
     names += ["Roll rate (deg/s)", "Pitch rate (deg/s)", "Yaw rate (deg/s)"]
-    stack(new(1, "Generalized velocity", (9, 12)), t, signals, names)
+    panels = stack(new(1, "Generalized velocity", (9, 12)), t, signals, names)
+    panels[2].invert_yaxis()  # w is positive downwards
 
 
 def _depth_and_attitude(new, t, eta, data, depth_title, show_depth_setpoint, style):
@@ -37,6 +38,7 @@ def _depth_and_attitude(new, t, eta, data, depth_title, show_depth_setpoint, sty
         legend(axes)
     else:  # 3-D ALOS commands the pitch angle directly
         axes.plot(t, eta[:, 2])
+    axes.invert_yaxis()  # Down is positive
     axes = panel(figure, 4, 1, 2, xlabel="Time (s)", title="Roll angle (deg)")
     axes.plot(t, np.rad2deg(eta[:, 3]))
     for row, column, field, title in (
@@ -65,6 +67,7 @@ def _currents(new, t, nu, current, betaVc):
     axes = panel(figure, 3, 1, 2, xlabel="Time (s)")
     axes.plot(t, nu[:, 2], label="Vehicle heave velocity (m/s)")
     axes.plot(t, current[:, 2], label="Current BODY heave velocity (m/s)")
+    axes.invert_yaxis()
     legend(axes)
     axes = panel(figure, 3, 1, 3, xlabel="Time (s)")
     axes.plot(t, np.rad2deg(betaVc), color=RED, label="Ocean current direction (deg)")
@@ -145,7 +148,7 @@ def _positions_2d(new, eta, wpt, depth_limit):
             axes.autoscale_view()
             axes.set_aspect("equal", adjustable="datalim")
         else:
-            axes.set(xlim=(0, 2500), ylim=(0, limit))
+            axes.set(xlim=(0, 2500), ylim=(limit, 0))  # Down is positive
     legend(axes)
 
 
@@ -184,6 +187,7 @@ def plotSIMdsrv(data, basename=None, display=True):
         figure = new(2, "States", (11, 7))
         axes = panel(figure, 2, 2, 1, xlabel="Time (s)", title="Heave velocity (m/s)")
         axes.plot(t, x[:, 0])
+        axes.invert_yaxis()  # w is positive downwards
         axes = panel(figure, 2, 2, 2, xlabel="Time (s)", title="Pitch rate q (deg/s)")
         axes.plot(t, np.rad2deg(x[:, 1]))
         axes = panel(
@@ -195,6 +199,7 @@ def plotSIMdsrv(data, basename=None, display=True):
         axes = panel(figure, 2, 2, 4, xlabel="Time (s)", title="Depth z (m)")
         axes.plot(t, x[:, 3], label="True")
         axes.plot(t, data["z_d"], label="Desired")
+        axes.invert_yaxis()
         legend(axes)
     return new.figures
 

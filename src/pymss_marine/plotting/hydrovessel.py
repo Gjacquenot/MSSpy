@@ -36,6 +36,7 @@ def plotSIMhydroVessel(data, basename=None, display=True):
         axes.plot(eta[:, 1], eta[:, 0])
         axes = panel(figure, 3, 2, 2, xlabel="Time (s)", title="Down position (m)")
         axes.plot(t, eta[:, 2])
+        axes.invert_yaxis()  # Down is positive
         axes = panel(
             figure,
             3,
