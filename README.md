@@ -17,8 +17,8 @@ music source separation, hence the different name.
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345` | `animateShip` (animation) |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
 | `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters` | GUI and plotting, GDF geometry scripts, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
-| `INS` | `functions`, the `SIM*` simulation scripts | |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
+| `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
 | `mssExamples` | all examples | `exINS_*` only refer to the `SIMaidedINS*` scripts |
 | `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` | |
@@ -33,8 +33,9 @@ are not ported either.
 - Functions that keep `persistent` variables are classes with the same name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
-- Plotting and printing options are not ported. The maneuvering tests and the
-  simulations return the data that MATLAB plots; there are no animations.
+- Functions compute and return data; they neither plot nor print. The figures of
+  the `SIM*` scripts are separate functions (see [Figures](#figures)); the other
+  plots are not ported, and there are no animations.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   `pymss_marine.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
@@ -93,6 +94,49 @@ depth = data["x"][:, 8]
 | `craft.hydrovessel_sim` | `SIMhydroVessel` |
 | `ins.sim` | `SIMaidedINSeuler`, `SIMaidedINSheave`, `SIMaidedINSquat`, `SIMquatMEKF`, `SIMquatObserver` |
 
+## Figures
+
+`pymss_marine.plotting` draws, with Matplotlib, the figures of every `SIM*`
+script. It is an optional dependency:
+
+```bash
+pip install -e ".[plot]"
+```
+
+Each function `plotSIMname` takes the dictionary that `SIMname` returns:
+
+```python
+from pymss_marine.craft.auv_sim import SIMremus100
+from pymss_marine.plotting import plotSIMremus100
+
+data = SIMremus100()
+figures = plotSIMremus100(data, basename="out/remus100", display=False)
+```
+
+- `basename` saves figure number `n` as `<basename>_fig<n>.png` at 300 dpi.
+- `display` (default `True`) opens the figure windows.
+- The result is a dictionary of Matplotlib figures, with the MATLAB figure
+  numbers as keys.
+
+The curves are those of MATLAB. Colors differ, legends are added where several
+curves share a panel, and the photo and particulars windows of the vehicle and
+the ship images are left out.
+
+[`scripts/`](scripts) has one program per simulation, `run_SIMname.py`, which
+runs it and draws its figures. The settings of the MATLAB menus are written in
+the script. All scripts take the same options:
+
+```bash
+python scripts/run_SIMblueROV2Heavy.py
+```
+
+```bash
+python scripts/run_SIMmariner.py --T-final 600 --basename out/mariner --no-display
+```
+
+The BlueROV2 scripts use the random numbers of MATLAB's `rng(1)`, so the waves
+are those of MATLAB.
+
 ## Examples
 
 Each script `exName.m` of `mssExamples` is a function `exName` that returns what
@@ -136,7 +180,7 @@ git clone --recurse-submodules https://github.com/Gjacquenot/pyMSS.git
 ```
 
 ```bash
-cd pyMSS && pip install -e ".[test,lint]"
+cd pyMSS && pip install -e ".[test,lint,plot]"
 ```
 
 ```bash
@@ -160,7 +204,8 @@ ruff format
 
 | Path | Content |
 |---|---|
-| `src/pymss_marine/` | Python package: `gnc`, `library`, `craft`, `ins`, `hydro` |
+| `src/pymss_marine/` | Python package: `gnc`, `library`, `craft`, `ins`, `hydro`, `plotting` |
+| `scripts/` | One program per `SIM*` simulation, with its figures |
 | `upstream/MSS/` | Original MSS, a git submodule pinned to one commit |
 | `porting.toml` | Which upstream files are ported, and at which version |
 | `tests/golden/` | Reference outputs generated by running the originals in GNU Octave |

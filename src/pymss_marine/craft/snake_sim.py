@@ -2,7 +2,8 @@
 
 The base pose and the joint angles are controlled by quaternion and joint PID
 feedback with weighted pseudoinverse control allocation, in an ocean current.
-The animation and the plots of MATLAB are left out.
+The animation of MATLAB is left out; the figures are drawn by
+``pymss_marine.plotting``.
 
 Simulation by Henrik M. Schmidt-Didlaukies.
 """

@@ -3,7 +3,7 @@
 Heading follows the waypoints with adaptive line-of-sight guidance, and depth a
 time schedule, in waves and a steady ocean current. Each function returns a
 dictionary of time histories, with one row per sample and angles in radians.
-The plots are left out.
+The figures are drawn by ``pymss_marine.plotting``.
 
 The waves are drawn from ``rng``, by default a generator seeded with 1.
 """
@@ -188,6 +188,7 @@ def _simulate(vehicle, allocationAxes: list, T_final: float, rng) -> dict:
         psi_d, r_d = LOSobserver(psi_d, r_d, psi_ref, h, K_f)
         r_d = sat(r_d, r_max)
         psi_int = psi_int + h * e_psi
+    data["wpt"] = wpt
     return data
 
 
@@ -195,7 +196,8 @@ def SIMblueROV2(T_final: float = 250, *, rng=None) -> dict:
     """Waypoint and depth control of the BlueROV2 with six thrusters.
 
     Fields: ``time``, ``z_ref``, ``z_d``, ``psi_d``, ``y_e``, ``x = [nu, eta]``,
-    ``tau_cmd``, ``tau_wave1``, ``tau_wave2``, ``rpm_cmd`` and ``rpm``.
+    ``tau_cmd``, ``tau_wave1``, ``tau_wave2``, ``rpm_cmd`` and ``rpm``, and the
+    waypoints ``wpt``.
     """
     return _simulate(blueROV2(), [0, 1, 2, 3, 5], T_final, rng)
 

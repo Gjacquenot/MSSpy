@@ -1,0 +1,178 @@
+"""Figure handling and drawing helpers shared by the plot functions."""
+
+from contextlib import contextmanager
+from pathlib import Path
+
+import numpy as np
+
+try:
+    import matplotlib as mpl
+    import matplotlib.pyplot as plt
+    from cycler import cycler
+    from matplotlib.figure import Figure
+except ImportError as error:
+    raise ImportError(
+        "Plotting needs Matplotlib: pip install 'pymss-marine[plot]'"
+    ) from error
+
+# A colour-blind tested palette; the names follow the MATLAB colour letters
+BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
+MAGENTA, GREEN, VIOLET, RED = "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"
+BLACK, GRAY = "#191919", "#888888"
+
+_STYLE = {
+    "axes.prop_cycle": cycler(
+        color=[BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED]
+    ),
+    "axes.edgecolor": GRAY,
+    "axes.grid": True,
+    "axes.titlesize": 11,
+    "font.size": 10,
+    "grid.color": "#dddddd",
+    "grid.linewidth": 0.6,
+    "legend.fontsize": 9,
+    "lines.linewidth": 1.5,
+}
+
+DPI = 300
+
+
+class Figures:
+    """The figures of one plot call, by their MATLAB figure number."""
+
+    def __init__(self, display: bool):
+        self.display = display
+        self.figures: dict = {}
+
+    def __call__(self, number: int, name: str, size: tuple = (9, 6)):
+        """Return a new figure with the MATLAB number ``number``."""
+        options = {"figsize": size, "layout": "constrained"}
+        if self.display:
+            figure = plt.figure(**options)
+            figure.canvas.manager.set_window_title(name)
+        else:  # not registered with pyplot: no window and nothing to close
+            figure = Figure(**options)
+        self.figures[number] = figure
+        return figure
+
+
+@contextmanager
+def figures(basename: str | Path | None, display: bool):
+    """Collect figures, then save them as PNG files and show them.
+
+    With ``basename``, figure ``n`` is saved at 300 dpi as
+    ``<basename>_fig<n>.png``. With ``display``, ``matplotlib.pyplot.show``
+    is called.
+    """
+    with mpl.rc_context(_STYLE):
+        new = Figures(display)
+        yield new
+        if basename is not None:
+            Path(basename).parent.mkdir(parents=True, exist_ok=True)
+            for number, figure in new.figures.items():
+                figure.savefig(f"{basename}_fig{number}.png", dpi=DPI)
+    if display:
+        plt.show()
+
+
+def panel(figure, rows: int, cols: int, index, **labels):
+    """Add ``subplot(rows, cols, index)`` with the given title and axis labels."""
+    axes = figure.add_subplot(rows, cols, index)
+    axes.set(**labels)
+    return axes
+
+
+def legend(axes, *args, **kwargs):
+    """Place the legend at the upper right, MATLAB's ``northeast``."""
+    axes.legend(*args, loc="upper right", **kwargs)
+
+
+def limit_lines(axes, t, value, color=BLACK, style="-", label=None):
+    """Draw the horizontal lines ``+value`` and ``-value`` over the whole run."""
+    ends = [0, t[-1]]
+    axes.plot(ends, [value, value], style, color=color, linewidth=1, label=label)
+    axes.plot(ends, [-value, -value], style, color=color, linewidth=1)
+
+
+def stack(figure, t, signals, names, *, as_title=True, legends=False):
+    """Draw one signal per row, named in the title, y label or legend."""
+    panels = []
+    for row, (signal, name) in enumerate(zip(signals, names, strict=True)):
+        axes = panel(figure, len(names), 1, row + 1, xlabel="Time (s)")
+        axes.plot(t, signal, label=name)
+        if legends:
+            legend(axes)
+        elif as_title:
+            axes.set_title(name)
+        else:
+            axes.set_ylabel(name)
+        panels.append(axes)
+    return panels
+
+
+def straight_lines_and_circles(axes, north, east, R_switch):
+    """Draw the waypoint legs and the switching circles of the waypoints."""
+    for i in range(len(north) - 1):
+        axes.plot(
+            [east[i], east[i + 1]],
+            [north[i], north[i + 1]],
+            "--",
+            color=RED,
+            label="Straight-line path" if i == 0 else None,
+        )
+    theta = np.linspace(0, 2 * np.pi, 100)
+    for i in range(len(north)):
+        axes.plot(
+            R_switch * np.sin(theta) + east[i],
+            R_switch * np.cos(theta) + north[i],
+            color=BLACK,
+            label="Waypoint reference radius" if i == 0 else None,
+        )
+
+
+def wave_spectrum(axes, environment):
+    """Draw the wave spectrum for 0, 45 and 90 degrees, and the peak frequency."""
+    Omega = np.asarray(environment["Omega"])
+    S_M = np.asarray(environment["S_M"]).reshape(Omega.size, -1)
+    w0 = environment["w0"]
+    if environment["spreadingFlag"]:
+        n = len(environment["mu"])
+        directions = (
+            (n // 2 - 1, BLUE, ">", r"$\mu = 0$ deg"),
+            (n // 4 - 1, BLACK, "o", r"$\mu = 45$ deg"),
+            (n - 1, GREEN, None, r"$\mu = 90$ deg"),
+        )
+        for index, color, marker, label in directions:
+            axes.plot(
+                Omega,
+                S_M[:, index],
+                color=color,
+                marker=marker,
+                markersize=5,
+                linewidth=2 if marker is None else 1.5,
+                label=label,
+            )
+    else:
+        axes.plot(Omega, S_M[:, 0], color=BLUE, label=r"$S(\omega)$")
+    axes.plot(
+        [w0, w0],
+        [S_M.min(), S_M.max()],
+        "-.",
+        color=RED,
+        label=rf"$\omega_0 = {w0:g}$ rad/s",
+    )
+    legend(axes)
+    axes.set(
+        xlabel="Omega (rad/s)",
+        ylabel=r"m$^2$ s",
+        title=f"{environment['spectrumType']} spectrum",
+    )
+
+
+def sea_state(environment) -> str:
+    """Return the wave direction, height and peak frequency for a title."""
+    return (
+        rf"$\beta_{{wave}}$ = {np.rad2deg(environment['beta_wave']):g}°, "
+        rf"$H_s$ = {environment['Hs']:g} m and "
+        rf"$\omega_0$ = {environment['w0']:g} rad/s"
+    )

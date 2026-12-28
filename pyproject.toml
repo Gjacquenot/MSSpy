@@ -12,7 +12,8 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pytest-cov>=6"]
+plot = ["matplotlib>=3.7"]
+test = ["pytest>=8", "pytest-cov>=6", "matplotlib>=3.7"]
 # Minor releases of ruff can add rules, so upgrade it on purpose.
 lint = ["ruff>=0.17,<0.18"]
 
@@ -25,7 +26,7 @@ packages = ["src/pymss_marine"]
 
 # Keep the upstream submodule out of the source distribution.
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
+include = ["/src", "/scripts", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

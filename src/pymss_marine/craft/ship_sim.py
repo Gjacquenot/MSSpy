@@ -2,7 +2,8 @@
 
 Each function runs the loop of the script with the same name and returns a
 dictionary of time histories, with one row per sample and angles in radians.
-The menus of MATLAB become arguments, and the plots are left out.
+The menus of MATLAB become arguments;
+``pymss_marine.plotting`` draws the figures.
 
 The measurement noise is drawn from ``rng``; pass a generator for repeatable
 results.
@@ -170,7 +171,9 @@ def SIMmariner(T_final: float = 3000, ControlFlag: int = 1, *, rng=None) -> dict
     """Heading autopilot (1) or LOS path following (2) for the Mariner ship.
 
     Fields: ``time``, ``x`` (see ``mariner``), ``psi_d``, ``r_d``, ``chi_d``,
-    ``omega_chi_d``, ``delta_c``, ``U_hat``, ``chi_hat`` and ``omega_chi_hat``.
+    ``omega_chi_d``, ``delta_c``, ``U_hat``, ``chi_hat`` and ``omega_chi_hat``,
+    and for the plots ``ControlFlag``, ``wayPoints`` (North, East), ``R_switch``
+    and ``U0``.
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")
@@ -272,6 +275,12 @@ def SIMmariner(T_final: float = 3000, ControlFlag: int = 1, *, rng=None) -> dict
             0.00001,
             x_prd_init,
         )
+    data.update(
+        ControlFlag=ControlFlag,
+        wayPoints=np.column_stack((wpt.x, wpt.y)),
+        R_switch=R_switch,
+        U0=U0,
+    )
     return data
 
 
@@ -313,7 +322,8 @@ def SIMnorthernClipper(T_final: float = 500, *, rng=None) -> dict:
     """Dynamic positioning of the Northern Clipper with six thrusters.
 
     Fields: ``time``, ``nu = [u, v, r]``, ``eta = [x, y, psi]``, ``n`` and
-    ``n_c`` (propeller speeds and their commands).
+    ``n_c`` (propeller speeds and their commands), and the yaw setpoint
+    ``psi_ref`` and the speed limits ``n_max``.
     """
     rng = np.random.default_rng() if rng is None else rng
     h = 0.1
@@ -365,6 +375,7 @@ def SIMnorthernClipper(T_final: float = 500, *, rng=None) -> dict:
         nu = nu + h * xdot[3:6]
         eta = eta + h * Rzyx(0, 0, eta[2]) @ nu
         n = np.clip(n + h * ndot, -n_max, n_max)
+    data.update(psi_ref=eta_ref[2], n_max=n_max)
     return data
 
 
@@ -403,7 +414,7 @@ def SIMsemisub(T_final: float = 200, *, rng=None) -> dict:
     """Dynamic positioning of the semisubmersible in an ocean current.
 
     Fields: ``time``, ``eta`` and ``nu`` (measured, at the coordinate origin in
-    the middle of the design waterline).
+    the middle of the design waterline), and the yaw setpoint ``psi_d``.
     """
     rng = np.random.default_rng() if rng is None else rng
     model = rig("CG")
@@ -456,6 +467,7 @@ def SIMsemisub(T_final: float = 200, *, rng=None) -> dict:
         J = eulerang(*eta[3:6])[0]
         nu_CG = nu_CG + h * nudot_CG
         eta_CG = eta_CG + h * J @ nu_CG
+    data["psi_d"] = psi_d
     return data
 
 
@@ -519,7 +531,8 @@ def SIMosv(T_final: float = 180, ALLOC: int = 1, *, rng=None) -> dict:
     generator seeded with 1.
 
     Fields: ``time``, ``eta``, ``nu``, ``ui = [n1, n2, n3, n4, alpha3,
-    alpha4]``, ``eta_WF``, ``nu_WF``, ``eta_total`` and ``nu_total``.
+    alpha4]``, ``eta_WF``, ``nu_WF``, ``eta_total`` and ``nu_total``, and the
+    limits ``n_max`` and ``az_max``.
     """
     if ALLOC not in (0, 1):
         raise ValueError("ALLOC must be 0 or 1")
@@ -600,5 +613,7 @@ def SIMosv(T_final: float = 180, ALLOC: int = 1, *, rng=None) -> dict:
         nu_WF=nu_WF,
         eta_total=data["eta"] + eta_WF,
         nu_total=data["nu"] + nu_WF,
+        n_max=n_max,
+        az_max=az_max,
     )
     return data
