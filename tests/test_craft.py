@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from golden_utils import assert_outputs, load
 
-from pymss_marine.craft import auv, semisub, ship, uav, usv
-from pymss_marine.ins.functions import gravity
+from msspy.craft import auv, semisub, ship, uav, usv
+from msspy.ins.functions import gravity
 
 
 def _skywalkerX8(x, ui, v_w_n=None):

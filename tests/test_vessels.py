@@ -6,11 +6,11 @@ import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, assert_outputs, load
 
-from pymss_marine.craft import auv, rov, ship, usv
-from pymss_marine.craft.hydrovessel import hydroVessel
-from pymss_marine.hydro import vessels
-from pymss_marine.hydro.maneuvering import computeManeuveringModel
-from pymss_marine.library import wave_response
+from msspy.craft import auv, rov, ship, usv
+from msspy.craft.hydrovessel import hydroVessel
+from msspy.hydro import vessels
+from msspy.hydro.maneuvering import computeManeuveringModel
+from msspy.library import wave_response
 
 ROOT = Path(__file__).resolve().parents[1]
 

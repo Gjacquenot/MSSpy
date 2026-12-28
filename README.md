@@ -4,11 +4,11 @@ An **unofficial** Python port of the [Marine Systems Simulator (MSS)](https://gi
 a MATLAB/Octave library by Thor I. Fossen for marine control systems. This
 project is not affiliated with or endorsed by the MSS author.
 
-- Distribution name: `pymss-marine`
-- Import name: `pymss_marine`
+- Distribution name: `msspy`
+- Import name: `msspy`
 
-The unrelated [`pymss`](https://pypi.org/project/pymss/) package on PyPI does
-music source separation, hence the different name.
+This port is not on PyPI, and the `msspy` package found there does not contain
+it: install from source.
 
 **To run a simulation and see its graphs**, go to
 [Run the simulations and see the figures](#run-the-simulations-and-see-the-figures).
@@ -32,8 +32,8 @@ are not ported either.
 ## Run the simulations and see the figures
 
 Each of the 26 `SIM*` simulations of MSS has a program in
-[`pymss_marine/scripts/`](pymss_marine/scripts) that runs it and draws the
-figures of the MATLAB script with Matplotlib. `python -m pymss_marine` runs these
+[`msspy/scripts/`](msspy/scripts) that runs it and draws the
+figures of the MATLAB script with Matplotlib. `python -m msspy` runs these
 programs, the [examples](#examples) and the demos.
 
 ### 1. Install, once
@@ -43,29 +43,27 @@ Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
 ```bash
 git clone https://github.com/Gjacquenot/pyMSS.git
 cd pyMSS
-python3 -m venv .venv       # Windows: py -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[plot]"
 ```
 
 ### 2. Run a simulation
 
 ```bash
-python -m pymss_marine SIMremus100
+python -m msspy SIMremus100
 ```
 
-The installation also provides this command as `pymss-marine SIMremus100`. To
+The installation also provides this command as `msspy SIMremus100`. To
 list everything that can be run, give no name:
 
 ```bash
-python -m pymss_marine
+python -m msspy
 ```
 
 The figure windows open when the simulation is done; close them to end the
 program. To save the figures as PNG files (300 dpi) as well, give a base name:
 
 ```bash
-python -m pymss_marine SIMremus100 --basename out/remus100
+python -m msspy SIMremus100 --basename out/remus100
 ```
 
 This writes `out/remus100_fig1.png`, `out/remus100_fig2.png`, and so on, with the
@@ -82,7 +80,7 @@ figure numbers of MATLAB.
 The arguments of the function behind a program are options too:
 
 ```bash
-python -m pymss_marine SIMremus100 --ControlFlag 1 --Hs 0.5 --beta-wave 1.2
+python -m msspy SIMremus100 --ControlFlag 1 --Hs 0.5 --beta-wave 1.2
 ```
 
 If no window opens, Matplotlib has found no window toolkit (on Debian and Ubuntu,
@@ -91,7 +89,7 @@ install `python3-tk`), or there is no graphical session: use `--basename` with
 
 The settings that MATLAB asks for in menus (control law, waves, current, vessel,
 and so on) are written out in `SETTINGS` in the program of the simulation, such as
-[`run_SIMremus100.py`](pymss_marine/scripts/run_SIMremus100.py): change them for
+[`run_SIMremus100.py`](msspy/scripts/run_SIMremus100.py): change them for
 one run with an option, or edit them there.
 
 ### 3. Choose a simulation
@@ -103,59 +101,59 @@ Each name links to its program.
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMclarke83`](pymss_marine/scripts/run_SIMclarke83.py) | PD heading control of the Clarke (1983) ship model | 2 | a few s |
-| [`SIMcontainer`](pymss_marine/scripts/run_SIMcontainer.py) | Heading control of the nonlinear and linear container ship | 2 | a few s |
-| [`SIMfrigate`](pymss_marine/scripts/run_SIMfrigate.py) | Heading autopilot of the frigate | 1 | a few s |
-| [`SIMzeefakkel`](pymss_marine/scripts/run_SIMzeefakkel.py) | Heading autopilot of the Zeefakkel | 1 | a few s |
-| [`SIMmariner`](pymss_marine/scripts/run_SIMmariner.py) | Heading autopilot or path following of the Mariner ship | 2 | 20 s |
-| [`SIMnavalvessel`](pymss_marine/scripts/run_SIMnavalvessel.py) | Heading control of the multipurpose naval vessel | 3 | a few s |
-| [`SIMnorthernClipper`](pymss_marine/scripts/run_SIMnorthernClipper.py) | Dynamic positioning of the Northern Clipper | 3 | a few s |
-| [`SIMtanker`](pymss_marine/scripts/run_SIMtanker.py) | Heading control of the tanker | 2 | a few s |
-| [`SIMsemisub`](pymss_marine/scripts/run_SIMsemisub.py) | Dynamic positioning of the semisubmersible | 2 | a few s |
-| [`SIMosv`](pymss_marine/scripts/run_SIMosv.py) | Dynamic positioning of the offshore supply vessel | 3 | 35 s |
-| [`SIMhydroVessel`](pymss_marine/scripts/run_SIMhydroVessel.py) | A vessel in waves and current, under DP or heading control | 6 | 20 s |
+| [`SIMclarke83`](msspy/scripts/run_SIMclarke83.py) | PD heading control of the Clarke (1983) ship model | 2 | a few s |
+| [`SIMcontainer`](msspy/scripts/run_SIMcontainer.py) | Heading control of the nonlinear and linear container ship | 2 | a few s |
+| [`SIMfrigate`](msspy/scripts/run_SIMfrigate.py) | Heading autopilot of the frigate | 1 | a few s |
+| [`SIMzeefakkel`](msspy/scripts/run_SIMzeefakkel.py) | Heading autopilot of the Zeefakkel | 1 | a few s |
+| [`SIMmariner`](msspy/scripts/run_SIMmariner.py) | Heading autopilot or path following of the Mariner ship | 2 | 20 s |
+| [`SIMnavalvessel`](msspy/scripts/run_SIMnavalvessel.py) | Heading control of the multipurpose naval vessel | 3 | a few s |
+| [`SIMnorthernClipper`](msspy/scripts/run_SIMnorthernClipper.py) | Dynamic positioning of the Northern Clipper | 3 | a few s |
+| [`SIMtanker`](msspy/scripts/run_SIMtanker.py) | Heading control of the tanker | 2 | a few s |
+| [`SIMsemisub`](msspy/scripts/run_SIMsemisub.py) | Dynamic positioning of the semisubmersible | 2 | a few s |
+| [`SIMosv`](msspy/scripts/run_SIMosv.py) | Dynamic positioning of the offshore supply vessel | 3 | 35 s |
+| [`SIMhydroVessel`](msspy/scripts/run_SIMhydroVessel.py) | A vessel in waves and current, under DP or heading control | 6 | 20 s |
 
 **Underwater vehicles and the snake robot**
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMdsrv`](pymss_marine/scripts/run_SIMdsrv.py) | Depth control of the deep submergence rescue vehicle | 2 | a few s |
-| [`SIMnpsauv`](pymss_marine/scripts/run_SIMnpsauv.py) | The Naval Postgraduate School AUV | 7 | 45 s |
-| [`SIMremus100`](pymss_marine/scripts/run_SIMremus100.py) | The REMUS 100 AUV in waves and ocean currents | 10 | 55 s |
-| [`SIMlauvMarie`](pymss_marine/scripts/run_SIMlauvMarie.py) | The LAUV Marie in waves and ocean currents | 7 | 45 s |
-| [`SIMblueROV2`](pymss_marine/scripts/run_SIMblueROV2.py) | Waypoint and depth control of the BlueROV2 | 5 | 10 s |
-| [`SIMblueROV2Heavy`](pymss_marine/scripts/run_SIMblueROV2Heavy.py) | Waypoint and depth control of the BlueROV2 Heavy | 5 | 15 s |
-| [`SIMeelume`](pymss_marine/scripts/run_SIMeelume.py) | Pose and joint control of the Eelume snake robot | 6 | 5 min |
+| [`SIMdsrv`](msspy/scripts/run_SIMdsrv.py) | Depth control of the deep submergence rescue vehicle | 2 | a few s |
+| [`SIMnpsauv`](msspy/scripts/run_SIMnpsauv.py) | The Naval Postgraduate School AUV | 7 | 45 s |
+| [`SIMremus100`](msspy/scripts/run_SIMremus100.py) | The REMUS 100 AUV in waves and ocean currents | 10 | 55 s |
+| [`SIMlauvMarie`](msspy/scripts/run_SIMlauvMarie.py) | The LAUV Marie in waves and ocean currents | 7 | 45 s |
+| [`SIMblueROV2`](msspy/scripts/run_SIMblueROV2.py) | Waypoint and depth control of the BlueROV2 | 5 | 10 s |
+| [`SIMblueROV2Heavy`](msspy/scripts/run_SIMblueROV2Heavy.py) | Waypoint and depth control of the BlueROV2 Heavy | 5 | 15 s |
+| [`SIMeelume`](msspy/scripts/run_SIMeelume.py) | Pose and joint control of the Eelume snake robot | 6 | 5 min |
 
 **Surface and air vehicles**
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMotter`](pymss_marine/scripts/run_SIMotter.py) | The Otter USV carrying a payload | 6 | 45 s |
-| [`SIMsurveyUSV`](pymss_marine/scripts/run_SIMsurveyUSV.py) | Station keeping of the survey USV, without and with a gyro | 1 | 15 s |
-| [`SIMskywalkerX8`](pymss_marine/scripts/run_SIMskywalkerX8.py) | Path following of the Skywalker X8 in wind | 1 | 15 s |
+| [`SIMotter`](msspy/scripts/run_SIMotter.py) | The Otter USV carrying a payload | 6 | 45 s |
+| [`SIMsurveyUSV`](msspy/scripts/run_SIMsurveyUSV.py) | Station keeping of the survey USV, without and with a gyro | 1 | 15 s |
+| [`SIMskywalkerX8`](msspy/scripts/run_SIMskywalkerX8.py) | Path following of the Skywalker X8 in wind | 1 | 15 s |
 
 **Navigation and attitude estimation**
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMquatMEKF`](pymss_marine/scripts/run_SIMquatMEKF.py) | Attitude estimation with the multiplicative extended Kalman filter | 2 | 25 s |
-| [`SIMquatObserver`](pymss_marine/scripts/run_SIMquatObserver.py) | Attitude estimation with the nonlinear quaternion observer | 2 | 25 s |
-| [`SIMaidedINSheave`](pymss_marine/scripts/run_SIMaidedINSheave.py) | Heave estimation with an INS aided by pressure | 1 | 30 s |
-| [`SIMaidedINSeuler`](pymss_marine/scripts/run_SIMaidedINSeuler.py) | Aided INS with Euler angles | 2 | 45 s |
-| [`SIMaidedINSquat`](pymss_marine/scripts/run_SIMaidedINSquat.py) | Aided INS with a unit quaternion | 2 | 30 s |
+| [`SIMquatMEKF`](msspy/scripts/run_SIMquatMEKF.py) | Attitude estimation with the multiplicative extended Kalman filter | 2 | 25 s |
+| [`SIMquatObserver`](msspy/scripts/run_SIMquatObserver.py) | Attitude estimation with the nonlinear quaternion observer | 2 | 25 s |
+| [`SIMaidedINSheave`](msspy/scripts/run_SIMaidedINSheave.py) | Heave estimation with an INS aided by pressure | 1 | 30 s |
+| [`SIMaidedINSeuler`](msspy/scripts/run_SIMaidedINSeuler.py) | Aided INS with Euler angles | 2 | 45 s |
+| [`SIMaidedINSquat`](msspy/scripts/run_SIMaidedINSquat.py) | Aided INS with a unit quaternion | 2 | 30 s |
 
 The BlueROV2 programs use the random numbers of MATLAB's `rng(1)`, so the waves
 are those of MATLAB.
 
 ### Plot from your own code
 
-Each function `plotSIMname` of `pymss_marine.plotting` takes the dictionary that
+Each function `plotSIMname` of `msspy.plotting` takes the dictionary that
 `SIMname` returns:
 
 ```python
-from pymss_marine.craft.auv_sim import SIMremus100
-from pymss_marine.plotting import plotSIMremus100
+from msspy.craft.auv_sim import SIMremus100
+from msspy.plotting import plotSIMremus100
 
 data = SIMremus100()
 figures = plotSIMremus100(data, basename="out/remus100", display=False)
@@ -184,7 +182,7 @@ the ship images are left out.
   and [Examples](#examples)). The plots of the toolboxes are not ported, and
   there are no animations.
 - A vessel is a dictionary with the fields of the MATLAB structure.
-  `pymss_marine.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
+  `msspy.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
   (copies from MSS, MIT license); pass a path to load another one.
 - `computeManeuveringModel` returns a new dictionary and never prompts: where
@@ -200,7 +198,7 @@ the ship images are left out.
   coefficients.
 
 ```python
-from pymss_marine.gnc.guidance import LOSchi, Waypoints
+from msspy.gnc.guidance import LOSchi, Waypoints
 
 waypoints = Waypoints(x=[0, 50, 100], y=[0, 0, 40])
 guidance = LOSchi()
@@ -224,7 +222,7 @@ time histories, with angles in radians. The choices of the MATLAB menus are
 keyword arguments, with the same defaults.
 
 ```python
-from pymss_marine.craft.auv_sim import SIMremus100
+from msspy.craft.auv_sim import SIMremus100
 
 data = SIMremus100(T_final=60, ControlFlag=4, Hs=0.5)
 depth = data["x"][:, 8]
@@ -245,12 +243,12 @@ depth = data["x"][:, 8]
 
 Each script `exName.m` of `mssExamples` is a function `exName` that returns what
 the script plots or prints, with angles in radians. Its figures are drawn by
-`plotExName` in `pymss_marine.plotting.examples`, and those of the demos by
+`plotExName` in `msspy.plotting.examples`, and those of the demos by
 `plotKinDemo`, `plotStabDemo` and `plotWaveDemo`:
 
 ```python
-from pymss_marine.examples.control import exSMC
-from pymss_marine.plotting.examples import plotExSMC
+from msspy.examples.control import exSMC
+from msspy.plotting.examples import plotExSMC
 
 data = exSMC(flag=2)
 heading = data["psi"]
@@ -269,11 +267,11 @@ options. Without figures, or with `--no-display` and no `--basename`, the fields
 of the result are printed:
 
 ```bash
-python -m pymss_marine exSMC --flag 2 --basename out/smc
+python -m msspy exSMC --flag 2 --basename out/smc
 ```
 
 ```bash
-python -m pymss_marine exAUVHydrostatics --phi 0.1 --theta 0.2
+python -m msspy exAUVHydrostatics --phi 0.1 --theta 0.2
 ```
 
 Some programs have no default for an argument, as here for the roll and pitch
@@ -334,9 +332,9 @@ ruff format
 
 | Path | Content |
 |---|---|
-| `pymss_marine/` | Python package: `gnc`, `library`, `craft`, `ins`, `hydro`, `plotting` |
-| `pymss_marine/scripts/` | One program per `SIM*` simulation, with its figures |
-| `pymss_marine/__main__.py` | The entry point of `python -m pymss_marine` |
+| `msspy/` | Python package: `gnc`, `library`, `craft`, `ins`, `hydro`, `plotting` |
+| `msspy/scripts/` | One program per `SIM*` simulation, with its figures |
+| `msspy/__main__.py` | The entry point of `python -m msspy` |
 | `upstream/MSS/` | Original MSS, a git submodule pinned to one commit |
 | `porting.toml` | Which upstream files are ported, and at which version |
 | `tests/golden/` | Reference outputs generated by running the originals in GNU Octave |
@@ -350,7 +348,7 @@ ruff format
    octave-cli tests/golden/generate.m
    ```
 
-2. Write the Python function under `pymss_marine/`, keeping the upstream name.
+2. Write the Python function under `msspy/`, keeping the upstream name.
 3. Add a test comparing it with the generated data.
 4. Add an entry to `porting.toml`.
 

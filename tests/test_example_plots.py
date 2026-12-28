@@ -17,8 +17,8 @@ mpl.use("Agg")
 from matplotlib import pyplot as plt  # noqa: E402
 from test_plotting import cell  # noqa: E402
 
-from pymss_marine import demos  # noqa: E402
-from pymss_marine.examples import (  # noqa: E402
+from msspy import demos  # noqa: E402
+from msspy.examples import (  # noqa: E402
     analysis,
     control,
     estimation,
@@ -29,7 +29,7 @@ from pymss_marine.examples import (  # noqa: E402
     vehicle_control,
     waves,
 )
-from pymss_marine.plotting import examples as plots  # noqa: E402
+from msspy.plotting import examples as plots  # noqa: E402
 
 RECORDS = load("example_plot_case")
 MODULES = (

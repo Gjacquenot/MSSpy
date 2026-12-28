@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 from golden_utils import load
 
-from pymss_marine.fdi import radiation
-from pymss_marine.hydro.statespace import ELEMENTS_VERES, vessel2ss
-from pymss_marine.hydro.vessels import loadVessel
+from msspy.fdi import radiation
+from msspy.hydro.statespace import ELEMENTS_VERES, vessel2ss
+from msspy.hydro.vessels import loadVessel
 
 
 def radmod_inputs(vessel, i, j, AinfFlag):

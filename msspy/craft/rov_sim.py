@@ -1,0 +1,210 @@
+"""BlueROV2 waypoint simulations, ported from MSS ``CRAFT/ROV/SIM*.m``.
+
+Heading follows the waypoints with adaptive line-of-sight guidance, and depth a
+time schedule, in waves and a steady ocean current. Each function returns a
+dictionary of time histories, with one row per sample and angles in radians.
+The figures are drawn by ``msspy.plotting``.
+
+The waves are drawn from ``rng``, by default a generator seeded with 1.
+"""
+
+import numpy as np
+
+from .._simulation import records, time_vector
+from ..gnc.guidance import ALOSpsi, Waypoints
+from ..gnc.reference_models import LOSobserver
+from ..gnc.utils import sat, satlim
+from ..library.currents import oceanCurrents
+from ..library.kinematics import Rzyx, ssa
+from ..library.numerical_methods import invQR, rk4
+from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
+from .rov import blueROV2, blueROV2Heavy
+
+_DEPTH_TIME = np.array([0.0, 20, 105, 150, 220])
+_DEPTH_COMMAND = np.array([1.4, 1.4, 6, 6, 2.3])
+
+
+def _depth_reference(t: np.ndarray, blendTime: float) -> tuple:
+    """Return ``(z, zdot)`` from trapezoidal depth rates between the commands."""
+    z = np.full(t.shape, _DEPTH_COMMAND[0])
+    zdot = np.zeros(t.shape)
+    for j in range(_DEPTH_TIME.size - 1):
+        duration = _DEPTH_TIME[j + 1] - _DEPTH_TIME[j]
+        blend = min(blendTime, duration / 2)
+        speed = (_DEPTH_COMMAND[j + 1] - _DEPTH_COMMAND[j]) / (duration - blend)
+        elapsed = np.clip(t - _DEPTH_TIME[j], 0, duration)
+
+        rampUp = np.minimum(elapsed, blend)
+        cruise = np.clip(elapsed - blend, 0, duration - 2 * blend)
+        remainingRamp = np.minimum(duration - elapsed, blend)
+        z = z + speed * (
+            cruise + (rampUp**2 + blend**2 - remainingRamp**2) / (2 * blend)
+        )
+        zdot = zdot + speed * np.minimum(rampUp, remainingRamp) / blend
+    return z, zdot
+
+
+def _simulate(vehicle, allocationAxes: list, T_final: float, rng) -> dict:
+    """Run the waypoint mission; roll and pitch are controlled if allocated."""
+    rng = np.random.default_rng(1) if rng is None else rng
+    h = 0.05
+    tau1 = 0.9
+    wpt = Waypoints(x=[0, 0, 9, 16, 16], y=[0, 9, 19, 19, 0])
+    depthBlendTime = 6
+    Vc, betaVc, vD_c = 0.06, np.deg2rad(30), 0.02
+
+    environment = {
+        "Hs": 0.20,
+        "w0": 3,
+        "beta_wave": np.deg2rad(75),
+        "spectrumType": "JONSWAP",
+        "spreadingFlag": True,
+        "numFreqIntervals": 100,
+        "numDirections": 24,
+    }
+    RAO_update_period = 0.1
+
+    psi = np.arctan2(wpt.y[1] - wpt.y[0], wpt.x[1] - wpt.x[0])
+    x = np.array([0.2, 0, 0, 0, 0, 0, wpt.x[0], wpt.y[0], _DEPTH_COMMAND[0], 0, 0, psi])
+
+    _, vessel, B = vehicle(x, np.zeros(6), Vc, betaVc, vD_c, environment["w0"])
+    environment, waveModel = waveInitialization(vessel, environment, rng=rng)
+    RAO_update_steps = max(1, int(RAO_update_period / h + 0.5))
+    Vr = np.hypot(Vc, vD_c)
+    gammaVc = np.arctan2(vD_c, Vc)
+
+    nThrusters = B.shape[1]
+    B_c = B[allocationAxes]
+    B_inv = B_c.T @ invQR(B_c @ B_c.T)
+
+    k_pos, k_neg = 0.01466, 0.01169
+    rpm_min, rpm_max = -3464.7, 3533.4
+
+    M = vessel["M"]
+    main = vessel["main"]
+    w_d = z_int = 0.0
+    Kp_z, T_z, k_grad = 0.09, 60, 1.2
+    Kp_w = 2.0 * M[2, 2]
+    netBuoyancy = main["g"] * (main["rho"] * main["nabla"] - main["m"])
+
+    Delta_h, gamma_h, R_switch, K_f = 3, 0.025, 1.5, 0.4
+    r_max = np.deg2rad(30)
+    psi_d, r_d, psi_int = psi, 0.0, 0.0
+    wn_psi, zeta_psi = 2.5, 1.0
+    Kp_psi = M[5, 5] * wn_psi**2
+    Kd_psi = M[5, 5] * 2 * zeta_psi * wn_psi
+    Ki_psi = 0.08 * Kp_psi * wn_psi
+    wn_attitude, zeta_attitude = 2.5, 1.0
+    Kp_attitude = np.array([M[3, 3], M[4, 4]]) * wn_attitude**2
+    Kd_attitude = np.array([M[3, 3], M[4, 4]]) * 2 * zeta_attitude * wn_attitude
+    levelling = 3 in allocationAxes and 4 in allocationAxes
+
+    t = time_vector(T_final, h)
+    z_ref = np.interp(t, _DEPTH_TIME, _DEPTH_COMMAND)
+    z_d, zdot_d = _depth_reference(t, depthBlendTime)
+    data = records(
+        t,
+        z_ref=1,
+        z_d=1,
+        psi_d=1,
+        y_e=1,
+        x=12,
+        tau_cmd=6,
+        tau_wave1=6,
+        tau_wave2=6,
+        rpm_cmd=nThrusters,
+        rpm=nThrusters,
+    )
+    data["z_ref"][:], data["z_d"][:] = z_ref, z_d
+
+    currents, guidance = oceanCurrents(rng), ALOSpsi()
+    for i in range(t.size):
+        nu, eta = x[:6], x[6:]
+        phi, theta, psi = eta[3:]
+        R = Rzyx(phi, theta, psi)
+
+        e_z = eta[2] - z_d[i]
+        alpha_z = zdot_d[i] - Kp_z * (e_z + z_int / T_z)
+        sigma = R[2] @ np.array([nu[0], nu[1], w_d]) - alpha_z
+        gradJ = sigma * R[2, 2]
+        nu_c, _ = currents(Vr, betaVc, gammaVc, eta[3:], nu[3:])
+        tau3 = (
+            netBuoyancy * R[2, 2]
+            + vessel["D"][2, 2] * (w_d - nu_c[2])
+            + Kp_w * (w_d - nu[2])
+        )
+
+        psi_ref, y_e, _, _ = guidance(
+            eta[0], eta[1], Delta_h, gamma_h, h, R_switch, wpt
+        )
+        e_psi = ssa(psi - psi_d)
+        tau6 = -Kp_psi * e_psi - Kd_psi * (nu[5] - r_d) - Ki_psi * psi_int
+        tau4 = tau5 = 0.0
+        if levelling:
+            tau4, tau5 = -Kp_attitude * [phi, theta] - Kd_attitude * nu[3:5]
+
+        tau_cmd = np.array([tau1, 0, tau3, tau4, tau5, tau6])
+        thrust_cmd = B_inv @ tau_cmd[allocationAxes]
+        k = np.where(thrust_cmd < 0, k_neg, k_pos)
+        rpm_cmd = 60 * np.sign(thrust_cmd) * np.sqrt(np.abs(thrust_cmd) / k)
+        rpm = satlim(rpm_cmd, rpm_min, rpm_max)
+        n = rpm / 60
+        tau = B @ (k * n * np.abs(n))
+
+        if i % RAO_update_steps == 0:
+            U = np.array([np.cos(psi), np.sin(psi)]) @ R[:2] @ nu[:3]
+            tau_wave1, _, waveModel = waveForceRAO(
+                t[i], waveModel, U, psi, environment["beta_wave"], eta[2]
+            )
+            tau_wave2, _ = waveDriftRAO(
+                waveModel, psi, environment["beta_wave"], eta[2]
+            )
+
+        for name, value in (
+            ("psi_d", psi_d),
+            ("y_e", y_e),
+            ("x", x),
+            ("tau_cmd", tau_cmd),
+            ("tau_wave1", tau_wave1),
+            ("tau_wave2", tau_wave2),
+            ("rpm_cmd", rpm_cmd),
+            ("rpm", rpm),
+        ):
+            data[name][i] = value
+
+        tau_ext = tau + tau_wave1 + tau_wave2
+        x = rk4(
+            lambda x, *a: vehicle(x, *a)[0],
+            h,
+            x,
+            tau_ext,
+            Vc,
+            betaVc,
+            vD_c,
+            environment["w0"],
+        )
+        z_int = z_int + h * e_z
+        w_d = w_d - h * k_grad * gradJ
+        psi_d, r_d = LOSobserver(psi_d, r_d, psi_ref, h, K_f)
+        r_d = sat(r_d, r_max)
+        psi_int = psi_int + h * e_psi
+    data["wpt"] = wpt
+    return data
+
+
+def SIMblueROV2(T_final: float = 250, *, rng=None) -> dict:
+    """Waypoint and depth control of the BlueROV2 with six thrusters.
+
+    Fields: ``time``, ``z_ref``, ``z_d``, ``psi_d``, ``y_e``, ``x = [nu, eta]``,
+    ``tau_cmd``, ``tau_wave1``, ``tau_wave2``, ``rpm_cmd`` and ``rpm``, and the
+    waypoints ``wpt``.
+    """
+    return _simulate(blueROV2(), [0, 1, 2, 3, 5], T_final, rng)
+
+
+def SIMblueROV2Heavy(T_final: float = 250, *, rng=None) -> dict:
+    """Waypoint and depth control of the BlueROV2 Heavy with eight thrusters.
+
+    Roll and pitch are kept level. The fields are those of ``SIMblueROV2``.
+    """
+    return _simulate(blueROV2Heavy(), [0, 1, 2, 3, 4, 5], T_final, rng)

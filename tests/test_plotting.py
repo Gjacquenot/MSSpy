@@ -16,8 +16,8 @@ import numpy as np
 import pytest
 from golden_utils import load
 
-from pymss_marine import plotting
-from pymss_marine.gnc.guidance import Waypoints
+from msspy import plotting
+from msspy.gnc.guidance import Waypoints
 
 RECORDS = load("plot_case")
 
@@ -485,8 +485,8 @@ def test_display_shows_the_figures(monkeypatch):
 )
 def test_output_of_the_simulation_can_be_plotted(name, options):
     """The simulations return every field that their figures need."""
-    from pymss_marine.craft import auv_sim, rov_sim, ship_sim, usv_sim
-    from pymss_marine.ins import sim
+    from msspy.craft import auv_sim, rov_sim, ship_sim, usv_sim
+    from msspy.ins import sim
 
     function = next(
         getattr(module, "SIM" + name)
