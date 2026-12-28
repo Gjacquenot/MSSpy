@@ -43,8 +43,6 @@ Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
 ```bash
 git clone https://github.com/Gjacquenot/pyMSS.git
 cd pyMSS
-python3 -m venv .venv       # Windows: py -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[plot]"
 ```
 
