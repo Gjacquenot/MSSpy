@@ -5,6 +5,12 @@ from numpy.typing import ArrayLike, NDArray
 
 Array = NDArray[np.float64]
 
+# Unit conversions, MSS ``GNC/utils/conversion.m``
+D2R = np.pi / 180  # deg to rad
+R2D = 180 / np.pi  # rad to deg
+MS2KNOTS = 1.94270  # m/s to knots
+KNOTS2MS = 0.51475  # knots to m/s
+
 
 def rangeCheck(x: ArrayLike, lower: float, upper: float) -> None:
     """Raise ``ValueError`` if any element of ``x`` is outside [lower, upper]."""
