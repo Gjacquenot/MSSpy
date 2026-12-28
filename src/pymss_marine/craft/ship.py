@@ -130,7 +130,22 @@ def container(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
 
     ``ui = [delta_c, n_c]`` with n_c in rpm. Return ``(xdot, U)``.
     """
-    x = _states(x, 10)
+    return _container(_states(x, 10), ui)
+
+
+def _container(
+    x: Array,
+    ui: ArrayLike,
+    delta_max: float = 10,
+    rate_max: float = 5,
+    roll_damping_variant: bool = False,
+    K_ext: float = 0.0,
+) -> tuple[Array, float]:
+    """The container model, with the changes of the copy in ``exRRD2``.
+
+    That copy has other rudder limits (deg), uses cos(v) for the surge speed in
+    the propeller inflow and adds the roll moment ``K_ext``.
+    """
     ui = _states(ui, 2, "u")
     L = 175.0
     U = np.sqrt(x[0] ** 2 + x[1] ** 2)
@@ -143,7 +158,7 @@ def container(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
     u, v = x[0] / U, x[1] / U
     p, r = x[6] * L / U, x[2] * L / U
     phi, psi, delta = x[7], x[5], x[8]
-    delta_dot = _rudder(delta_c, delta, 10, 5)
+    delta_dot = _rudder(delta_c, delta, delta_max, rate_max)
 
     m, mx, my = 0.00792, 0.000238, 0.007049
     Ix, alphay, lx, ly = 0.0000176, 0.05, 0.0313, 0.0313
@@ -196,7 +211,9 @@ def container(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
 
     # Hydrodynamic forces and moments
     vR = ga * v + cRr * r + cRrrr * r**3 + cRrrv * r**2 * v
-    uP = u * ((1 - wp) + tau * ((v + xp * r) ** 2 + cpv * v + cpr * r))
+    uP = (np.cos(v) if roll_damping_variant else u) * (
+        (1 - wp) + tau * ((v + xp * r) ** 2 + cpv * v + cpr * r)
+    )
     J = uP * U / (n * D)
     KT = 0.527 - 0.455 * J
     uR = uP * epsilon * np.sqrt(1 + 8 * kk * KT / (np.pi * J**2))
@@ -268,6 +285,7 @@ def container(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
         + (xR + aH * xH) * FN * np.cos(delta)
     )
 
+    K = K + K_ext
     detM = m22 * m33 * m44 - m32**2 * m44 - m42**2 * m33
     xdot = np.array(
         [

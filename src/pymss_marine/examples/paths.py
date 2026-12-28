@@ -1,0 +1,143 @@
+"""Path-generation examples of ``mssExamples``."""
+
+import numpy as np
+from scipy.interpolate import CubicSpline, PchipInterpolator
+
+from ..gnc.guidance import Waypoints
+from ..gnc.paths import getPathSignals, hermiteSpline, hybridPath, projectToPath
+
+
+def exHermiteWaypoints(plotStep: int = 500) -> dict:
+    """Project a vehicle on a constant course onto a Hermite path.
+
+    The vehicle position and its projection are returned every ``plotStep``
+    steps, five times.
+    """
+    Umax, h = 1.0, 0.1
+    wpt = Waypoints(x=[0, 150, 300, 400, 200], y=[0, 120, -50, 200, 300])
+    path = hermiteSpline(wpt, Umax, h)
+
+    dsFwd, k_old = 2000, 0
+    xN, yE, chi = 0.0, 100.0, np.deg2rad(20)
+    Nsim = 5
+    xVeh, yVeh = np.zeros(Nsim), np.zeros(Nsim)
+    xProj, yProj = np.zeros(Nsim), np.zeros(Nsim)
+    for i in range(Nsim):
+        for _ in range(plotStep):
+            xN += h * Umax * np.cos(chi)
+            yE += h * Umax * np.sin(chi)
+            proj = projectToPath(
+                path.w_path, path.x_path, path.y_path, xN, yE, path.pi_h, k_old, dsFwd
+            )
+            k_old = proj.k
+        xVeh[i], yVeh[i] = xN, yE
+        xProj[i], yProj[i] = proj.xp, proj.yp
+    return {
+        "x_path": path.x_path,
+        "y_path": path.y_path,
+        "xVeh": xVeh,
+        "yVeh": yVeh,
+        "xProj": xProj,
+        "yProj": yProj,
+    }
+
+
+def exHybridPath(s: float = 1.0, lambda_: float = 0.25, r: int = 2) -> dict:
+    """Hybrid path through nine waypoints and its signals.
+
+    ``pd_s`` and ``pd_der_s`` are the signals at ``s``; ``pd`` and ``pd_der``
+    sample the whole path every 0.01.
+    """
+    X_wp = [0, 5, 10, 15, 20, 25, 30, 35, 40]
+    Y_wp = [0, 9, 10, 11, 20, 10, 20, 10, 20]
+    path = hybridPath(np.column_stack((X_wp, Y_wp)), r, lambda_)
+    pd_s, pd_der_s = getPathSignals(path, s)
+
+    grid = 0.01 * np.arange(100 * path.NumSubpaths + 1)
+    signals = [getPathSignals(path, value) for value in grid]
+    return {
+        "path": path,
+        "pd_s": pd_s,
+        "pd_der_s": pd_der_s,
+        "s": grid,
+        "pd": np.array([pd for pd, _ in signals]),
+        "pd_der": [np.array([der[k] for _, der in signals]) for k in range(path.Order)],
+    }
+
+
+def _pva(th: float, kind: str) -> np.ndarray:
+    """Row of the position, velocity or acceleration of a cubic at ``th``."""
+    rows = {
+        "p": [th**3, th**2, th, 1],
+        "v": [3 * th**2, 2 * th, 1, 0],
+        "a": [6 * th, 2, 0, 0],
+    }
+    return np.array(rows[kind], dtype=float)
+
+
+def _cubic_path(waypoints, start: float, final: float) -> np.ndarray:
+    """Coefficients of four cubics with continuous velocity and acceleration."""
+    x1, x2, x3, x4, x5 = waypoints
+    y = [start, x1, x2, x2, 0, 0, x3, x3, 0, 0, x4, x4, 0, 0, x5, final]
+    A = np.zeros((16, 16))
+    A[0, :4] = _pva(0, "v")
+    A[1, :4] = _pva(0, "p")
+    row = 2
+    for knot in (1, 2, 3):
+        left, right = slice(4 * knot - 4, 4 * knot), slice(4 * knot, 4 * knot + 4)
+        A[row, left] = _pva(knot, "p")
+        A[row + 1, right] = _pva(knot, "p")
+        for offset, kind in ((2, "v"), (3, "a")):
+            A[row + offset, left] = -_pva(knot, kind)
+            A[row + offset, right] = _pva(knot, kind)
+        row += 4
+    A[14, 12:] = _pva(4, "p")
+    A[15, 12:] = _pva(4, "v")
+    return np.linalg.solve(A, np.array(y, dtype=float)).reshape(4, 4)
+
+
+def exPathGen() -> dict:
+    """Cubic path through five waypoints and a speed profile along segment 1.
+
+    ``th``, ``x``, ``y`` and their derivatives have one row per segment.
+    """
+    Acoeff = _cubic_path([0, 200, 400, 700, 1000], 10, 190)
+    Bcoeff = _cubic_path([0, 200, 500, 400, 1200], 0, 0)
+
+    th_path = np.array([np.linspace(i, i + 1, 101) for i in range(4)])
+    out = {"Acoeff": Acoeff, "Bcoeff": Bcoeff, "th_path": th_path}
+    for name, coefficients in (("x", Acoeff), ("y", Bcoeff)):
+        for order, key in enumerate((name, f"D{name}th", f"DD{name}th")):
+            out[key] = np.array(
+                [
+                    np.polyval(np.polyder(c, order) if order else c, th)
+                    for c, th in zip(coefficients, th_path, strict=True)
+                ]
+            )
+
+    T, Uref, h = 10.0, 5.0, 0.1
+    U, th = 0.0, 0.0
+    profile = []
+    while th < 1:
+        xth = np.polyval(np.polyder(Acoeff[0]), th)
+        yth = np.polyval(np.polyder(Bcoeff[0]), th)
+        th += h * (U / np.sqrt(xth**2 + yth**2))
+        U += h * (-U + Uref) / T
+        profile.append((len(profile) * h, U, th))
+    out["t"], out["U"], out["th"] = np.array(profile).T
+    return out
+
+
+def exSpline() -> dict:
+    """Cubic Hermite (pchip) and spline interpolation of waypoints."""
+    varpi_wp = np.array([0, 40, 60, 80, 100])
+    x_wp = np.array([0, 100, 500, 700, 1000])
+    y_wp = np.array([0, 100, 100, 200, 160])
+    varpi = np.arange(101.0)
+    return {
+        "varpi": varpi,
+        "x_p": PchipInterpolator(varpi_wp, x_wp)(varpi),
+        "y_p": PchipInterpolator(varpi_wp, y_wp)(varpi),
+        "x_s": CubicSpline(varpi_wp, x_wp)(varpi),
+        "y_s": CubicSpline(varpi_wp, y_wp)(varpi),
+    }
