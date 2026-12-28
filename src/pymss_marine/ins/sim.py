@@ -2,7 +2,7 @@
 
 Each function runs the loop of the script with the same name and returns a
 dictionary of time histories, with angles in radians. The menus of MATLAB become
-arguments, and the plots are left out.
+arguments; ``pymss_marine.plotting`` draws the figures.
 
 The sensor noise is drawn from ``rng``; pass a generator for repeatable results.
 The scripts that call ``rng(1)`` use a generator seeded with 1 by default.
@@ -128,7 +128,8 @@ def SIMaidedINSheave(T_final: float = 200, *, rng=None) -> dict:
     """Heave estimation with an INS aided by pressure measurements at 10 Hz.
 
     Fields: ``t``, ``x`` (true down position, velocity and accelerometer bias),
-    ``x_hat`` (their estimates), ``t_m`` and ``y_m`` (depth measurements).
+    ``x_hat`` (their estimates), ``t_m`` and ``y_m`` (depth measurements), and
+    the sampling frequencies ``f_s`` and ``f_pos`` (Hz).
     """
     rng = np.random.default_rng() if rng is None else rng
     h, h_pos = 1 / 1000, 1 / 10
@@ -175,6 +176,8 @@ def SIMaidedINSheave(T_final: float = 200, *, rng=None) -> dict:
         "x_hat": estimate,
         "t_m": np.array(t_m),
         "y_m": np.array(y_m),
+        "f_s": 1 / h,
+        "f_pos": 1 / h_pos,
     }
 
 
@@ -192,7 +195,7 @@ def SIMaidedINSeuler(
 
     Fields: ``t``, ``x`` (true state, see ``insSignal``), ``x_hat = [p, v,
     b_acc]``, ``theta_hat``, ``b_ars_hat`` (NaN with "ahrs") and ``position =
-    [t, y_pos]``.
+    [t, y_pos]``, and ``attitudeMethod``, ``f_fast`` and ``f_slow`` (Hz).
     """
     if attitudeMethod not in ("compass", "ahrs"):
         raise ValueError("attitudeMethod must be 'compass' or 'ahrs'")
@@ -265,6 +268,9 @@ def SIMaidedINSeuler(
         "theta_hat": theta_hat,
         "b_ars_hat": b_ars_hat,
         "position": np.array(position),
+        "attitudeMethod": attitudeMethod,
+        "f_fast": 1 / h,
+        "f_slow": 1 / h_slow,
     }
 
 
@@ -286,7 +292,7 @@ def SIMaidedINSquat(
 
     Fields: ``t``, ``x`` (true state, see ``insSignal``), ``x_ins = [p, v,
     b_acc, q, b_ars]`` (with one more state if ``pseudoFlag``) and ``position =
-    [t, y_pos]``.
+    [t, y_pos]``, and the sampling frequencies ``f_fast`` and ``f_slow`` (Hz).
     """
     if attitudeFlag not in (1, 2):
         raise ValueError("attitudeFlag must be 1 or 2")
@@ -370,4 +376,6 @@ def SIMaidedINSquat(
         "x": truth,
         "x_ins": estimate,
         "position": np.array(position),
+        "f_fast": 1 / h,
+        "f_slow": 1 / h_slow,
     }

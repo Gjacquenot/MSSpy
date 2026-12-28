@@ -2,7 +2,8 @@
 
 Each function runs the loop of the script with the same name and returns a
 dictionary of time histories, with one row per sample and angles in radians.
-The menus of MATLAB become arguments, and the plots are left out.
+The menus of MATLAB become arguments; ``pymss_marine.plotting`` draws the
+figures.
 
 The noise, the waves and the ocean currents are drawn from ``rng``; pass a
 generator for repeatable results. The scripts that call ``rng(1)`` use a
@@ -110,7 +111,8 @@ def SIMnpsauv(T_final: float = 1500, ControlFlag: int = 1, *, rng=None) -> dict:
     ``ControlFlag`` selects depth and heading autopilots (1) or 3-D ALOS path
     following (2). Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
     ``u_com``, ``x`` (see ``npsauv``), ``Vc``, ``betaVc``, ``vD_c``,
-    ``alos = [y_e, z_e, alpha_c_hat, beta_c_hat]`` and ``current`` (in BODY).
+    ``alos = [y_e, z_e, alpha_c_hat, beta_c_hat]`` and ``current`` (in BODY),
+    and for the plots ``ControlFlag`` and the waypoints ``wpt``.
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")
@@ -241,6 +243,7 @@ def SIMnpsauv(T_final: float = 1500, ControlFlag: int = 1, *, rng=None) -> dict:
         z_int = z_int + h * (zn - z_d)
         theta_int = theta_int + h * ssa(theta - theta_d)
         psi_int = psi_int + h * ssa(psi - psi_d)
+    data.update(ControlFlag=ControlFlag, wpt=wpt)
     return data
 
 
@@ -274,7 +277,8 @@ def SIMremus100(
     Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``, ``Vc``,
     ``betaVc``, ``vD_c``, ``ui``, ``x``, ``alos = [y_e, z_e, alpha_c_hat,
     beta_c_hat]``, ``current`` (in BODY) and, with waves, ``tau_wave1``,
-    ``tau_wave2`` and ``waveElevation``.
+    ``tau_wave2`` and ``waveElevation``. For the plots: ``ControlFlag``,
+    ``KinematicsFlag``, ``Hs``, ``w0`` and the waypoints ``wpt``.
     """
     if ControlFlag not in (1, 2, 3, 4):
         raise ValueError("ControlFlag must be 1, 2, 3 or 4")
@@ -531,6 +535,13 @@ def SIMremus100(
             z_d, zdot_d, a_d_z = refModel(
                 z_d, zdot_d, a_d_z, z_ref, w_max, 1.0, wn_d_z, h, False
             )
+    data.update(
+        ControlFlag=ControlFlag,
+        KinematicsFlag=KinematicsFlag,
+        Hs=Hs,
+        w0=w0,
+        wpt=wpt,
+    )
     return data
 
 
@@ -552,7 +563,8 @@ def SIMlauvMarie(
     following (2). Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
     ``tau``, ``x = [nu, eta]``, ``Vc``, ``betaVc``, ``vD_c``, ``tau_wave1``,
     ``tau_wave2``, ``waveElevation``, ``alos = [y_e, z_e, alpha_c_hat,
-    beta_c_hat]`` and ``current`` (in BODY).
+    beta_c_hat]`` and ``current`` (in BODY), and for the plots ``ControlFlag``,
+    the waypoints ``wpt`` and the wave ``environment``.
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")
@@ -702,4 +714,5 @@ def SIMlauvMarie(
         z_int = z_int + h * (zn - z_d)
         theta_int = theta_int + h * ssa(theta - theta_d)
         psi_int = psi_int + h * ssa(psi - psi_d)
+    data.update(ControlFlag=ControlFlag, wpt=wpt, environment=environment)
     return data
