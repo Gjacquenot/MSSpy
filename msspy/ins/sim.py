@@ -12,6 +12,7 @@ import numpy as np
 from scipy.linalg import block_diag
 
 from .._simulation import time_vector
+from ..craft import run_module
 from ..library.constants import mssConstants
 from ..library.kinematics import euler2q, q2euler
 from .attitude import magneticField, quatMEKF, quatObserver
@@ -428,3 +429,7 @@ def SIMaidedINSquat(
         "f_fast": 1 / h,
         "f_slow": 1 / h_slow,
     }
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))

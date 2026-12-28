@@ -14,14 +14,22 @@ import difflib
 import functools
 import importlib
 import inspect
-import pkgutil
 import sys
 
-from . import scripts
-from .scripts._cli import PROGRAM, description, run
+from .craft import PROGRAM, description, run, simulations_of
 
-# The modules with runnable examples and demos, by the heading of their list
+# The modules with runnable functions, by the heading of their list
 MODULES = {
+    "Simulations": (
+        "craft.auv_sim",
+        "craft.hydrovessel_sim",
+        "craft.rov_sim",
+        "craft.ship_sim",
+        "craft.snake_sim",
+        "craft.uav_sim",
+        "craft.usv_sim",
+        "ins.sim",
+    ),
     "Examples": (
         "examples.analysis",
         "examples.control",
@@ -38,31 +46,18 @@ MODULES = {
 _PREFIXES = {"Examples": "ex", "Demos": ""}
 
 
-def _simulations() -> dict:
-    """The ``run_SIM*.py`` modules of ``msspy.scripts``."""
-    found = {}
-    for info in pkgutil.iter_modules(scripts.__path__):
-        if info.name.startswith("run_"):
-            module = importlib.import_module(f"{scripts.__name__}.{info.name}")
-            name = info.name.removeprefix("run_")
-            found[name] = ("Simulations", description(module), module.main)
-    return found
-
-
-def _functions(heading: str) -> dict:
-    """The public functions of the modules listed under ``heading``."""
-    found = {}
-    for name in MODULES[heading]:
-        module = importlib.import_module(f"{__package__}.{name}")
-        for key, function in inspect.getmembers(module, inspect.isfunction):
-            if (
-                function.__module__ == module.__name__
-                and key.startswith(_PREFIXES[heading])
-                and not key.startswith("_")
-            ):
-                runner = functools.partial(run, function, name=key)
-                found[key] = (heading, description(function), runner)
-    return found
+def _runnable(module, heading: str):
+    """Yield ``(name, function, settings)`` for the programs of a module."""
+    if heading == "Simulations":
+        yield from simulations_of(module)
+        return
+    for name, function in inspect.getmembers(module, inspect.isfunction):
+        if (
+            function.__module__ == module.__name__
+            and name.startswith(_PREFIXES[heading])
+            and not name.startswith("_")
+        ):
+            yield name, function, {}
 
 
 def programs() -> dict:
@@ -71,7 +66,13 @@ def programs() -> dict:
     ``runner(argv)`` runs the program with the options ``argv``.
     """
     found = {}
-    for section in (_simulations(), *map(_functions, MODULES)):
+    for heading, modules in MODULES.items():
+        section = {}
+        for module_name in modules:
+            module = importlib.import_module(f"{__package__}.{module_name}")
+            for name, function, settings in _runnable(module, heading):
+                runner = functools.partial(run, function, settings=settings, name=name)
+                section[name] = (heading, description(function), runner)
         found.update(sorted(section.items(), key=lambda item: item[0].lower()))
     return found
 

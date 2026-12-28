@@ -22,6 +22,7 @@ from ..hydro.vessels import loadVessel
 from ..library.kinematics import Hmtrx, Rzyx, ssa
 from ..library.numerical_methods import invQR, rk4
 from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
+from . import run_module
 from .usv import otter, otter_legacy, surveyUSV
 
 
@@ -367,3 +368,14 @@ def SIMsurveyUSV(T_final: float = 120, *, rng=None) -> dict:
             )
         result[run] = {name: values[:last] for name, values in data.items()}
     return result
+
+
+# Starting values of the command line, where they differ from the
+# defaults of the functions
+SETTINGS = {
+    "SIMotter": {"ControlFlag": 2, "wavesEnabled": True},
+}
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))

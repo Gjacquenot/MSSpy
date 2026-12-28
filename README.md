@@ -59,7 +59,7 @@ use it if your shell does not find `msspy`.
 | `msspy` | list the simulations, examples and demos, each with a short description |
 | `msspy NAME` | run one of them |
 | `msspy NAME --help` | describe it, and each option with its meaning, unit and default |
-| `python -m msspy.scripts.run_SIMname` | run a simulation from its own module |
+| `python -m msspy.craft.auv_sim SIMname` | run a simulation from the module that defines it |
 
 Start with the list, then ask for the help of one program:
 
@@ -86,7 +86,7 @@ help(SIMremus100)
 
 | Package | Content |
 |---|---|
-| `msspy.craft` | models of the vehicles, and their simulations |
+| `msspy.craft` | models of the vehicles (`auv.py`, `ship.py`, ...), their simulations (`auv_sim.py`, `ship_sim.py`, ...) and the command line |
 | `msspy.library` | kinematics, rigid-body and added-mass modeling, numerical integration, filters, waves, wind and ocean currents, maneuvering |
 | `msspy.gnc` | guidance, control, reference models, paths, control allocation |
 | `msspy.ins` | inertial navigation and attitude estimation |
@@ -139,9 +139,10 @@ chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 
 ## Simulations
 
-Each of the 26 `SIM*` simulations of MSS has a program in
-[`msspy/scripts/`](msspy/scripts) that runs it and draws the figures of the
-MATLAB script with Matplotlib.
+Each of the 26 `SIM*` simulations of MSS is a function `SIMname`, in the
+`*_sim.py` module of its kind of vehicle in [`msspy/craft/`](msspy/craft), or in
+[`msspy/ins/sim.py`](msspy/ins/sim.py) for navigation. `msspy SIMname` runs it
+and draws the figures of the MATLAB script with Matplotlib.
 
 ### Run a simulation
 
@@ -178,60 +179,61 @@ install `python3-tk`), or there is no graphical session: use `--basename` with
 `--no-display`.
 
 The settings that MATLAB asks for in menus (control law, waves, current, vessel,
-and so on) are written out in `SETTINGS` in the program of the simulation, such as
-[`run_SIMremus100.py`](msspy/scripts/run_SIMremus100.py): change them for
-one run with an option, or edit them there.
+and so on) are the arguments of the function: change them with an option. Where
+a program starts with other values than the function's defaults, to show more
+figures, they are in `SETTINGS` at the end of the module, as in
+[`usv_sim.py`](msspy/craft/usv_sim.py).
 
 ### Choose a simulation
 
 The run time is that of the default settings, measured on one cloud machine.
-Each name links to its program.
+Each name links to the module that defines it.
 
 **Ships and offshore vessels**
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMclarke83`](msspy/scripts/run_SIMclarke83.py) | PD heading control of the Clarke (1983) ship model | 2 | a few s |
-| [`SIMcontainer`](msspy/scripts/run_SIMcontainer.py) | Heading control of the nonlinear and linear container ship | 2 | a few s |
-| [`SIMfrigate`](msspy/scripts/run_SIMfrigate.py) | Heading autopilot of the frigate | 1 | a few s |
-| [`SIMzeefakkel`](msspy/scripts/run_SIMzeefakkel.py) | Heading autopilot of the Zeefakkel | 1 | a few s |
-| [`SIMmariner`](msspy/scripts/run_SIMmariner.py) | Heading autopilot or path following of the Mariner ship | 2 | 20 s |
-| [`SIMnavalvessel`](msspy/scripts/run_SIMnavalvessel.py) | Heading control of the multipurpose naval vessel | 3 | a few s |
-| [`SIMnorthernClipper`](msspy/scripts/run_SIMnorthernClipper.py) | Dynamic positioning of the Northern Clipper | 3 | a few s |
-| [`SIMtanker`](msspy/scripts/run_SIMtanker.py) | Heading control of the tanker | 2 | a few s |
-| [`SIMsemisub`](msspy/scripts/run_SIMsemisub.py) | Dynamic positioning of the semisubmersible | 2 | a few s |
-| [`SIMosv`](msspy/scripts/run_SIMosv.py) | Dynamic positioning of the offshore supply vessel | 3 | 35 s |
-| [`SIMhydroVessel`](msspy/scripts/run_SIMhydroVessel.py) | A vessel in waves and current, under DP or heading control | 6 | 20 s |
+| [`SIMclarke83`](msspy/craft/ship_sim.py) | PD heading control of the Clarke (1983) ship model | 2 | a few s |
+| [`SIMcontainer`](msspy/craft/ship_sim.py) | Heading control of the nonlinear and linear container ship | 2 | a few s |
+| [`SIMfrigate`](msspy/craft/ship_sim.py) | Heading autopilot of the frigate | 1 | a few s |
+| [`SIMzeefakkel`](msspy/craft/ship_sim.py) | Heading autopilot of the Zeefakkel | 1 | a few s |
+| [`SIMmariner`](msspy/craft/ship_sim.py) | Heading autopilot or path following of the Mariner ship | 2 | 20 s |
+| [`SIMnavalvessel`](msspy/craft/ship_sim.py) | Heading control of the multipurpose naval vessel | 3 | a few s |
+| [`SIMnorthernClipper`](msspy/craft/ship_sim.py) | Dynamic positioning of the Northern Clipper | 3 | a few s |
+| [`SIMtanker`](msspy/craft/ship_sim.py) | Heading control of the tanker | 2 | a few s |
+| [`SIMsemisub`](msspy/craft/ship_sim.py) | Dynamic positioning of the semisubmersible | 2 | a few s |
+| [`SIMosv`](msspy/craft/ship_sim.py) | Dynamic positioning of the offshore supply vessel | 3 | 35 s |
+| [`SIMhydroVessel`](msspy/craft/hydrovessel_sim.py) | A vessel in waves and current, under DP or heading control | 6 | 20 s |
 
 **Underwater vehicles and the snake robot**
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMdsrv`](msspy/scripts/run_SIMdsrv.py) | Depth control of the deep submergence rescue vehicle | 2 | a few s |
-| [`SIMnpsauv`](msspy/scripts/run_SIMnpsauv.py) | The Naval Postgraduate School AUV | 7 | 45 s |
-| [`SIMremus100`](msspy/scripts/run_SIMremus100.py) | The REMUS 100 AUV in waves and ocean currents | 10 | 55 s |
-| [`SIMlauvMarie`](msspy/scripts/run_SIMlauvMarie.py) | The LAUV Marie in waves and ocean currents | 7 | 45 s |
-| [`SIMblueROV2`](msspy/scripts/run_SIMblueROV2.py) | Waypoint and depth control of the BlueROV2 | 5 | 10 s |
-| [`SIMblueROV2Heavy`](msspy/scripts/run_SIMblueROV2Heavy.py) | Waypoint and depth control of the BlueROV2 Heavy | 5 | 15 s |
-| [`SIMeelume`](msspy/scripts/run_SIMeelume.py) | Pose and joint control of the Eelume snake robot | 6 | 5 min |
+| [`SIMdsrv`](msspy/craft/auv_sim.py) | Depth control of the deep submergence rescue vehicle | 2 | a few s |
+| [`SIMnpsauv`](msspy/craft/auv_sim.py) | The Naval Postgraduate School AUV | 7 | 45 s |
+| [`SIMremus100`](msspy/craft/auv_sim.py) | The REMUS 100 AUV in waves and ocean currents | 10 | 55 s |
+| [`SIMlauvMarie`](msspy/craft/auv_sim.py) | The LAUV Marie in waves and ocean currents | 7 | 45 s |
+| [`SIMblueROV2`](msspy/craft/rov_sim.py) | Waypoint and depth control of the BlueROV2 | 5 | 10 s |
+| [`SIMblueROV2Heavy`](msspy/craft/rov_sim.py) | Waypoint and depth control of the BlueROV2 Heavy | 5 | 15 s |
+| [`SIMeelume`](msspy/craft/snake_sim.py) | Pose and joint control of the Eelume snake robot | 6 | 5 min |
 
 **Surface and air vehicles**
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMotter`](msspy/scripts/run_SIMotter.py) | The Otter USV carrying a payload | 6 | 45 s |
-| [`SIMsurveyUSV`](msspy/scripts/run_SIMsurveyUSV.py) | Station keeping of the survey USV, without and with a gyro | 1 | 15 s |
-| [`SIMskywalkerX8`](msspy/scripts/run_SIMskywalkerX8.py) | Path following of the Skywalker X8 in wind | 1 | 15 s |
+| [`SIMotter`](msspy/craft/usv_sim.py) | The Otter USV carrying a payload | 6 | 45 s |
+| [`SIMsurveyUSV`](msspy/craft/usv_sim.py) | Station keeping of the survey USV, without and with a gyro | 1 | 15 s |
+| [`SIMskywalkerX8`](msspy/craft/uav_sim.py) | Path following of the Skywalker X8 in wind | 1 | 15 s |
 
 **Navigation and attitude estimation**
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMquatMEKF`](msspy/scripts/run_SIMquatMEKF.py) | Attitude estimation with the multiplicative extended Kalman filter | 2 | 25 s |
-| [`SIMquatObserver`](msspy/scripts/run_SIMquatObserver.py) | Attitude estimation with the nonlinear quaternion observer | 2 | 25 s |
-| [`SIMaidedINSheave`](msspy/scripts/run_SIMaidedINSheave.py) | Heave estimation with an INS aided by pressure | 1 | 30 s |
-| [`SIMaidedINSeuler`](msspy/scripts/run_SIMaidedINSeuler.py) | Aided INS with Euler angles | 2 | 45 s |
-| [`SIMaidedINSquat`](msspy/scripts/run_SIMaidedINSquat.py) | Aided INS with a unit quaternion | 2 | 30 s |
+| [`SIMquatMEKF`](msspy/ins/sim.py) | Attitude estimation with the multiplicative extended Kalman filter | 2 | 25 s |
+| [`SIMquatObserver`](msspy/ins/sim.py) | Attitude estimation with the nonlinear quaternion observer | 2 | 25 s |
+| [`SIMaidedINSheave`](msspy/ins/sim.py) | Heave estimation with an INS aided by pressure | 1 | 30 s |
+| [`SIMaidedINSeuler`](msspy/ins/sim.py) | Aided INS with Euler angles | 2 | 45 s |
+| [`SIMaidedINSquat`](msspy/ins/sim.py) | Aided INS with a unit quaternion | 2 | 30 s |
 
 The BlueROV2 programs use the random numbers of MATLAB's `rng(1)`, so the waves
 are those of MATLAB.
@@ -420,7 +422,8 @@ ruff format
 | Path | Content |
 |---|---|
 | `msspy/` | Python package: `library`, `gnc`, `craft`, `ins`, `hydro`, `fdi`, `plotting`, `examples` and `demos.py` |
-| `msspy/scripts/` | One program per `SIM*` simulation, with its figures |
+| `msspy/craft/*_sim.py` | The simulations, by kind of vehicle; those of navigation are in `msspy/ins/sim.py` |
+| `msspy/craft/__init__.py` | The command line of the simulations, examples and demos |
 | `msspy/__main__.py` | The entry point of `python -m msspy` |
 | `upstream/MSS/` | Original MSS, a git submodule pinned to one commit |
 | `porting.toml` | Which upstream files are ported, and at which version |

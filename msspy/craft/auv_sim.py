@@ -23,6 +23,7 @@ from ..library.currents import oceanCurrents
 from ..library.kinematics import Hmtrx, Rquat, Rzyx, Tquat, euler2q, q2euler, ssa
 from ..library.numerical_methods import invQR, rk4
 from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
+from . import run_module
 from .auv import DSRV, lauvMarie, npsauv, remus100
 
 _WAVES = {
@@ -778,3 +779,14 @@ def SIMlauvMarie(
         psi_int = psi_int + h * ssa(psi - psi_d)
     data.update(ControlFlag=ControlFlag, wpt=wpt, environment=environment)
     return data
+
+
+# Starting values of the command line, where they differ from the
+# defaults of the functions
+SETTINGS = {
+    "SIMnpsauv": {"ControlFlag": 2},  # path following
+}
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))

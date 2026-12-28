@@ -16,6 +16,7 @@ from ..hydro.maneuvering import computeManeuveringModel
 from ..hydro.vessels import loadVessel
 from ..library.numerical_methods import rk4
 from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
+from . import run_module
 from .hydrovessel import hydroVessel
 
 
@@ -145,3 +146,37 @@ def SIMhydroVessel(cfg: Mapping | str | Path = "supply.mat", *, rng=None) -> dic
         )
     data.update(environment=environment, vessel=vessel)
     return data
+
+
+def _from_vessel_file(
+    vessel: str = "supply.mat", T_final: float | None = None, *, rng=None
+) -> dict:
+    """A vessel in waves and current, under DP or heading control.
+
+    The setup window of MATLAB is replaced by ``hydroVesselConfig``.
+
+    Parameters
+    ----------
+    vessel
+        Vessel data file: supply.mat, s175.mat, tanker.mat,
+        semisub.mat, fpso.mat, testShip.mat or LAUV_marie.mat.
+        supply.mat and semisub.mat run under DP, the others under heading control.
+    T_final
+        Simulated time (s). Without it, the time set for the vessel,
+        from 180 to 600 s.
+    """
+    # supply.mat, s175.mat, tanker.mat, semisub.mat, fpso.mat, LAUV_marie.mat, ...
+    cfg = hydroVesselConfig(vessel)
+    if T_final is not None:
+        cfg["simulation"]["T_final"] = T_final
+    # cfg["control"]["mode"] = "headingAutopilot"  # or "DPsystem"
+    # cfg["environment"]["Hs"] = 2.0  # significant wave height (m)
+    return SIMhydroVessel(cfg, rng=rng)
+
+
+# What the command line calls, to take the name of a vessel
+PROGRAMS = {"SIMhydroVessel": _from_vessel_file}
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))

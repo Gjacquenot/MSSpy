@@ -9,6 +9,7 @@ from ..gnc.reference_models import LOSobserver
 from ..gnc.utils import sat, satlim
 from ..library.kinematics import Rquat, euler2q, q2euler, ssa
 from ..library.numerical_methods import rk4
+from . import run_module
 from .uav import skywalkerX8
 
 
@@ -161,3 +162,7 @@ def SIMskywalkerX8(T_final: float = 90) -> dict:
         "trim": {"state": x_trim, "input": ui_trim},
         "waypointsNE": np.column_stack((wpt.x, wpt.y)),
     }
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))

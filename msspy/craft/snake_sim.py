@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 from ..gnc.utils import sat
 from ..library.kinematics import Rquat, Tquat, quatprod
 from ..library.numerical_methods import euler2
+from . import run_module
 from .snake import eelume, eelumeThrusterMatrix
 
 Array = NDArray[np.float64]
@@ -36,7 +37,9 @@ def _conjugate(q: Array) -> Array:
 
 
 def SIMeelume(T_final: float = 500) -> dict:
-    """Simulate the robot for ``T_final`` seconds with a time step of 5 ms.
+    """Pose and joint control of the Eelume snake robot.
+
+    The time step is 5 ms. The default run takes several minutes.
 
     Return a dictionary with the fields of the MATLAB structure: ``time``,
     ``state`` (see ``eelume``), ``positionReference``, ``quaternionReference``,
@@ -160,3 +163,7 @@ def SIMeelume(T_final: float = 500) -> dict:
         )
         quat_d = quat_d / np.linalg.norm(quat_d)
     return data
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_module(__name__))
