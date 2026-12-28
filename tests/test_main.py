@@ -1,0 +1,175 @@
+"""The command line of ``python -m pymss_marine``."""
+
+import importlib
+import inspect
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+from pymss_marine import __main__ as cli
+from pymss_marine.scripts import _cli
+
+FOUND = cli.programs()
+SIMULATIONS = [name for name, found in FOUND.items() if found[0] == "Simulations"]
+
+# Examples and demos without figures
+NO_FIGURES = {
+    "Demo_FDIRadMod_NA",
+    "Demo_FDIRadMod_WA",
+    "exAUVHydrostatics",
+    "exBoxShapedShip",
+    "exLQR",
+    "exLQtrack",
+    "exObsCtr",
+    "exQuest",
+    "exRegularWaveEstimation",
+    "exShipHydrostatics",
+}
+
+
+def test_every_simulation_example_and_demo_is_listed(capsys):
+    assert cli.main([]) == 0
+    text = capsys.readouterr().out
+    for heading in ("Simulations:", "Examples:", "Demos:"):
+        assert heading in text
+    for name in FOUND:
+        assert f"\n  {name} " in text
+    headings = [heading for heading, _, _ in FOUND.values()]
+    assert headings.count("Simulations") == 26
+    assert headings.count("Demos") == 6
+    assert "compareVessel" not in FOUND
+
+
+@pytest.mark.parametrize("name", FOUND)
+def test_every_program_has_help_and_its_figures(name, capsys):
+    with pytest.raises(SystemExit) as stop:
+        cli.main([name, "--help"])
+    assert stop.value.code == 0
+    text = capsys.readouterr().out
+    assert "--basename" in text and "--no-display" in text
+    pytest.importorskip("matplotlib")
+    if name != "ManDemo":
+        assert (_cli.plot_function(name, {}) is None) == (name in NO_FIGURES)
+
+
+def function_of(name):
+    """The function that a program calls."""
+    if name.startswith("SIM"):
+        module = importlib.import_module(f"pymss_marine.scripts.run_{name}")
+        return getattr(module, "simulation", None) or getattr(module, name)
+    return FOUND[name][2].args[0]
+
+
+def keywords_of(name, *argv):
+    """The arguments with which a program calls its function."""
+    settings = {}
+    if name in SIMULATIONS:
+        module = importlib.import_module(f"pymss_marine.scripts.run_{name}")
+        settings = getattr(module, "SETTINGS", {})
+    args = vars(_cli.parser_of(name, function_of(name), settings).parse_args(argv))
+    del args["basename"], args["display"]
+    return _cli.arguments_of(name, settings, args)
+
+
+@pytest.mark.parametrize("name", SIMULATIONS)
+def test_settings_are_arguments_of_the_simulation(name):
+    keywords = keywords_of(name)
+    assert set(keywords) <= set(inspect.signature(function_of(name)).parameters)
+
+
+def test_options_are_passed_to_the_function():
+    keywords = keywords_of(
+        "SIMremus100",
+        *["--T-final", "2", "--ControlFlag", "1", "--beta-wave", "0.5"],
+        *["--currentModel", "constant", "--seed", "3"],
+    )
+    rng = keywords.pop("rng")
+    assert rng.random() == np.random.default_rng(3).random()
+    assert keywords["T_final"] == 2.0
+    assert keywords["ControlFlag"] == 1
+    assert keywords["beta_wave"] == 0.5
+    assert keywords["currentModel"] == "constant"
+    assert keywords["KinematicsFlag"] == 2  # from the settings of the script
+
+
+def test_settings_of_the_scripts():
+    assert keywords_of("SIMfrigate") == {}
+    assert keywords_of("SIMotter")["wavesEnabled"] is True
+    assert keywords_of("SIMotter", "--no-wavesEnabled")["wavesEnabled"] is False
+    # the same waves as MATLAB, unless a seed is given
+    waves = keywords_of("SIMblueROV2")["rng"]
+    np.testing.assert_array_equal(
+        waves.random(3), np.random.RandomState(1).random_sample(3)
+    )
+    seeded = keywords_of("SIMblueROV2", "--seed", "4")["rng"]
+    assert seeded.random() == np.random.default_rng(4).random()
+    factory = keywords_of("exManeuveringModel", "--seed", "2")["rng"]
+    assert factory().random() == factory().random()
+    assert keywords_of("exPlotRAO", "--headings", "0", "90") == {"headings": [0, 90]}
+
+
+def test_hydrovessel_takes_the_name_of_a_vessel(monkeypatch):
+    module = importlib.import_module("pymss_marine.scripts.run_SIMhydroVessel")
+    calls = []
+    monkeypatch.setattr(module, "SIMhydroVessel", lambda cfg, rng: calls.append(cfg))
+    keywords = keywords_of("SIMhydroVessel", "--vessel", "s175.mat", "--T-final", "3")
+    module.simulation(**keywords)
+    assert calls[0]["simulation"]["T_final"] == 3
+
+
+def test_run_without_figures_prints_the_output(capsys):
+    assert cli.main(["exAUVHydrostatics", "--phi", "0.1", "--theta", "0.2"]) == 0
+    assert capsys.readouterr().out
+    # a simulation without display or files needs no figures either
+    assert cli.main(["SIMfrigate", "--T-final", "1", "--no-display"]) == 0
+    assert "time: array of shape" in capsys.readouterr().out
+    assert cli.main(["exRegularWaveEstimation", "--no-display"]) == 0
+    assert "0:" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "argv, figures",
+    [
+        (["SIMfrigate", "--T-final", "1"], [1]),
+        (["exMDS"], [1]),
+        (["ManDemo", "--demo", "3"], [1, 2]),
+        (["StabDemo", "--maneuver", "1", "--N", "100"], [1]),
+    ],
+)
+def test_figures_are_saved(argv, figures, tmp_path, capsys):
+    pytest.importorskip("matplotlib").use("Agg")
+    basename = tmp_path / "out" / "figure"
+    assert cli.main([*argv, "--basename", str(basename), "--no-display"]) == 0
+    text = capsys.readouterr().out
+    for number in figures:
+        assert f"saved {basename}_fig{number}.png" in text
+        assert basename.with_name(f"figure_fig{number}.png").is_file()
+
+
+def test_errors(capsys):
+    assert cli.main(["SIMfrigat"]) == 2
+    assert "SIMfrigate" in capsys.readouterr().err
+    assert cli.main(["exWOPC", "--flag", "7"]) == 2
+    assert "flag must be 0 or 1" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        cli.main(["StabDemo"])  # --maneuver is required
+
+
+@pytest.mark.parametrize(
+    "module, argv, expected",
+    [
+        ("pymss_marine", [], "SIMremus100"),
+        ("pymss_marine.scripts.run_SIMfrigate", ["--help"], "--T-final"),
+    ],
+)
+def test_python_m_runs_the_command_line(module, argv, expected):
+    result = subprocess.run(
+        [sys.executable, "-m", module, *argv],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert expected in result.stdout
+    assert not result.stderr
