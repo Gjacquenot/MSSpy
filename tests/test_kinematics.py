@@ -36,7 +36,7 @@ def test_matches_octave(name, case):
     if not isinstance(result, tuple):
         result = (result,)
     assert len(result) == len(case["out"])
-    for i, (actual, expected) in enumerate(zip(result, case["out"])):
+    for i, (actual, expected) in enumerate(zip(result, case["out"], strict=True)):
         expected = np.asarray(expected, dtype=float)
         if SIGN_FREE.get(name) == i and actual @ expected < 0:
             expected = -expected
