@@ -198,6 +198,11 @@ def SIMblueROV2(T_final: float = 250, *, rng=None) -> dict:
     Fields: ``time``, ``z_ref``, ``z_d``, ``psi_d``, ``y_e``, ``x = [nu, eta]``,
     ``tau_cmd``, ``tau_wave1``, ``tau_wave2``, ``rpm_cmd`` and ``rpm``, and the
     waypoints ``wpt``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     return _simulate(blueROV2(), [0, 1, 2, 3, 5], T_final, rng)
 
@@ -206,5 +211,10 @@ def SIMblueROV2Heavy(T_final: float = 250, *, rng=None) -> dict:
     """Waypoint and depth control of the BlueROV2 Heavy with eight thrusters.
 
     Roll and pitch are kept level. The fields are those of ``SIMblueROV2``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     return _simulate(blueROV2Heavy(), [0, 1, 2, 3, 4, 5], T_final, rng)

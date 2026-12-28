@@ -50,6 +50,11 @@ def SIMskywalkerX8(T_final: float = 90) -> dict:
     ``crossTrackError``, ``airspeed``, ``alpha``, ``beta``, ``courseCommand``,
     ``airspeedReference``, ``altitudeReference``, ``windNED``, ``trim`` and
     ``waypointsNE``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     t = time_vector(T_final, 0.01)
     if t[-1] < T_final:

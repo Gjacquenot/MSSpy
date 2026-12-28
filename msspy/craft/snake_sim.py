@@ -42,6 +42,11 @@ def SIMeelume(T_final: float = 500) -> dict:
     ``state`` (see ``eelume``), ``positionReference``, ``quaternionReference``,
     ``jointReference``, ``integralError``, ``appliedInput`` and
     ``hysteresisMode``. Samples are rows.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     if np.ndim(T_final) != 0 or not (np.isfinite(T_final) and T_final >= 0):
         raise ValueError("T_final must be a finite nonnegative number")

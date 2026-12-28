@@ -87,8 +87,20 @@ def SIMquatMEKF(
 ) -> dict:
     """Attitude estimation with the multiplicative extended Kalman filter.
 
-    ``headingFlag`` selects a 3-axis magnetometer (1) or a compass (2). Fields:
-    ``t``, ``euler``, ``euler_est``, ``b_ars``, ``quat_est``, ``b_ars_est``.
+    Fields: ``t``, ``euler``, ``euler_est``, ``b_ars``, ``quat_est``, ``b_ars_est``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    headingFlag
+        Heading aid:
+        1: 3-axis magnetometer
+        2: compass
+    testSignalNo
+        IMU test signal:
+        1: motion with constant biases
+        2: another motion, with slowly varying (Gauss-Markov) biases
     """
     Qd = np.diag([1, 1, 1, 0.1, 0.1, 0.1])
     state = {"P": np.diag([np.deg2rad(20) ** 2] * 3 + [0.5**2] * 3)}
@@ -113,7 +125,20 @@ def SIMquatObserver(
 ) -> dict:
     """Attitude estimation with the nonlinear quaternion observer.
 
-    Arguments and fields are those of ``SIMquatMEKF``.
+    The fields are those of ``SIMquatMEKF``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    headingFlag
+        Heading aid:
+        1: 3-axis magnetometer
+        2: compass
+    testSignalNo
+        IMU test signal:
+        1: motion with constant biases
+        2: another motion, with slowly varying (Gauss-Markov) biases
     """
     k1, k2 = (1000, 500) if headingFlag == 1 else (1500, 50)
     Ki = 0.3 * np.eye(3)
@@ -130,6 +155,11 @@ def SIMaidedINSheave(T_final: float = 200, *, rng=None) -> dict:
     Fields: ``t``, ``x`` (true down position, velocity and accelerometer bias),
     ``x_hat`` (their estimates), ``t_m`` and ``y_m`` (depth measurements), and
     the sampling frequencies ``f_s`` and ``f_pos`` (Hz).
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     rng = np.random.default_rng() if rng is None else rng
     h, h_pos = 1 / 1000, 1 / 10
@@ -190,12 +220,20 @@ def SIMaidedINSeuler(
 ) -> dict:
     """Aided INS with Euler angles, at 1000 Hz with aiding at 5 Hz.
 
-    ``attitudeMethod`` is "compass" (15-state ESKF) or "ahrs" (9-state ESKF with
-    external attitude) and ``aidingMethod`` "position" or "position_velocity".
-
     Fields: ``t``, ``x`` (true state, see ``insSignal``), ``x_hat = [p, v,
     b_acc]``, ``theta_hat``, ``b_ars_hat`` (NaN with "ahrs") and ``position =
     [t, y_pos]``, and ``attitudeMethod``, ``f_fast`` and ``f_slow`` (Hz).
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    attitudeMethod
+        compass: 15-state filter, with the heading of a compass
+        ahrs: 9-state filter, with the attitude of an external AHRS
+    aidingMethod
+        position: aided by position measurements
+        position_velocity: aided by position and velocity measurements
     """
     if attitudeMethod not in ("compass", "ahrs"):
         raise ValueError("attitudeMethod must be 'compass' or 'ahrs'")
@@ -285,14 +323,25 @@ def SIMaidedINSquat(
 ) -> dict:
     """Aided INS with a unit quaternion (MEKF), at 1000 Hz with aiding at 5 Hz.
 
-    ``attitudeFlag`` selects a compass (1) or a magnetometer (2), ``velFlag``
-    velocity aiding, ``applicationFlag`` the gravity reference vector (for small
-    roll and pitch angles) and ``pseudoFlag`` the pseudo measurement of the sea
-    level.
-
     Fields: ``t``, ``x`` (true state, see ``insSignal``), ``x_ins = [p, v,
     b_acc, q, b_ars]`` (with one more state if ``pseudoFlag``) and ``position =
     [t, y_pos]``, and the sampling frequencies ``f_fast`` and ``f_slow`` (Hz).
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    attitudeFlag
+        Heading aid:
+        1: compass
+        2: magnetometer
+    velFlag
+        Aid with velocity measurements, besides position.
+    applicationFlag
+        Aid with the gravity reference vector, for small roll
+        and pitch angles (hovering, station keeping).
+    pseudoFlag
+        Aid with a pseudo measurement of the mean sea level.
     """
     if attitudeFlag not in (1, 2):
         raise ValueError("attitudeFlag must be 1 or 2")

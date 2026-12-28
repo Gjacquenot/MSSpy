@@ -28,12 +28,38 @@ def description(item) -> str:
     return (inspect.getdoc(item) or "").split("\n")[0].replace("``", "")
 
 
-def _add_option(parser, parameter, value):
+def docstring_of(function) -> tuple[str, dict]:
+    """Split a docstring into its text and the entries of its ``Parameters``."""
+    doc = (inspect.getdoc(function) or "").replace("``", "")
+    text, _, section = doc.partition("\nParameters\n----------\n")
+    section, _, rest = section.partition("\n\n")
+    entries, name = {}, ""
+    for line in section.splitlines():
+        if line.startswith(" "):
+            entries[name].append(line.strip())
+        else:
+            name = line
+            entries[name] = []
+    text = f"{text.strip()}\n\n{rest}".strip()
+    return text, {name: "\n".join(lines) for name, lines in entries.items()}
+
+
+def _default(value, text: str) -> str:
+    """How ``--help`` shows the default of an option described by ``text``."""
+    if value is None:
+        return ""  # the description says what happens without the option
+    if "(rad)" in text:
+        return f"default: {value:g} ({np.rad2deg(value):g} deg)"
+    return f"default: {value}"
+
+
+def _add_option(parser, parameter, value, text=""):
     """Add the option of one argument of the function, if it can be typed."""
     flag = "--" + parameter.name.rstrip("_").replace("_", "-")
     options = {"dest": parameter.name, "default": argparse.SUPPRESS}
     required = value is inspect.Parameter.empty
-    shown = "required" if required else f"default: {value}"
+    shown = "required" if required else _default(value, text)
+    shown = "\n".join(filter(None, (text, shown)))
     if required:
         options["required"] = True
         value = parameter.annotation()  # float() or int()
@@ -52,16 +78,17 @@ def _add_option(parser, parameter, value):
         options |= {"type": float, "metavar": "X"}
     else:
         return  # a mapping or another object: only from Python
-    parser.add_argument(flag, help=shown, **options)
+    parser.add_argument(flag, help=shown.replace("%", "%%"), **options)
 
 
 def parser_of(name: str, function, settings: dict) -> argparse.ArgumentParser:
     """The options of a program, with ``settings`` in place of some defaults."""
+    text, entries = docstring_of(function)
     parser = argparse.ArgumentParser(
         prog=f"{PROGRAM} {name}",
-        description=(inspect.getdoc(function) or "").replace("``", ""),
+        description=text,
         epilog="Angles are in radians unless the text above says otherwise.",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=argparse.RawTextHelpFormatter,
         allow_abbrev=False,
     )
     parser.add_argument(
@@ -75,11 +102,15 @@ def parser_of(name: str, function, settings: dict) -> argparse.ArgumentParser:
     )
     parameters = inspect.signature(function).parameters
     if "rng" in parameters:
-        parser.add_argument("--seed", type=int, help="seed of the random numbers")
+        parser.add_argument(
+            "--seed",
+            type=int,
+            help="seed of the random numbers, such as noise, waves or currents",
+        )
     for parameter in parameters.values():
         if parameter.name != "rng":
             value = settings.get(parameter.name, parameter.default)
-            _add_option(parser, parameter, value)
+            _add_option(parser, parameter, value, entries.get(parameter.name, ""))
     return parser
 
 
