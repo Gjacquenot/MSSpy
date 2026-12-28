@@ -20,11 +20,24 @@ git clone --recurse-submodules https://github.com/Gjacquenot/pyMSS.git
 ```
 
 ```bash
-cd pyMSS && pip install -e ".[test]"
+cd pyMSS && pip install -e ".[test,lint]"
 ```
 
 ```bash
 pytest
+```
+
+## Code quality
+
+`pytest` prints a coverage report with the lines that no test runs. CI fails
+below 90% coverage.
+
+```bash
+ruff check --fix
+```
+
+```bash
+ruff format
 ```
 
 ## Layout
