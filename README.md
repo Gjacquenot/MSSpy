@@ -10,7 +10,8 @@ project is not affiliated with or endorsed by the MSS author.
 The unrelated [`pymss`](https://pypi.org/project/pymss/) package on PyPI does
 music source separation, hence the different name.
 
-**Status:** skeleton. Only `Smtrx` and `ssa` are ported, and nothing is published on PyPI.
+**Status:** early. `LIBRARY/kinematics` is ported; nothing else yet, and nothing is
+published on PyPI. MATLAB vectors are 1-D NumPy arrays, and multiple outputs are tuples.
 
 ## Install from source
 

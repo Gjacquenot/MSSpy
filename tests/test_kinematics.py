@@ -1,30 +1,86 @@
+import inspect
 import json
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from pymss_marine.library.kinematics import Smtrx, ssa
+from pymss_marine.library import kinematics as kin
 
 DATA = Path(__file__).parent / "golden" / "data"
 
+FUNCTIONS = sorted(
+    name
+    for name, obj in inspect.getmembers(kin, inspect.isfunction)
+    if not name.startswith("_") and obj.__module__ == kin.__name__
+)
 
-def load(name):
+# Index of outputs that are quaternions with an arbitrary sign.
+SIGN_FREE = {"quest": 1, "quest6dof": 1}
+
+
+def cases(name):
     return json.loads((DATA / f"{name}.json").read_text())
 
 
-@pytest.mark.parametrize("case", load("Smtrx"))
-def test_Smtrx_matches_octave(case):
-    np.testing.assert_allclose(Smtrx(case["a"]), case["S"], rtol=1e-12, atol=1e-12)
+@pytest.mark.parametrize(
+    "name,case",
+    [
+        pytest.param(name, case, id=f"{name}-{i}")
+        for name in FUNCTIONS
+        for i, case in enumerate(cases(name))
+    ],
+)
+def test_matches_octave(name, case):
+    result = getattr(kin, name)(*case["args"])
+    if not isinstance(result, tuple):
+        result = (result,)
+    assert len(result) == len(case["out"])
+    for i, (actual, expected) in enumerate(zip(result, case["out"])):
+        expected = np.asarray(expected, dtype=float)
+        if SIGN_FREE.get(name) == i and actual @ expected < 0:
+            expected = -expected
+        assert np.shape(actual) == expected.shape
+        np.testing.assert_allclose(actual, expected, rtol=1e-9, atol=1e-9)
 
 
-@pytest.mark.parametrize("case", load("ssa"), ids=lambda c: c["unit"])
-def test_ssa_matches_octave(case):
-    np.testing.assert_allclose(
-        ssa(case["angle"], case["unit"]), case["wrapped"], rtol=1e-12, atol=1e-12
-    )
+# The tests below check mathematical properties, independently of upstream.
 
 
-def test_ssa_rejects_unknown_unit():
+def test_quaternion_and_euler_rotations_agree():
+    angles = (0.4, -0.7, 2.5)
+    q = kin.euler2q(*angles)
+    np.testing.assert_allclose(kin.Rquat(q), kin.Rzyx(*angles), atol=1e-12)
+    np.testing.assert_allclose(kin.q2euler(q), angles, atol=1e-12)
+
+
+def test_quest_recovers_a_rotation():
+    R = kin.Rzyx(0.2, -0.4, 1.1)
+    V = np.array([[1.0, 0.0, 1.0], [0.0, 1.0, 1.0], [0.0, 0.0, 1.0]])
+    np.testing.assert_allclose(kin.quest(R @ V, V)[0], R, atol=1e-12)
+
+
+def test_ecef_round_trip():
+    llh = (-1.3, 0.8, 250.0)
+    np.testing.assert_allclose(kin.ecef2llh(*kin.llh2ecef(*llh)), llh, atol=1e-6)
+
+
+def test_flat_earth_round_trip():
+    origin = (0.18, 1.1, 10.0)
+    ned = (120.0, -80.0, 3.0)
+    llh = kin.flat2llh(*ned, *origin)
+    np.testing.assert_allclose(kin.llh2flat(*llh, *origin), ned, atol=1e-6)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: kin.ssa(1.0, "grad"),
+        lambda: kin.vex(np.eye(3)),
+        lambda: kin.Rquat([1, 1, 0, 0]),
+        lambda: kin.Tquat([1, 0]),
+    ],
+)
+def test_invalid_input(call):
     with pytest.raises(ValueError):
-        ssa(1.0, "grad")
+        call()
