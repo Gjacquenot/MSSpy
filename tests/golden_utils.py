@@ -15,21 +15,20 @@ class FakeRng:
     """The same deterministic numbers as tests/golden/stubs/rand.m and randn.m."""
 
     def __init__(self):
-        self.k = 0
+        self.k = {"uniform": 0, "normal": 0}  # MATLAB counts them separately
 
-    def _sequence(self, size):
+    def _sequence(self, kind, size):
         count = 1 if size is None else int(np.prod(size))
-        values = np.mod(
-            np.arange(self.k + 1, self.k + count + 1) * 0.6180339887498949, 1
-        )
-        self.k += count
+        k = self.k[kind]
+        values = np.mod(np.arange(k + 1, k + count + 1) * 0.6180339887498949, 1)
+        self.k[kind] += count
         return values[0] if size is None else values.reshape(size)
 
     def random(self, size=None):
-        return self._sequence(size)
+        return self._sequence("uniform", size)
 
     def standard_normal(self, size=None):
-        return 4 * (self._sequence(size) - 0.5)
+        return 4 * (self._sequence("normal", size) - 0.5)
 
 
 def load(name):

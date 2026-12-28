@@ -906,3 +906,93 @@ blob = "431aa2bc3108dc1dd96395beec98e49147359068"
 source = "INS/SIMquatObserver.m"
 target = "src/pymss_marine/ins/sim.py"
 blob = "f04d89c56d41c609fff4bb53f7fe2872a419cf48"
+
+[[port]]
+source = "CRAFT/AUV/SIMnpsauv.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "90d3eac64f119f0a15083a0518857a2423b98220"
+
+[[port]]
+source = "CRAFT/AUV/SIMremus100.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "cde5b1607202901f2d89e1d09eff35848bd65501"
+
+[[port]]
+source = "CRAFT/AUV/SIMlauvMarie.m"
+target = "src/pymss_marine/craft/auv_sim.py"
+blob = "1f1ea77dfdc6169e230b6ca76dd49d22eeac31b7"
+
+[[port]]
+source = "CRAFT/ROV/SIMblueROV2.m"
+target = "src/pymss_marine/craft/rov_sim.py"
+blob = "1e4e23e51dc81561e3bb6cc7a3bbfc8955e6671d"
+
+[[port]]
+source = "CRAFT/ROV/SIMblueROV2Heavy.m"
+target = "src/pymss_marine/craft/rov_sim.py"
+blob = "d44bc761344e818f2b50e13f7214c2cb16d6f6c3"
+
+[[port]]
+source = "CRAFT/SHIP/SIMosv.m"
+target = "src/pymss_marine/craft/ship_sim.py"
+blob = "89bcfdbcd49577444ecffc377734803c45cac62f"
+
+[[port]]
+source = "CRAFT/USV/SIMotter.m"
+target = "src/pymss_marine/craft/usv_sim.py"
+blob = "308b4f5bdacb302a82c00b26f7fdb942e9a10935"
+
+[[port]]
+source = "CRAFT/USV/SIMsurveyUSV.m"
+target = "src/pymss_marine/craft/usv_sim.py"
+blob = "1e6692c89573e3a088797e2964195296fe290c6e"
+
+[[port]]
+source = "CRAFT/UAV/SIMskywalkerX8.m"
+target = "src/pymss_marine/craft/uav_sim.py"
+blob = "70df8c3a2408a7858e2fb9cf902d0b35e68f4fc6"
+
+[[port]]
+source = "CRAFT/SIMhydroVessel.m"
+target = "src/pymss_marine/craft/hydrovessel_sim.py"
+blob = "eca7052a3d4bc5d38aa7ffc13195cf8c3f4280de"
+
+[[port]]
+source = "HYDRO/utils/hydroVesselConfig.m"
+target = "src/pymss_marine/hydro/config.py"
+blob = "ecaa67a1e6d49d4f1c1a673bd2860c0061bed7b4"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/remus100/remus100.mat"
+target = "src/pymss_marine/hydro/vessel_data/remus100.mat"
+blob = "3199918dc305ed9c8d017b695661ccacc1d40394"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/surveyUSV/surveyUSV.mat"
+target = "src/pymss_marine/hydro/vessel_data/surveyUSV.mat"
+blob = "0c6c8501a3e7e1b5ec4da06be85624868e09749d"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/S175/s175.mat"
+target = "src/pymss_marine/hydro/vessel_data/s175.mat"
+blob = "fec03aca7fa87cde3a8159402840965c99b37339"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/testShip/testShip.mat"
+target = "src/pymss_marine/hydro/vessel_data/testShip.mat"
+blob = "7aba444e7a82117cda94416be3563b257490736f"
+
+[[port]]
+source = "HYDRO/vessels_wamit/tanker.mat"
+target = "src/pymss_marine/hydro/vessel_data/tanker.mat"
+blob = "f604c8e0c5284010901e692fa9f6d9d82cf9a56a"
+
+[[port]]
+source = "HYDRO/vessels_wamit/fpso.mat"
+target = "src/pymss_marine/hydro/vessel_data/fpso.mat"
+blob = "7405456b54acdc7a44e140a32f8ed1801672ba6a"
+
+[[port]]
+source = "HYDRO/vessels_wamit/semisub.mat"
+target = "src/pymss_marine/hydro/vessel_data/semisub.mat"
+blob = "fd786ca7eade9b1b4938cf1eae3d11a8df0cbd75"
