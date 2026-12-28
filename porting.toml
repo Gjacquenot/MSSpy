@@ -646,3 +646,93 @@ blob = "07e1b3c01048106af447828b2a34924c662eeb69"
 source = "HYDRO/vessels_capytaine/blueROV2Heavy/blueROV2Heavy.mat"
 target = "src/pymss_marine/hydro/vessel_data/blueROV2Heavy.mat"
 blob = "516bb6c8080379ccaf51c42bc267117b6b516229"
+
+[[port]]
+source = "INS/functions/ins_ahrs.m"
+target = "src/pymss_marine/ins/filters.py"
+blob = "d1f7a51c4b7768fa238d46fc292da35a52bd26e3"
+
+[[port]]
+source = "INS/functions/ins_euler.m"
+target = "src/pymss_marine/ins/filters.py"
+blob = "5633bfb1698f4df227596ce1f6850efbd5f8e461"
+
+[[port]]
+source = "INS/functions/ins_heave.m"
+target = "src/pymss_marine/ins/filters.py"
+blob = "3b3887760618d710406778f6b1a21c960f6f9518"
+
+[[port]]
+source = "INS/functions/ins_mekf.m"
+target = "src/pymss_marine/ins/filters.py"
+blob = "ac024525efd08027b8ba1e4442c4e365d5497176"
+
+[[port]]
+source = "INS/functions/ins_mekf_psi.m"
+target = "src/pymss_marine/ins/filters.py"
+blob = "010c3f94f0dfb506237756f2c8225258bacd2e28"
+
+[[port]]
+source = "INS/functions/quatMEKF.m"
+target = "src/pymss_marine/ins/attitude.py"
+blob = "d247f918542d0bdfee21eef34a823750d32778ab"
+
+[[port]]
+source = "INS/functions/quatObserver.m"
+target = "src/pymss_marine/ins/attitude.py"
+blob = "d66763fb7dd61ba4ea5cf05da7cb16b32d5111f9"
+
+[[port]]
+source = "INS/functions/acc2rollpitch.m"
+target = "src/pymss_marine/ins/attitude.py"
+blob = "087c1ab4a0713bc9dfad3594313138b8e975ca56"
+
+[[port]]
+source = "INS/functions/staticRollPitchYaw.m"
+target = "src/pymss_marine/ins/attitude.py"
+blob = "f4fe7ee2d2e1ac7489502fd79b268e2041cbb225"
+
+[[port]]
+source = "INS/functions/magneticField.m"
+target = "src/pymss_marine/ins/attitude.py"
+blob = "ab2366798f7853bcf75d1ac2c6cd4b53bd6d1200"
+
+[[port]]
+source = "INS/functions/insSignal.m"
+target = "src/pymss_marine/ins/signals.py"
+blob = "568e11e966a320656d9a4ba9e275cadd5d9190fc"
+
+[[port]]
+source = "LIBRARY/modeling/vesselPeriods.m"
+target = "src/pymss_marine/library/periods.py"
+blob = "73e0187a089976b72eb6e9b034133192a8d036ce"
+
+[[port]]
+source = "LIBRARY/maneuvering/turncircle.m"
+target = "src/pymss_marine/library/maneuvering.py"
+blob = "5f9095954015b03d5bc0a086606504cec56eafc4"
+
+[[port]]
+source = "LIBRARY/maneuvering/zigzag.m"
+target = "src/pymss_marine/library/maneuvering.py"
+blob = "1c8d9a9b4d3baa1079737035881cf84f9b1cd82d"
+
+[[port]]
+source = "LIBRARY/maneuvering/pullout.m"
+target = "src/pymss_marine/library/maneuvering.py"
+blob = "4d5a4089eb3fc249a621e8de5bf5c88ab63b9392"
+
+[[port]]
+source = "LIBRARY/maneuvering/zigzag6dof.m"
+target = "src/pymss_marine/library/maneuvering.py"
+blob = "2707c609813aa10310eaddf391fe9562d9468643"
+
+[[port]]
+source = "GNC/lqtracker.m"
+target = "src/pymss_marine/gnc/control.py"
+blob = "b48ae978cdc4532c30c0da84a0761dcba35565c4"
+
+[[port]]
+source = "GNC/utils/conversion.m"
+target = "src/pymss_marine/gnc/utils.py"
+blob = "127d7b4ba728edd934dcfdaa1a928c7b562ea4ab"
