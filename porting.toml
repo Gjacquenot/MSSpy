@@ -736,3 +736,48 @@ blob = "b48ae978cdc4532c30c0da84a0761dcba35565c4"
 source = "GNC/utils/conversion.m"
 target = "src/pymss_marine/gnc/utils.py"
 blob = "127d7b4ba728edd934dcfdaa1a928c7b562ea4ab"
+
+[[port]]
+source = "CRAFT/SNAKE/models/eelume.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "73d61ad556adab7ac3753497a9eb75f6075ea7cb"
+
+[[port]]
+source = "CRAFT/SNAKE/models/private/eelumeBuild.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "74e34708c1009c03fed0f672ba7e3aec9a9daabd"
+
+[[port]]
+source = "CRAFT/SNAKE/models/private/eelumeRigidBodyMass.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "9fadbd81cd405793ed35739a9a45a27871722298"
+
+[[port]]
+source = "CRAFT/SNAKE/models/private/eelumeAddedMass.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "b50b1fead50e80c1a67b8ccd27b7a7e9a5db5f2e"
+
+[[port]]
+source = "CRAFT/SNAKE/models/private/eelumeDrag.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "28605611fcd82f3afa7ddfa2184a586b3020e920"
+
+[[port]]
+source = "CRAFT/SNAKE/models/eelumeUtils/eelumeJointKinematics.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "8a176a76505c4096e7fe561461aa4d2e0f34425c"
+
+[[port]]
+source = "CRAFT/SNAKE/models/eelumeUtils/eelumeLinkPoses.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "70e7ad0e6ddc699155030af76b2d9a73b3878c79"
+
+[[port]]
+source = "CRAFT/SNAKE/models/eelumeUtils/eelumeThrusterMatrix.m"
+target = "src/pymss_marine/craft/snake.py"
+blob = "bb8016513f32aabf6484a4527782dfda544a3c2c"
+
+[[port]]
+source = "CRAFT/SNAKE/SIMeelume.m"
+target = "src/pymss_marine/craft/snake_sim.py"
+blob = "d2861e0dc87891a5b51c611b961c809110c67114"

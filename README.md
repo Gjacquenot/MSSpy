@@ -17,7 +17,7 @@ music source separation, hence the different name.
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests | `animateShip` (animation) |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, unit conversions | `nomoto` (plot only), MATLAB dialog and printing utilities, `obsolete` |
 | `HYDRO` | `Hoerner`, `cylinderDrag`, `computeManeuveringModel`, `resolveHydroVesselFile`, `hydrodynamicReference` | everything else |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel` | `eelume`, simulation scripts |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, `SIMeelume` | the other simulation scripts |
 | `INS` | `functions` | simulation scripts |
 | `FDI_TOOLBOX` | | everything |
 
@@ -29,7 +29,7 @@ music source separation, hence the different name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
 - Plotting and printing options are not ported. The maneuvering tests return
-  the data that MATLAB plots.
+  the data that MATLAB plots, as does `SIMeelume`, which also has no animation.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   `pymss_marine.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
   `CRAFT` models are part of the package (copies from MSS, MIT license); pass a
