@@ -27,6 +27,8 @@ def plotSIMeelume(data, basename=None, display=True):
         for j, label in enumerate(_VELOCITIES):
             axes = panel(figure, 3, 2, j + 1, xlabel="Time (s)", ylabel=label)
             axes.plot(t, nu_b[:, j])
+            if j == 2:  # w is positive downwards
+                axes.invert_yaxis()
 
         figure = new(2, "Eelume joint rates", (11, 2.5 * rows + 1))
         for j in range(n):
