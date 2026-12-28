@@ -7,6 +7,7 @@ create a new object to reset it (MATLAB's ``clear``).
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from scipy.linalg import solve_continuous_are
 
 from ..library.kinematics import ssa
 
@@ -159,3 +160,17 @@ class PIDnonlinearMIMO:
         if six_dof:
             return np.array([tau[0], tau[1], 0, 0, 0, tau[2]])
         return tau
+
+
+def lqtracker(
+    A: ArrayLike, B: ArrayLike, C: ArrayLike, Q: ArrayLike, R: ArrayLike
+) -> tuple[Array, Array]:
+    """Return ``(G1, G2)`` of the LQ trajectory tracker u = G1 x + G2 y_d."""
+    B = np.asarray(B, dtype=float)
+    if B.ndim == 1:
+        B = B[:, None]  # one input: B is a column
+    A, C, Q, R = (np.atleast_2d(np.asarray(M, dtype=float)) for M in (A, C, Q, R))
+    P = solve_continuous_are(A, B, C.T @ Q @ C, R)
+    G1 = -np.linalg.solve(R, B.T @ P)
+    G2 = -np.linalg.solve(R, B.T @ np.linalg.solve((A + B @ G1).T, C.T @ Q))
+    return G1, G2
