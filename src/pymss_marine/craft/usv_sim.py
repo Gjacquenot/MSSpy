@@ -2,7 +2,7 @@
 
 Each function returns a dictionary of time histories, with one row per sample
 and angles in radians. The setup window of MATLAB becomes arguments, and the
-plots are left out.
+figures are drawn by ``pymss_marine.plotting``.
 
 The waves are drawn from ``rng``, by default a generator seeded with 1.
 """
@@ -46,7 +46,9 @@ def SIMotter(
     selects ``otter_legacy``.
 
     Fields: ``time``, ``x`` (see ``otter``), ``r_d``, ``psi_d``, ``tau_wave1``,
-    ``tau_wave2`` and ``waveElevation``.
+    ``tau_wave2`` and ``waveElevation``. For the plots: ``ControlFlag``, the
+    waypoints ``wpt``, ``R_switch``, the Hermite ``path`` and, with waves, the
+    wave ``environment``.
     """
     if ControlFlag not in (1, 2, 3, 4):
         raise ValueError("ControlFlag must be 1, 2, 3 or 4")
@@ -76,7 +78,7 @@ def SIMotter(
             "numFreqIntervals": 100,
             "numDirections": 24,
         }
-        _, waveModel = waveInitialization(vessel, environment, rng=rng)
+        environment, waveModel = waveInitialization(vessel, environment, rng=rng)
 
     mp = 25
     r_bP = np.array([0.19, 0, -0.35])
@@ -200,6 +202,9 @@ def SIMotter(
         x = rk4(otterWithWaves, h, x, n, tau_wave1 + tau_wave2)
         n = satlim(n + h / T_n * (n_c - n), n_min, n_max)
         z_psi = z_psi + h * ssa(psi - psi_d)
+    data.update(ControlFlag=ControlFlag, wpt=wpt, R_switch=R_switch, path=path)
+    if waveModel is not None:
+        data["environment"] = environment | {"beta_wave": beta_wave}
     return data
 
 

@@ -10,6 +10,9 @@ project is not affiliated with or endorsed by the MSS author.
 The unrelated [`pymss`](https://pypi.org/project/pymss/) package on PyPI does
 music source separation, hence the different name.
 
+**To run a simulation and see its graphs**, go to
+[Run the simulations and see the figures](#run-the-simulations-and-see-the-figures).
+
 **Status:** early, and nothing is published on PyPI.
 
 | Upstream | Ported | Not yet ported |
@@ -17,14 +20,134 @@ music source separation, hence the different name.
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345` | `animateShip` (animation) |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
 | `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters` | GUI and plotting, GDF geometry scripts, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
-| `INS` | `functions`, the `SIM*` simulation scripts | |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
+| `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
 | `mssExamples` | all examples | `exINS_*` only refer to the `SIMaidedINS*` scripts |
 | `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` | |
 
 `mssCraft`, `mssHelp` and `mssPath`, which list files and set up the MATLAB path,
 are not ported either.
+
+## Run the simulations and see the figures
+
+Each of the 26 `SIM*` simulations of MSS has a program in [`scripts/`](scripts)
+that runs it and draws the figures of the MATLAB script with Matplotlib.
+
+### 1. Install, once
+
+Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
+
+```bash
+git clone https://github.com/Gjacquenot/pyMSS.git
+cd pyMSS
+python3 -m venv .venv       # Windows: py -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[plot]"
+```
+
+### 2. Run a simulation
+
+```bash
+python scripts/run_SIMremus100.py
+```
+
+The figure windows open when the simulation is done; close them to end the
+program. To save the figures as PNG files (300 dpi) as well, give a base name:
+
+```bash
+python scripts/run_SIMremus100.py --basename out/remus100
+```
+
+This writes `out/remus100_fig1.png`, `out/remus100_fig2.png`, and so on, with the
+figure numbers of MATLAB.
+
+| Option | Effect |
+|---|---|
+| `--basename NAME` | save figure `n` as `NAME_fig<n>.png` |
+| `--no-display` | open no window, for instance on a server |
+| `--T-final SECONDS` | change the simulated time |
+| `--help` | describe the script and its options |
+
+If no window opens, Matplotlib has found no window toolkit (on Debian and Ubuntu,
+install `python3-tk`), or there is no graphical session: use `--basename` with
+`--no-display`.
+
+The settings that MATLAB asks for in menus (control law, waves, current, vessel,
+and so on) are written out in the script: edit them there.
+
+### 3. Choose a simulation
+
+The run time is that of the default settings, measured on one cloud machine.
+
+**Ships and offshore vessels**
+
+| Script in `scripts/` | Simulation | Figures | Run time |
+|---|---|---|---|
+| [`run_SIMclarke83.py`](scripts/run_SIMclarke83.py) | PD heading control of the Clarke (1983) ship model | 2 | a few s |
+| [`run_SIMcontainer.py`](scripts/run_SIMcontainer.py) | Heading control of the nonlinear and linear container ship | 2 | a few s |
+| [`run_SIMfrigate.py`](scripts/run_SIMfrigate.py) | Heading autopilot of the frigate | 1 | a few s |
+| [`run_SIMzeefakkel.py`](scripts/run_SIMzeefakkel.py) | Heading autopilot of the Zeefakkel | 1 | a few s |
+| [`run_SIMmariner.py`](scripts/run_SIMmariner.py) | Heading autopilot or path following of the Mariner ship | 2 | 20 s |
+| [`run_SIMnavalvessel.py`](scripts/run_SIMnavalvessel.py) | Heading control of the multipurpose naval vessel | 3 | a few s |
+| [`run_SIMnorthernClipper.py`](scripts/run_SIMnorthernClipper.py) | Dynamic positioning of the Northern Clipper | 3 | a few s |
+| [`run_SIMtanker.py`](scripts/run_SIMtanker.py) | Heading control of the tanker | 2 | a few s |
+| [`run_SIMsemisub.py`](scripts/run_SIMsemisub.py) | Dynamic positioning of the semisubmersible | 2 | a few s |
+| [`run_SIMosv.py`](scripts/run_SIMosv.py) | Dynamic positioning of the offshore supply vessel | 3 | 35 s |
+| [`run_SIMhydroVessel.py`](scripts/run_SIMhydroVessel.py) | A vessel in waves and current, under DP or heading control | 6 | 20 s |
+
+**Underwater vehicles and the snake robot**
+
+| Script in `scripts/` | Simulation | Figures | Run time |
+|---|---|---|---|
+| [`run_SIMdsrv.py`](scripts/run_SIMdsrv.py) | Depth control of the deep submergence rescue vehicle | 2 | a few s |
+| [`run_SIMnpsauv.py`](scripts/run_SIMnpsauv.py) | The Naval Postgraduate School AUV | 7 | 45 s |
+| [`run_SIMremus100.py`](scripts/run_SIMremus100.py) | The REMUS 100 AUV in waves and ocean currents | 10 | 55 s |
+| [`run_SIMlauvMarie.py`](scripts/run_SIMlauvMarie.py) | The LAUV Marie in waves and ocean currents | 7 | 45 s |
+| [`run_SIMblueROV2.py`](scripts/run_SIMblueROV2.py) | Waypoint and depth control of the BlueROV2 | 5 | 10 s |
+| [`run_SIMblueROV2Heavy.py`](scripts/run_SIMblueROV2Heavy.py) | Waypoint and depth control of the BlueROV2 Heavy | 5 | 15 s |
+| [`run_SIMeelume.py`](scripts/run_SIMeelume.py) | Pose and joint control of the Eelume snake robot | 6 | 5 min |
+
+**Surface and air vehicles**
+
+| Script in `scripts/` | Simulation | Figures | Run time |
+|---|---|---|---|
+| [`run_SIMotter.py`](scripts/run_SIMotter.py) | The Otter USV carrying a payload | 6 | 45 s |
+| [`run_SIMsurveyUSV.py`](scripts/run_SIMsurveyUSV.py) | Station keeping of the survey USV, without and with a gyro | 1 | 15 s |
+| [`run_SIMskywalkerX8.py`](scripts/run_SIMskywalkerX8.py) | Path following of the Skywalker X8 in wind | 1 | 15 s |
+
+**Navigation and attitude estimation**
+
+| Script in `scripts/` | Simulation | Figures | Run time |
+|---|---|---|---|
+| [`run_SIMquatMEKF.py`](scripts/run_SIMquatMEKF.py) | Attitude estimation with the multiplicative extended Kalman filter | 2 | 25 s |
+| [`run_SIMquatObserver.py`](scripts/run_SIMquatObserver.py) | Attitude estimation with the nonlinear quaternion observer | 2 | 25 s |
+| [`run_SIMaidedINSheave.py`](scripts/run_SIMaidedINSheave.py) | Heave estimation with an INS aided by pressure | 1 | 30 s |
+| [`run_SIMaidedINSeuler.py`](scripts/run_SIMaidedINSeuler.py) | Aided INS with Euler angles | 2 | 45 s |
+| [`run_SIMaidedINSquat.py`](scripts/run_SIMaidedINSquat.py) | Aided INS with a unit quaternion | 2 | 30 s |
+
+The BlueROV2 scripts use the random numbers of MATLAB's `rng(1)`, so the waves
+are those of MATLAB.
+
+### Plot from your own code
+
+Each function `plotSIMname` of `pymss_marine.plotting` takes the dictionary that
+`SIMname` returns:
+
+```python
+from pymss_marine.craft.auv_sim import SIMremus100
+from pymss_marine.plotting import plotSIMremus100
+
+data = SIMremus100()
+figures = plotSIMremus100(data, basename="out/remus100", display=False)
+```
+
+`basename` and `display` (default `True`) work like the options above. The result
+is a dictionary of Matplotlib figures, with the MATLAB figure numbers as keys.
+
+The curves are those of MATLAB. Colors differ, legends are added where several
+curves share a panel, and the photo and particulars windows of the vehicle and
+the ship images are left out.
 
 ## Differences from MATLAB
 
@@ -33,8 +156,10 @@ are not ported either.
 - Functions that keep `persistent` variables are classes with the same name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
-- Plotting and printing options are not ported. The maneuvering tests and the
-  simulations return the data that MATLAB plots; there are no animations.
+- Functions compute and return data; they neither plot nor print. The figures of
+  the `SIM*` scripts are separate functions (see
+  [Run the simulations and see the figures](#run-the-simulations-and-see-the-figures)); the other
+  plots are not ported, and there are no animations.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   `pymss_marine.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
@@ -136,7 +261,7 @@ git clone --recurse-submodules https://github.com/Gjacquenot/pyMSS.git
 ```
 
 ```bash
-cd pyMSS && pip install -e ".[test,lint]"
+cd pyMSS && pip install -e ".[test,lint,plot]"
 ```
 
 ```bash
@@ -160,7 +285,8 @@ ruff format
 
 | Path | Content |
 |---|---|
-| `src/pymss_marine/` | Python package: `gnc`, `library`, `craft`, `ins`, `hydro` |
+| `src/pymss_marine/` | Python package: `gnc`, `library`, `craft`, `ins`, `hydro`, `plotting` |
+| `scripts/` | One program per `SIM*` simulation, with its figures |
 | `upstream/MSS/` | Original MSS, a git submodule pinned to one commit |
 | `porting.toml` | Which upstream files are ported, and at which version |
 | `tests/golden/` | Reference outputs generated by running the originals in GNU Octave |
