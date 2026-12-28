@@ -1,7 +1,9 @@
 % Generate reference outputs by running the original MSS functions in GNU Octave.
 % Run from the repository root:  octave-cli tests/golden/generate.m
 root = pwd;
-addpath(fullfile(root, 'upstream', 'MSS', 'LIBRARY', 'kinematics'));
+mss = fullfile(root, 'upstream', 'MSS');
+addpath(genpath(fullfile(mss, 'LIBRARY')), fullfile(mss, 'GNC'), ...
+        fullfile(mss, 'GNC', 'utils'), fullfile(mss, 'HYDRO'));
 outdir = fullfile(root, 'tests', 'golden', 'data');
 
 % Call the function `name` with each argument list and save inputs and outputs.
@@ -79,3 +81,6 @@ record(outdir, 'ecef2llh', 3, split([ecef, {[0 0 6400000], [0 0 -6400000]}]));
 local = {[0 0 0], [100 -250 5], [-20000 30000 -400]};
 record(outdir, 'flat2llh', 3, split(cellfun(@(v) [v origin], local, 'UniformOutput', false)));
 record(outdir, 'llh2flat', 3, split(cellfun(@(v) [v origin], llh, 'UniformOutput', false)));
+
+run(fullfile(root, 'tests', 'golden', 'generate_library.m'));
+run(fullfile(root, 'tests', 'golden', 'generate_gnc.m'));

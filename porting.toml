@@ -106,3 +106,308 @@ blob = "2f5de74ab723063946105850f7ee18ff312ce3fa"
 source = "LIBRARY/kinematics/vex.m"
 target = "src/pymss_marine/library/kinematics.py"
 blob = "108e5bfa5b76abd150842bb017ac4b61786e059e"
+
+[[port]]
+source = "LIBRARY/mssConstants.m"
+target = "src/pymss_marine/library/constants.py"
+blob = "247d45602b373e1f60561648537b9982ab7cea4f"
+
+[[port]]
+source = "LIBRARY/numericalMethods/euler2.m"
+target = "src/pymss_marine/library/numerical_methods.py"
+blob = "99c34a149e527aa0a3931c6646bae19a67d41831"
+
+[[port]]
+source = "LIBRARY/numericalMethods/expm_squaresPade.m"
+target = "src/pymss_marine/library/numerical_methods.py"
+blob = "70d0383fda952ea232c033e51da8d9312069f6a4"
+
+[[port]]
+source = "LIBRARY/numericalMethods/expm_taylor.m"
+target = "src/pymss_marine/library/numerical_methods.py"
+blob = "ca67cb6b3f8ca7497d25f09ebe0865f107ff1214"
+
+[[port]]
+source = "LIBRARY/numericalMethods/invQR.m"
+target = "src/pymss_marine/library/numerical_methods.py"
+blob = "426ad4aafa2c198447628e7ae2b2c52f47bc79d7"
+
+[[port]]
+source = "LIBRARY/numericalMethods/rk4.m"
+target = "src/pymss_marine/library/numerical_methods.py"
+blob = "36ffb66a4b86eb812303f3bf6ec700cd23ab2dde"
+
+[[port]]
+source = "LIBRARY/signalFilters/highPassFilter.m"
+target = "src/pymss_marine/library/signal_filters.py"
+blob = "6dc5c7eb91588a01e7c007f41548acac86c1a7a7"
+
+[[port]]
+source = "LIBRARY/signalFilters/lowPassFilter.m"
+target = "src/pymss_marine/library/signal_filters.py"
+blob = "93fd3efb16df6d29fe1f7d73c349932f8d3387ce"
+
+[[port]]
+source = "LIBRARY/signalFilters/makeIntegrator.m"
+target = "src/pymss_marine/library/signal_filters.py"
+blob = "5cc2bd12932aeda4d4762e79f1a29cae6f26b389"
+
+[[port]]
+source = "LIBRARY/signalFilters/makeLowPass.m"
+target = "src/pymss_marine/library/signal_filters.py"
+blob = "199840a34a88281475c33c2a27dcb7b85490adfa"
+
+[[port]]
+source = "LIBRARY/signalFilters/notchFilter.m"
+target = "src/pymss_marine/library/signal_filters.py"
+blob = "d00feff7b740e825172cd3a932aa8c99b54b025c"
+
+[[port]]
+source = "LIBRARY/signalFilters/sawToothWave.m"
+target = "src/pymss_marine/library/signal_filters.py"
+blob = "d256ae5bcca3ab44bf8ce3689a2e985eb75d84ec"
+
+[[port]]
+source = "LIBRARY/signalFilters/waveFreqObserver.m"
+target = "src/pymss_marine/library/signal_filters.py"
+blob = "2adcb728167f07abc509711844a03b8c64cb82af"
+
+[[port]]
+source = "LIBRARY/motionSickness/HMmsi.m"
+target = "src/pymss_marine/library/motion_sickness.py"
+blob = "893fda1b947b6ab03e7698d6065a909af7841fd4"
+
+[[port]]
+source = "LIBRARY/motionSickness/ISOmsi.m"
+target = "src/pymss_marine/library/motion_sickness.py"
+blob = "068a20a286c16ba6e2853b7b4841f8c628a9437f"
+
+[[port]]
+source = "LIBRARY/modeling/addedMassSurge.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "09b4a9383042aa1f43d9a024d7bca602696771a2"
+
+[[port]]
+source = "LIBRARY/modeling/coeffLiftDrag.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "870b40f62a412231d64d4510c82859767ef0e8b5"
+
+[[port]]
+source = "LIBRARY/modeling/crossFlowDrag.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "d1e85e50fbf3322352c66920c01e4c87266025b3"
+
+[[port]]
+source = "LIBRARY/modeling/Dmtrx.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "d1b7c51843ade2eb4214c4aec60109ae4bae43b0"
+
+[[port]]
+source = "LIBRARY/modeling/forceLiftDrag.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "c9a62a8799b57b2a74ddf2d8973e0fb56f709d6f"
+
+[[port]]
+source = "LIBRARY/modeling/GM_surfaced2submerged.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "67d8c23e5851063307996ae1987abb8b620c249f"
+
+[[port]]
+source = "LIBRARY/modeling/Gmtrx.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "06e85f4ef991e3515164aa9ba3ff6c787b09abe4"
+
+[[port]]
+source = "LIBRARY/modeling/gRvect.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "abeeb995bc9a839ea4bc77bfdcd0c269ebe601dd"
+
+[[port]]
+source = "LIBRARY/modeling/gvect.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "d756f967dc63bbcbb4266c78ff913921ce615388"
+
+[[port]]
+source = "LIBRARY/modeling/imlay61.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "51721aea64c53fc7117376ccb8af9e491305c27d"
+
+[[port]]
+source = "LIBRARY/modeling/m2c.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "ecee098a37e5d0365fc30baa9be150b804c1b015"
+
+[[port]]
+source = "LIBRARY/modeling/modalFromMDG.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "a8cfbbdbc805174c89439b69a417b8bd195339a6"
+
+[[port]]
+source = "LIBRARY/modeling/rbody.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "8ffdcd1616f10387079b1883e5d77dba251dc33d"
+
+[[port]]
+source = "LIBRARY/modeling/spheroid.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "238d91ae071d593ba0fff87f15e587d09c20e057"
+
+[[port]]
+source = "LIBRARY/modeling/thrConfig.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "879d90270510b9036111475354493a33135ff2ec"
+
+[[port]]
+source = "LIBRARY/modeling/wageningen.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "35e12992407c86c9396af72ad88179ae7d1ad5f4"
+
+[[port]]
+source = "LIBRARY/modeling/XuuITTC.m"
+target = "src/pymss_marine/library/modeling.py"
+blob = "22668352b979ad5feab004b8d0ea9bc6aac75599"
+
+[[port]]
+source = "LIBRARY/modeling/utiles/WageningData.mat"
+target = "src/pymss_marine/library/wageningen_data.py"
+blob = "df09c9c5bf9d89e32f47b0b3e32c3d6738035818"
+
+[[port]]
+source = "HYDRO/Hoerner.m"
+target = "src/pymss_marine/hydro/drag.py"
+blob = "9e055682165329ed096feb52b3e157115fd73a47"
+
+[[port]]
+source = "HYDRO/cylinderDrag.m"
+target = "src/pymss_marine/hydro/drag.py"
+blob = "9d044a9734a3cd8255c622e82da169670a6c37d9"
+
+[[port]]
+source = "GNC/utils/rangeCheck.m"
+target = "src/pymss_marine/gnc/utils.py"
+blob = "41cdba2d1d0aff504bc2104d903cd133fea367fe"
+
+[[port]]
+source = "GNC/sat.m"
+target = "src/pymss_marine/gnc/utils.py"
+blob = "eeff792424f25b33f2d7c469a5d3ef97bf712a0a"
+
+[[port]]
+source = "GNC/satlim.m"
+target = "src/pymss_marine/gnc/utils.py"
+blob = "20023aca88ede8d82ae4847e77f93a8c0db279b9"
+
+[[port]]
+source = "GNC/allocPseudoinverse.m"
+target = "src/pymss_marine/gnc/allocation.py"
+blob = "301794c3bfff1fc837df7e3f7035b8ac861a4af6"
+
+[[port]]
+source = "GNC/refModel.m"
+target = "src/pymss_marine/gnc/reference_models.py"
+blob = "f83bd02bec3c67ce1c0759b31d8596553813fe88"
+
+[[port]]
+source = "GNC/refModelPolyExp.m"
+target = "src/pymss_marine/gnc/reference_models.py"
+blob = "be9c10d6e28d36b2dc06d64dcb46465206f3e317"
+
+[[port]]
+source = "GNC/LOSobserver.m"
+target = "src/pymss_marine/gnc/reference_models.py"
+blob = "e8fe09cb33d7dbda7ee92771462b1ecb1817b1db"
+
+[[port]]
+source = "GNC/headingAutopilot.m"
+target = "src/pymss_marine/gnc/control.py"
+blob = "4d618fc92d7a6a334483a7a67b11cd14f8b82d77"
+
+[[port]]
+source = "GNC/integralSMCheading.m"
+target = "src/pymss_marine/gnc/control.py"
+blob = "86480ff1e9c0fe10380e0b79e227aa81c31977cd"
+
+[[port]]
+source = "GNC/PIDnonlinearMIMO.m"
+target = "src/pymss_marine/gnc/control.py"
+blob = "77189214f574dca8f72c75e3b534bf85a6e20054"
+
+[[port]]
+source = "GNC/LOSchi.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "69798a123f4695ec8ff89c56aa6950f5df2b0c9a"
+
+[[port]]
+source = "GNC/ILOSpsi.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "d7875291d9985e56c5739f7daabc0d57f30519e6"
+
+[[port]]
+source = "GNC/ALOSpsi.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "b1fffbde2e5afd0a919e3ab9a721df1cf2e73aad"
+
+[[port]]
+source = "GNC/ALOS3D.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "454f82ca8306ff1ae52a3694d2947ad0c416da57"
+
+[[port]]
+source = "GNC/crosstrack.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "4d6107031cd77dd6909502999cc424f80263f0a4"
+
+[[port]]
+source = "GNC/crosstrackWpt.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "97a22e976381b2a9aa05ac759a986e8665e486b8"
+
+[[port]]
+source = "GNC/crosstrackWpt3D.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "ae387c61a8a1bd1ad34a7ba8d8e49a165064f3e6"
+
+[[port]]
+source = "GNC/addIntermediateWaypoints.m"
+target = "src/pymss_marine/gnc/guidance.py"
+blob = "c45dd0f2f6920ead67391ed06c8f3081cdf081ca"
+
+[[port]]
+source = "GNC/hermiteSpline.m"
+target = "src/pymss_marine/gnc/paths.py"
+blob = "bf25a41c956f32092e495013ba93a9d578f0d817"
+
+[[port]]
+source = "GNC/ALOSpsiHermite.m"
+target = "src/pymss_marine/gnc/paths.py"
+blob = "61b66fcefaf4ca5bfb26a2c2a871929b3545cca8"
+
+[[port]]
+source = "GNC/projectToPath.m"
+target = "src/pymss_marine/gnc/paths.py"
+blob = "311b796fc03a0844c614948fbd855402e64a29b0"
+
+[[port]]
+source = "GNC/hybridPath.m"
+target = "src/pymss_marine/gnc/paths.py"
+blob = "98a420e8fb20162149e6c793f532660aac95d771"
+
+[[port]]
+source = "GNC/getPathSignals.m"
+target = "src/pymss_marine/gnc/paths.py"
+blob = "2a118a0f509634d9ff79d9eb74ede7c6862a06d2"
+
+[[port]]
+source = "GNC/order3.m"
+target = "src/pymss_marine/gnc/paths.py"
+blob = "83f1177f80d68c550cf5651cd8580fea314de554"
+
+[[port]]
+source = "GNC/order5.m"
+target = "src/pymss_marine/gnc/paths.py"
+blob = "753d4ad444b83cac2f6adbd5dd52249cf10f10a8"
+
+[[port]]
+source = "GNC/EKF_5states.m"
+target = "src/pymss_marine/gnc/navigation.py"
+blob = "b598ac56265fcbb5fda3f9dce785ac5679c6ef14"
