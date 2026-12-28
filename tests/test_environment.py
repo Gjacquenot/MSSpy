@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, assert_outputs, load
 
-from pymss_marine.library import (
+from msspy.library import (
     currents,
     wave_response,
     wave_spectra,

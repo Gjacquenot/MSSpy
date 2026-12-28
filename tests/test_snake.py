@@ -2,12 +2,12 @@ import numpy as np
 import pytest
 from golden_utils import assert_matches, assert_outputs, load
 
-from pymss_marine.craft.snake import (
+from msspy.craft.snake import (
     eelume,
     eelumeLinkPoses,
     eelumeThrusterMatrix,
 )
-from pymss_marine.craft.snake_sim import SIMeelume
+from msspy.craft.snake_sim import SIMeelume
 
 KC = eelume()
 

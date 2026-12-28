@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from golden_utils import assert_matches, assert_outputs, load
 
-from pymss_marine.hydro import drag
-from pymss_marine.library import (
+from msspy.hydro import drag
+from msspy.library import (
     constants,
     modeling,
     motion_sickness,

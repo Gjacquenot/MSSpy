@@ -1,4 +1,4 @@
-"""The command line of ``python -m pymss_marine``."""
+"""The command line of ``python -m msspy``."""
 
 import importlib
 import inspect
@@ -8,8 +8,8 @@ import sys
 import numpy as np
 import pytest
 
-from pymss_marine import __main__ as cli
-from pymss_marine.scripts import _cli
+from msspy import __main__ as cli
+from msspy.scripts import _cli
 
 FOUND = cli.programs()
 SIMULATIONS = [name for name, found in FOUND.items() if found[0] == "Simulations"]
@@ -57,7 +57,7 @@ def test_every_program_has_help_and_its_figures(name, capsys):
 def function_of(name):
     """The function that a program calls."""
     if name.startswith("SIM"):
-        module = importlib.import_module(f"pymss_marine.scripts.run_{name}")
+        module = importlib.import_module(f"msspy.scripts.run_{name}")
         return getattr(module, "simulation", None) or getattr(module, name)
     return FOUND[name][2].args[0]
 
@@ -66,7 +66,7 @@ def keywords_of(name, *argv):
     """The arguments with which a program calls its function."""
     settings = {}
     if name in SIMULATIONS:
-        module = importlib.import_module(f"pymss_marine.scripts.run_{name}")
+        module = importlib.import_module(f"msspy.scripts.run_{name}")
         settings = getattr(module, "SETTINGS", {})
     args = vars(_cli.parser_of(name, function_of(name), settings).parse_args(argv))
     del args["basename"], args["display"]
@@ -111,7 +111,7 @@ def test_settings_of_the_scripts():
 
 
 def test_hydrovessel_takes_the_name_of_a_vessel(monkeypatch):
-    module = importlib.import_module("pymss_marine.scripts.run_SIMhydroVessel")
+    module = importlib.import_module("msspy.scripts.run_SIMhydroVessel")
     calls = []
     monkeypatch.setattr(module, "SIMhydroVessel", lambda cfg, rng: calls.append(cfg))
     keywords = keywords_of("SIMhydroVessel", "--vessel", "s175.mat", "--T-final", "3")
@@ -160,8 +160,8 @@ def test_errors(capsys):
 @pytest.mark.parametrize(
     "module, argv, expected",
     [
-        ("pymss_marine", [], "SIMremus100"),
-        ("pymss_marine.scripts.run_SIMfrigate", ["--help"], "--T-final"),
+        ("msspy", [], "SIMremus100"),
+        ("msspy.scripts.run_SIMfrigate", ["--help"], "--T-final"),
     ],
 )
 def test_python_m_runs_the_command_line(module, argv, expected):

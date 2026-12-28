@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pymss_marine.library import kinematics as kin
+from msspy.library import kinematics as kin
 
 DATA = Path(__file__).parent / "golden" / "data"
 

@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pymss-marine"
+name = "msspy"
 version = "0.0.1"
 description = "Unofficial Python port of the Marine Systems Simulator (MSS)"
 readme = "README.md"
@@ -18,25 +18,25 @@ test = ["pytest>=8", "pytest-cov>=6", "matplotlib>=3.7"]
 lint = ["ruff>=0.17,<0.18"]
 
 [project.scripts]
-pymss-marine = "pymss_marine.__main__:main"
+msspy = "msspy.__main__:main"
 
 [project.urls]
 Repository = "https://github.com/Gjacquenot/pyMSS"
 Upstream = "https://github.com/cybergalactic/MSS"
 
 [tool.hatch.build.targets.wheel]
-packages = ["pymss_marine"]
+packages = ["msspy"]
 
 # Keep the upstream submodule out of the source distribution.
 [tool.hatch.build.targets.sdist]
-include = ["/pymss_marine", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
+include = ["/msspy", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--cov", "--cov-report=term-missing"]
 
 [tool.coverage.run]
-source = ["pymss_marine"]
+source = ["msspy"]
 branch = true
 
 [tool.ruff]
@@ -48,4 +48,4 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "NPY", "RUF"]
 ignore = ["N801", "N802", "N803", "N806", "N815", "N816", "E741"]
 
 [tool.ruff.lint.per-file-ignores]
-"pymss_marine/scripts/run_SIM*.py" = ["N999"]  # named after the MATLAB scripts
+"msspy/scripts/run_SIM*.py" = ["N999"]  # named after the MATLAB scripts
