@@ -41,19 +41,19 @@ programs, the [examples](#examples) and the demos.
 Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
 
 ```bash
-git clone https://github.com/Gjacquenot/pyMSS.git
-cd pyMSS
+git clone https://github.com/Gjacquenot/MSSpy.git
+cd MSSpy
 python3 -m venv .venv       # Windows: py -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[plot]"
 ```
 
 This installs the package in a virtual environment, the folder `.venv` inside
-`pyMSS`. In a new terminal, run the `activate` line again before using `msspy`.
+`MSSpy`. In a new terminal, run the `activate` line again before using `msspy`.
 
 #### Remove the virtual environment
 
-From the `pyMSS` folder:
+From the `MSSpy` folder:
 
 ```bash
 deactivate      # leave the environment
@@ -348,11 +348,11 @@ squares instead of `fminsearch`.
 ## Install from source
 
 ```bash
-git clone --recurse-submodules https://github.com/Gjacquenot/pyMSS.git
+git clone --recurse-submodules https://github.com/Gjacquenot/MSSpy.git
 ```
 
 ```bash
-cd pyMSS && pip install -e ".[test,lint,plot]"
+cd MSSpy && pip install -e ".[test,lint,plot]"
 ```
 
 ```bash
