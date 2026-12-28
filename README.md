@@ -72,7 +72,7 @@ use it if your shell does not find `msspy`.
 |---|---|
 | `msspy` | list the simulations, examples and demos, each with a short description |
 | `msspy NAME` | run one of them |
-| `msspy NAME --help` | describe it, with its options and their defaults |
+| `msspy NAME --help` | describe it, and each option with its meaning, unit and default |
 | `python -m msspy.scripts.run_SIMname` | run a simulation from its own module |
 
 Start with the list, then ask for the help of one program:
@@ -124,7 +124,7 @@ figure numbers of MATLAB.
 The arguments of the function behind a program are options too:
 
 ```bash
-python -m msspy SIMremus100 --ControlFlag 1 --Hs 0.5 --beta-wave 1.2
+python -m msspy SIMremus100 --ControlFlag 1 --Hs 0.5 --w0 2 --beta-wave 1.2
 ```
 
 If no window opens, Matplotlib has found no window toolkit (on Debian and Ubuntu,

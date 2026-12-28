@@ -41,14 +41,38 @@ def SIMotter(
 ) -> dict:
     """Simulate the Otter USV carrying a payload.
 
-    ``ControlFlag`` selects a PID heading autopilot (1), ALOS (2) or integral
-    LOS (3) path following, or ALOS on a Hermite spline path (4). ``useLegacy``
-    selects ``otter_legacy``.
-
     Fields: ``time``, ``x`` (see ``otter``), ``r_d``, ``psi_d``, ``tau_wave1``,
     ``tau_wave2`` and ``waveElevation``. For the plots: ``ControlFlag``, the
     waypoints ``wpt``, ``R_switch``, the Hermite ``path`` and, with waves, the
     wave ``environment``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    ControlFlag
+        Control law:
+        1: PID heading autopilot
+        2: ALOS path following
+        3: integral LOS path following
+        4: ALOS path following of a Hermite spline
+    useLegacy
+        Use the older model otter_legacy instead of otter.
+    h
+        Time step (s), at most 0.1.
+    Vc
+        Speed of the ocean current (m/s).
+    betaVc
+        Direction the current flows towards, from North (rad).
+    wavesEnabled
+        Add the wave loads, both first-order and drift.
+    Hs
+        Significant wave height (m). 0: calm water.
+    w0
+        Peak frequency of the JONSWAP wave spectrum (rad/s).
+        Best with 1.25 <= w0 * sqrt(Hs) <= 1.75.
+    beta_wave
+        Direction the waves travel towards, from North (rad).
     """
     if ControlFlag not in (1, 2, 3, 4):
         raise ValueError("ControlFlag must be 1, 2, 3 or 4")
@@ -215,6 +239,11 @@ def SIMsurveyUSV(T_final: float = 120, *, rng=None) -> dict:
     each with the fields ``time``, ``nu``, ``eta``, ``gimbal = [alpha, rate]``,
     ``tau_cmd``, ``tau_p``, ``tau_dp``, ``tau_wave1`` and ``waveElevation``. A
     run stops with a warning if the gimbal reaches its travel limit.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     rng = np.random.default_rng(1) if rng is None else rng
     vessel = loadVessel("surveyUSV.mat")

@@ -43,6 +43,11 @@ def SIMclarke83(T_final: float = 140) -> dict:
     """PD heading control of the Clarke (1983) model, with a 10 degree setpoint.
 
     Fields: ``time``, ``eta = [x, y, psi]`` and ``nu = [u, v, r]``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     h = 0.05
     psi_ref = np.deg2rad(10)
@@ -73,6 +78,11 @@ def SIMcontainer(T_final: float = 600) -> dict:
     """PD heading control of the nonlinear and linearized container ships.
 
     Fields: ``time``, ``x1`` (see ``container``) and ``x2`` (see ``Lcontainer``).
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     h = 0.1
     Kp, Td = 1, 10
@@ -155,6 +165,11 @@ def SIMfrigate(T_final: float = 300) -> dict:
     """Heading autopilot of the frigate, with setpoints 30 and then 70 degrees.
 
     Fields: ``time``, ``psi``, ``r``, ``delta``, ``delta_c``, ``psi_d``, ``r_d``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     return _nomoto_autopilot(frigate, T_final, 10, 27.0, 0.18, (30, 70), True)
 
@@ -163,6 +178,11 @@ def SIMzeefakkel(T_final: float = 500) -> dict:
     """Heading autopilot of the Zeefakkel, with setpoints -100 and then 60 degrees.
 
     Fields: ``time``, ``psi``, ``r``, ``delta``, ``delta_c``, ``psi_d``, ``r_d``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     return _nomoto_autopilot(zeefakkel, T_final, 6, 31.0, 0.5, (-100, 60), False)
 
@@ -174,6 +194,15 @@ def SIMmariner(T_final: float = 3000, ControlFlag: int = 1, *, rng=None) -> dict
     ``omega_chi_d``, ``delta_c``, ``U_hat``, ``chi_hat`` and ``omega_chi_hat``,
     and for the plots ``ControlFlag``, ``wayPoints`` (North, East), ``R_switch``
     and ``U0``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    ControlFlag
+        Control law:
+        1: heading autopilot
+        2: LOS path following of the waypoints
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")
@@ -289,6 +318,11 @@ def SIMnavalvessel(T_final: float = 600, *, rng=None) -> dict:
 
     Fields: ``time``, ``x`` (see ``navalvessel``), ``tauN``, ``U``,
     ``position`` (North, East) and ``psi_d``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     rng = np.random.default_rng() if rng is None else rng
     h = 0.05
@@ -324,6 +358,11 @@ def SIMnorthernClipper(T_final: float = 500, *, rng=None) -> dict:
     Fields: ``time``, ``nu = [u, v, r]``, ``eta = [x, y, psi]``, ``n`` and
     ``n_c`` (propeller speeds and their commands), and the yaw setpoint
     ``psi_ref`` and the speed limits ``n_max``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     rng = np.random.default_rng() if rng is None else rng
     h = 0.1
@@ -383,6 +422,11 @@ def SIMtanker(T_final: float = 2000) -> dict:
     """PD heading control of the tanker in water of 100 m depth.
 
     Fields: ``time``, ``x`` (see ``tanker``), ``U`` and ``psi_d``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     h = 0.1
     water_depth = 100
@@ -415,6 +459,11 @@ def SIMsemisub(T_final: float = 200, *, rng=None) -> dict:
 
     Fields: ``time``, ``eta`` and ``nu`` (measured, at the coordinate origin in
     the middle of the design waterline), and the yaw setpoint ``psi_d``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     rng = np.random.default_rng() if rng is None else rng
     model = rig("CG")
@@ -525,14 +574,22 @@ def _optimalAlloc(tau, lb, ub, previous, l_x, l_y, K_thr, h) -> np.ndarray:
 def SIMosv(T_final: float = 180, ALLOC: int = 1, *, rng=None) -> dict:
     """Dynamic positioning of the offshore supply vessel with four thrusters.
 
-    ``ALLOC`` selects the pseudoinverse with fixed azimuth angles (0) or optimal
-    allocation (1). The waves add wave-frequency motion to the low-frequency
+    The waves add wave-frequency motion to the low-frequency
     motion of the model; their phases are drawn from ``rng``, by default a
     generator seeded with 1.
 
     Fields: ``time``, ``eta``, ``nu``, ``ui = [n1, n2, n3, n4, alpha3,
     alpha4]``, ``eta_WF``, ``nu_WF``, ``eta_total`` and ``nu_total``, and the
     limits ``n_max`` and ``az_max``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    ALLOC
+        Control allocation:
+        0: pseudoinverse, with fixed azimuth angles
+        1: optimal allocation of the thrusts and azimuth angles
     """
     if ALLOC not in (0, 1):
         raise ValueError("ALLOC must be 0 or 1")

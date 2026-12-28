@@ -14,7 +14,18 @@ from msspy.scripts._cli import run
 
 
 def simulation(vessel: str = "supply.mat", T_final: float | None = None, *, rng=None):
-    """A vessel in waves and current, under DP or heading control."""
+    """A vessel in waves and current, under DP or heading control.
+
+    Parameters
+    ----------
+    vessel
+        Vessel data file: supply.mat, s175.mat, tanker.mat,
+        semisub.mat, fpso.mat, testShip.mat or LAUV_marie.mat.
+        supply.mat and semisub.mat run under DP, the others under heading control.
+    T_final
+        Simulated time (s). Without it, the time set for the vessel,
+        from 180 to 600 s.
+    """
     # supply.mat, s175.mat, tanker.mat, semisub.mat, fpso.mat, LAUV_marie.mat, ...
     cfg = hydroVesselConfig(vessel)
     if T_final is not None:

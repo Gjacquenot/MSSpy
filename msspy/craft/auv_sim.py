@@ -68,6 +68,11 @@ def SIMdsrv(T_final: float = 1000, *, rng=None) -> dict:
 
     Fields: ``time``, ``x = [w, q, x, z, theta]``, ``delta_s``, ``theta_d`` and
     ``z_d``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
     """
     rng = np.random.default_rng() if rng is None else rng
     h = 0.05
@@ -108,11 +113,19 @@ def SIMdsrv(T_final: float = 1000, *, rng=None) -> dict:
 def SIMnpsauv(T_final: float = 1500, ControlFlag: int = 1, *, rng=None) -> dict:
     """Simulate the Naval Postgraduate School AUV in a stochastic ocean current.
 
-    ``ControlFlag`` selects depth and heading autopilots (1) or 3-D ALOS path
-    following (2). Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
+    Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
     ``u_com``, ``x`` (see ``npsauv``), ``Vc``, ``betaVc``, ``vD_c``,
     ``alos = [y_e, z_e, alpha_c_hat, beta_c_hat]`` and ``current`` (in BODY),
     and for the plots ``ControlFlag`` and the waypoints ``wpt``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    ControlFlag
+        Control law:
+        1: depth and heading autopilots
+        2: 3-D ALOS path following of the waypoints
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")
@@ -270,15 +283,42 @@ def SIMremus100(
 ) -> dict:
     """Simulate the REMUS 100 AUV in waves and ocean currents.
 
-    ``ControlFlag``: depth control with PID (1) or sliding mode (2) heading
-    control, 2.5-D ALOS (3) or 3-D ALOS (4) path following. ``KinematicsFlag``:
-    Euler angles (1) or unit quaternions (2). ``Hs = 0`` is calm water.
-
     Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``, ``Vc``,
     ``betaVc``, ``vD_c``, ``ui``, ``x``, ``alos = [y_e, z_e, alpha_c_hat,
     beta_c_hat]``, ``current`` (in BODY) and, with waves, ``tau_wave1``,
     ``tau_wave2`` and ``waveElevation``. For the plots: ``ControlFlag``,
     ``KinematicsFlag``, ``Hs``, ``w0`` and the waypoints ``wpt``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    ControlFlag
+        Control law:
+        1: depth control and PID heading autopilot
+        2: depth control and sliding mode heading autopilot
+        3: depth control and 2.5-D ALOS path following
+        4: 3-D ALOS path following
+    KinematicsFlag
+        Attitude representation:
+        1: Euler angles
+        2: unit quaternions
+    Hs
+        Significant wave height (m). 0: calm water.
+    w0
+        Peak frequency of the JONSWAP wave spectrum (rad/s).
+        Best with 1.25 <= w0 * sqrt(Hs) <= 1.75.
+    beta_wave
+        Direction the waves travel towards, from North (rad).
+    Vc
+        Horizontal speed of the ocean current (m/s).
+    betaVc
+        Direction the current flows towards, from North (rad).
+    vD_c
+        Vertical speed of the ocean current, positive down (m/s).
+    currentModel
+        stochastic: the current varies randomly around Vc, betaVc and vD_c
+        constant: the current keeps these values
     """
     if ControlFlag not in (1, 2, 3, 4):
         raise ValueError("ControlFlag must be 1, 2, 3 or 4")
@@ -559,12 +599,34 @@ def SIMlauvMarie(
 ) -> dict:
     """Simulate the LAUV Marie in waves and a stochastic ocean current.
 
-    ``ControlFlag`` selects depth and heading autopilots (1) or 3-D ALOS path
-    following (2). Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
+    Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
     ``tau``, ``x = [nu, eta]``, ``Vc``, ``betaVc``, ``vD_c``, ``tau_wave1``,
     ``tau_wave2``, ``waveElevation``, ``alos = [y_e, z_e, alpha_c_hat,
     beta_c_hat]`` and ``current`` (in BODY), and for the plots ``ControlFlag``,
     the waypoints ``wpt`` and the wave ``environment``.
+
+    Parameters
+    ----------
+    T_final
+        Simulated time (s).
+    ControlFlag
+        Control law:
+        1: depth and heading autopilots
+        2: 3-D ALOS path following of the waypoints
+    Hs
+        Significant wave height (m), more than 0.
+    w0
+        Peak frequency of the JONSWAP wave spectrum (rad/s).
+        Best with 1.25 <= w0 * sqrt(Hs) <= 1.75.
+    beta_wave
+        Direction the waves travel towards, from North (rad).
+    Vc
+        Mean horizontal speed of the ocean current (m/s).
+        The current varies randomly around its mean.
+    betaVc
+        Mean direction the current flows towards, from North (rad).
+    vD_c
+        Mean vertical speed of the ocean current, positive down (m/s).
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")

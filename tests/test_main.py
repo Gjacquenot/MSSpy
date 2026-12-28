@@ -79,6 +79,25 @@ def test_settings_are_arguments_of_the_simulation(name):
     assert set(keywords) <= set(inspect.signature(function_of(name)).parameters)
 
 
+@pytest.mark.parametrize("name", SIMULATIONS)
+def test_every_option_of_a_simulation_is_described(name):
+    function = function_of(name)
+    _, entries = _cli.docstring_of(function)
+    arguments = [a for a in inspect.signature(function).parameters if a != "rng"]
+    assert list(entries) == arguments
+    assert all(entries.values())
+
+
+def test_help_describes_the_options(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["SIMremus100", "--help"])
+    text = capsys.readouterr().out
+    assert "2: unit quaternions" in text
+    assert "default: 2.44346 (140 deg)" in text
+    assert "Parameters" not in text  # shown with the options instead
+    assert "Fields:" in text
+
+
 def test_options_are_passed_to_the_function():
     keywords = keywords_of(
         "SIMremus100",
