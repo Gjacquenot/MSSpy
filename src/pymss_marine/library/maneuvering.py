@@ -111,10 +111,15 @@ def zigzag(
     maneuver: ArrayLike = (20, 20),
 ) -> Maneuver:
     """Zigzag test; ``maneuver`` is (rudder angle, heading) in degrees."""
+    return _zigzag_with_rudder(ship, x, ui, t_final, t_rudderexecute, h, maneuver)[0]
+
+
+def _zigzag_with_rudder(ship, x, ui, t_final, t_rudderexecute, h, maneuver):
+    """``zigzag`` and the rudder command (rad) that MATLAB also plots."""
     samples = _samples(t_final, t_rudderexecute, h)
     rudder = _zigzag_rudder(t_rudderexecute, maneuver, 5, 2)
-    t, states, U, _ = _simulate(ship, x, ui, samples, h, rudder)
-    return _horizontal(t, states, U)
+    t, states, U, delta_c = _simulate(ship, x, ui, samples, h, rudder)
+    return _horizontal(t, states, U), delta_c
 
 
 def zigzag6dof(

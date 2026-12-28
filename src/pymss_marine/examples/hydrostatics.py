@@ -117,6 +117,7 @@ def exLoadCondition(vessel: Mapping | None = None) -> dict:
     GMT = np.linspace(min(1, GM_T / 2), 1.2 * GM_T, 100)
     GML = np.linspace(min(10, GM_L / 2), 1.2 * GM_L, 100)
     return {
+        "T": T,
         "T3": T3,
         "T4": T4,
         "T5": T5,

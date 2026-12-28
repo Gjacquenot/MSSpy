@@ -1,6 +1,7 @@
 """The MSS demos (upstream: mssDemos).
 
-Each demo returns the data that MATLAB plots, with angles in radians.
+Each demo returns the data that MATLAB plots, with angles in radians; the figures
+are drawn by ``pymss_marine.plotting.examples``.
 """
 
 import numpy as np
@@ -80,7 +81,8 @@ def StabDemo(maneuver: int, N: int = 6000) -> dict:
         x += h * uo * np.cos(psi)
         y += h * uo * np.sin(psi)
     names = ("r", "psi", "x", "y", "delta")
-    return {"t": h * np.arange(N + 1), **dict(zip(names, out.T, strict=True))}
+    data = {"t": h * np.arange(N + 1), **dict(zip(names, out.T, strict=True))}
+    return data | {"maneuver": maneuver}
 
 
 def WaveDemo() -> dict:

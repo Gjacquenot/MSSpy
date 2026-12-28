@@ -13,7 +13,12 @@ from ..craft.ship import _container, container, mariner, tanker
 from ..gnc.control import lqtracker
 from ..hydro.maneuvering import computeManeuveringModel
 from ..hydro.vessels import loadVessel
-from ..library.maneuvering import pullout, turncircle, zigzag, zigzag6dof
+from ..library.maneuvering import (
+    _zigzag_with_rudder,
+    pullout,
+    turncircle,
+    zigzag6dof,
+)
 from ..library.wave_response import waveForceRAO, waveInitialization
 
 _DATA = Path(__file__).parent / "data"
@@ -43,20 +48,29 @@ def exTurnCircle(t_final: float = 700, t_rudderexecute: float = 100) -> dict:
         "container": turncircle(
             container, x_container, [delta_c, 80], t_final, t_rudderexecute, 0.1
         ),
+        "t_rudderexecute": t_rudderexecute,
     }
 
 
 def exZigZag(t_final: float = 600, t_final_auv: float = 100) -> dict:
-    """Zigzag tests of the Mariner (20-20), container (20-10) and Remus 100."""
+    """Zigzag tests of the Mariner (20-20), container (20-10) and Remus 100.
+
+    ``delta_c`` holds the rudder commands (rad) of the two ships.
+    """
     x_container = [8, 0, 0, 0, 0, 0, 0, 0, 0, 70]
+    first, rudder1 = _zigzag_with_rudder(
+        mariner, np.zeros(7), [0], t_final, 10, 0.1, (20, 20)
+    )
+    second, rudder2 = _zigzag_with_rudder(
+        container, x_container, [0, 80], t_final, 10, 0.1, (20, 10)
+    )
     return {
-        "mariner": zigzag(mariner, np.zeros(7), [0], t_final, 10, 0.1, (20, 20)),
-        "container": zigzag(
-            container, x_container, [0, 80], t_final, 10, 0.1, (20, 10)
-        ),
+        "mariner": first,
+        "container": second,
         "remus100": zigzag6dof(
             remus100, np.zeros(12), [0, 0, 300], t_final_auv, 10, 0.02, (20, 20)
         ),
+        "delta_c": {"mariner": rudder1, "container": rudder2},
     }
 
 
@@ -199,6 +213,7 @@ def exRRD2(Ns: int = 20000, *, rng: np.random.Generator | None = None) -> dict:
         "G2": G2,
         "poles_open_loop": eigvals(A),
         "poles_closed_loop": eigvals(A + np.outer(B, G1)),
+        "psi_d": psi_d,
     }
 
 

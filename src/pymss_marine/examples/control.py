@@ -22,7 +22,10 @@ def _generator(rng):
 
 
 def exFeedback(N: int = 500, r: float = 0.5, *, rng=None) -> dict:
-    """State feedback with a feedforward gain. Fields: ``time``, ``x``, ``u``."""
+    """State feedback with a feedforward gain.
+
+    Fields: ``time``, ``x``, ``u`` and the reference ``r``.
+    """
     rng = _generator(rng)
     h, a, b, k = 0.1, -0.1, 1.0, 0.1
     kr = -(a - b * k) / b  # steady-state feedforward gain
@@ -33,6 +36,7 @@ def exFeedback(N: int = 500, r: float = 0.5, *, rng=None) -> dict:
         w = 0.02 * rng.standard_normal()
         data["x"][i], data["u"][i] = x, u
         x += h * (a * x + b * u + w)
+    data["r"] = r
     return data
 
 
@@ -204,7 +208,8 @@ def exQuadProg(Umax: float = 10) -> dict:
     """Cubic path between two waypoints with the shortest time within ``Umax``.
 
     Fields: the final time ``t1``, the polynomial coefficients ``Acoeff`` and
-    ``Bcoeff`` of x(t) and y(t), and ``t``, ``x``, ``y``, ``U`` along the path.
+    ``Bcoeff`` of x(t) and y(t), ``t``, ``x``, ``y``, ``U`` along the path, and the
+    waypoints ``x_wp``, ``y_wp``.
     """
     t0, x0, y0, U0 = 0, 10, 10, 0
     x1, y1, U1 = 200, 100, 5
@@ -240,6 +245,8 @@ def exQuadProg(Umax: float = 10) -> dict:
         "x": np.polyval(Acoeff, t),
         "y": np.polyval(Bcoeff, t),
         "U": U,
+        "x_wp": np.array([x0, x1]),
+        "y_wp": np.array([y0, y1]),
     }
 
 
@@ -247,7 +254,8 @@ def exRefMod(T_final: float = 20, r: float = 10) -> dict:
     """Second-order reference models of a position step ``r``.
 
     Fields: ``time`` and ``[position, velocity]`` for linear damping ``y1``,
-    quadratic damping ``y2`` and velocity saturation ``y3``.
+    quadratic damping ``y2`` and velocity saturation ``y3``; also ``delta`` (the
+    quadratic damping) and ``v_max``.
     """
     zeta, w, delta, v_max, h = 1, 1, 1, 1, 0.1
     data = records(time_vector(T_final, h), y1=2, y2=2, y3=2)
@@ -263,6 +271,7 @@ def exRefMod(T_final: float = 20, r: float = 10) -> dict:
             if name == "y3":
                 v = float(sat(v, v_max))
             x += h * x_dot
+    data.update(delta=delta, v_max=v_max)
     return data
 
 
@@ -380,8 +389,8 @@ def exSTA(N: int = 40000) -> dict:
 def exKT(N: int = 2000, delta_R: float = np.deg2rad(5)) -> dict:
     """Fit a first-order Nomoto model to a step response of the Mariner ship.
 
-    Fields: ``time``, the yaw rate ``r``, the fitted rate ``r_fit``, and the
-    Nomoto gain ``K`` (1/s) and time constant ``T`` (s).
+    Fields: ``time``, the yaw rate ``r``, the fitted rate ``r_fit``, the Nomoto
+    gain ``K`` (1/s) and time constant ``T`` (s), and the rudder ``delta_R``.
     """
     h = 0.1
     x = np.zeros(7)
@@ -405,4 +414,5 @@ def exKT(N: int = 2000, delta_R: float = np.deg2rad(5)) -> dict:
         "r_fit": np.deg2rad(model(fit.x)),
         "K": float(fit.x[1]),
         "T": float(1 / fit.x[0]),
+        "delta_R": delta_R,
     }

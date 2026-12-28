@@ -11,7 +11,9 @@ def exHermiteWaypoints(plotStep: int = 500) -> dict:
     """Project a vehicle on a constant course onto a Hermite path.
 
     The vehicle position and its projection are returned every ``plotStep``
-    steps, five times.
+    steps, five times, with the path (``w_path``, ``x_path``, ``y_path``, its
+    angle ``pi_h`` and curvature ``kappa``) and the waypoints ``x_wp``,
+    ``y_wp``.
     """
     Umax, h = 1.0, 0.1
     wpt = Waypoints(x=[0, 150, 300, 400, 200], y=[0, 120, -50, 200, 300])
@@ -39,6 +41,11 @@ def exHermiteWaypoints(plotStep: int = 500) -> dict:
         "yVeh": yVeh,
         "xProj": xProj,
         "yProj": yProj,
+        "w_path": path.w_path,
+        "pi_h": path.pi_h,
+        "kappa": path.kappa,
+        "x_wp": np.array(wpt.x),
+        "y_wp": np.array(wpt.y),
     }
 
 
@@ -46,7 +53,7 @@ def exHybridPath(s: float = 1.0, lambda_: float = 0.25, r: int = 2) -> dict:
     """Hybrid path through nine waypoints and its signals.
 
     ``pd_s`` and ``pd_der_s`` are the signals at ``s``; ``pd`` and ``pd_der``
-    sample the whole path every 0.01.
+    sample the whole path every 0.01. ``WP`` holds the waypoints.
     """
     X_wp = [0, 5, 10, 15, 20, 25, 30, 35, 40]
     Y_wp = [0, 9, 10, 11, 20, 10, 20, 10, 20]
@@ -57,6 +64,7 @@ def exHybridPath(s: float = 1.0, lambda_: float = 0.25, r: int = 2) -> dict:
     signals = [getPathSignals(path, value) for value in grid]
     return {
         "path": path,
+        "WP": np.column_stack((X_wp, Y_wp)),
         "pd_s": pd_s,
         "pd_der_s": pd_der_s,
         "s": grid,
@@ -99,10 +107,12 @@ def _cubic_path(waypoints, start: float, final: float) -> np.ndarray:
 def exPathGen() -> dict:
     """Cubic path through five waypoints and a speed profile along segment 1.
 
-    ``th``, ``x``, ``y`` and their derivatives have one row per segment.
+    ``th``, ``x``, ``y`` and their derivatives have one row per segment. The
+    waypoints are ``x_wp``, ``y_wp`` and the speed command is ``Uref``.
     """
-    Acoeff = _cubic_path([0, 200, 400, 700, 1000], 10, 190)
-    Bcoeff = _cubic_path([0, 200, 500, 400, 1200], 0, 0)
+    x_wp, y_wp = [0, 200, 400, 700, 1000], [0, 200, 500, 400, 1200]
+    Acoeff = _cubic_path(x_wp, 10, 190)
+    Bcoeff = _cubic_path(y_wp, 0, 0)
 
     th_path = np.array([np.linspace(i, i + 1, 101) for i in range(4)])
     out = {"Acoeff": Acoeff, "Bcoeff": Bcoeff, "th_path": th_path}
@@ -125,6 +135,7 @@ def exPathGen() -> dict:
         U += h * (-U + Uref) / T
         profile.append((len(profile) * h, U, th))
     out["t"], out["U"], out["th"] = np.array(profile).T
+    out.update(x_wp=np.array(x_wp), y_wp=np.array(y_wp), Uref=Uref)
     return out
 
 
@@ -140,4 +151,7 @@ def exSpline() -> dict:
         "y_p": PchipInterpolator(varpi_wp, y_wp)(varpi),
         "x_s": CubicSpline(varpi_wp, x_wp)(varpi),
         "y_s": CubicSpline(varpi_wp, y_wp)(varpi),
+        "varpi_wp": varpi_wp,
+        "x_wp": x_wp,
+        "y_wp": y_wp,
     }
