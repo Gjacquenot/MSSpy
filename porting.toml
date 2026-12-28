@@ -996,3 +996,33 @@ blob = "7405456b54acdc7a44e140a32f8ed1801672ba6a"
 source = "HYDRO/vessels_wamit/semisub.mat"
 target = "src/pymss_marine/hydro/vessel_data/semisub.mat"
 blob = "fd786ca7eade9b1b4938cf1eae3d11a8df0cbd75"
+
+[[port]]
+source = "FDI_TOOLBOX/EditAB.m"
+target = "src/pymss_marine/fdi/radiation.py"
+blob = "c24b920d3b9e96117d24c547ecdf95e908e738de"
+
+[[port]]
+source = "FDI_TOOLBOX/FDIRadMod.m"
+target = "src/pymss_marine/fdi/radiation.py"
+blob = "1ecbb8f482801f4566ab6bb4638bb819875992bb"
+
+[[port]]
+source = "FDI_TOOLBOX/ident_retardation_FD.m"
+target = "src/pymss_marine/fdi/radiation.py"
+blob = "06437e02633a7ff14067b337b6ed5946af4e6e10"
+
+[[port]]
+source = "FDI_TOOLBOX/ident_retardation_FDna.m"
+target = "src/pymss_marine/fdi/radiation.py"
+blob = "cf92ca6de826b283b06a462ecb3ed2d826010f70"
+
+[[port]]
+source = "FDI_TOOLBOX/fit_siso_fresp.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "c538bc3135009116c78b56329d3aa6b026e49572"
+
+[[port]]
+source = "HYDRO/utils/vessel2ss.m"
+target = "src/pymss_marine/hydro/statespace.py"
+blob = "7f67f9127dbd5f65b071d402d4d3fc4f5a794738"
