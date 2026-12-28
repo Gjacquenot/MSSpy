@@ -781,3 +781,53 @@ blob = "bb8016513f32aabf6484a4527782dfda544a3c2c"
 source = "CRAFT/SNAKE/SIMeelume.m"
 target = "src/pymss_marine/craft/snake_sim.py"
 blob = "d2861e0dc87891a5b51c611b961c809110c67114"
+
+[[port]]
+source = "HYDRO/vessels_wamit/wamit2vessel.m"
+target = "src/pymss_marine/hydro/wamit.py"
+blob = "c34b50c7a9a7a17206de857d2cebdd75dab25052"
+
+[[port]]
+source = "HYDRO/utils/readWamitMeanDrift.m"
+target = "src/pymss_marine/hydro/wamit.py"
+blob = "c4a2f33382a99638107474deee0c5fe331b2ce3e"
+
+[[port]]
+source = "HYDRO/DPperiods.m"
+target = "src/pymss_marine/hydro/periods.py"
+blob = "61c0d39c4906e0ba4ab73344f1527503d730ad2f"
+
+[[port]]
+source = "HYDRO/checkHydroVessel.m"
+target = "src/pymss_marine/hydro/check.py"
+blob = "384739b6eab998eed013f9c0022f78af26504de2"
+
+[[port]]
+source = "HYDRO/utils/invfreqs.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "f8ecb797528113db8217cb9ce9dc53313452cd21"
+
+[[port]]
+source = "HYDRO/utils/freqs.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "4d7385ef8eeb7b2aab01c0765d7b33529d96eea0"
+
+[[port]]
+source = "HYDRO/utils/fit_siso_fresp.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "8c905209d23522a5edaa4dd8c17bc4a72b510370"
+
+[[port]]
+source = "HYDRO/utils/imp2svd.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "87c49424c646176b96a45c5345bc79fe1e0e172c"
+
+[[port]]
+source = "HYDRO/utils/retardation.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "df8b5d68733158a11dc18efd7e8e7685678337e7"
+
+[[port]]
+source = "HYDRO/utils/ABCtransform.m"
+target = "src/pymss_marine/hydro/identification.py"
+blob = "8bce75e162bc14739f30eaf5edf26be3bcccf5a8"
