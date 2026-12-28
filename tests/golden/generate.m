@@ -90,3 +90,4 @@ run(fullfile(root, 'tests', 'golden', 'generate_craft.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_vessels.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_ins.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_snake.m'));
+run(fullfile(root, 'tests', 'golden', 'generate_hydro.m'));
