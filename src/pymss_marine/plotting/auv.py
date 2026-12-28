@@ -37,6 +37,7 @@ def _depth_and_attitude(new, t, eta, data, depth_title, show_depth_setpoint, sty
         legend(axes)
     else:  # 3-D ALOS commands the pitch angle directly
         axes.plot(t, eta[:, 2])
+    axes.invert_yaxis()  # Down is positive
     axes = panel(figure, 4, 1, 2, xlabel="Time (s)", title="Roll angle (deg)")
     axes.plot(t, np.rad2deg(eta[:, 3]))
     for row, column, field, title in (
@@ -145,7 +146,7 @@ def _positions_2d(new, eta, wpt, depth_limit):
             axes.autoscale_view()
             axes.set_aspect("equal", adjustable="datalim")
         else:
-            axes.set(xlim=(0, 2500), ylim=(0, limit))
+            axes.set(xlim=(0, 2500), ylim=(limit, 0))  # Down is positive
     legend(axes)
 
 
@@ -195,6 +196,7 @@ def plotSIMdsrv(data, basename=None, display=True):
         axes = panel(figure, 2, 2, 4, xlabel="Time (s)", title="Depth z (m)")
         axes.plot(t, x[:, 3], label="True")
         axes.plot(t, data["z_d"], label="Desired")
+        axes.invert_yaxis()
         legend(axes)
     return new.figures
 

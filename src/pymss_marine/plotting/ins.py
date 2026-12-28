@@ -99,6 +99,7 @@ def plotSIMaidedINSheave(data, basename=None, display=True):
             label=f"Measurement at {f_pos:g} Hz",
         )
         axes.plot(t, x_hat[:, 0], color=BLUE, label=f"Estimate at {f_s:g} Hz")
+        axes.invert_yaxis()  # Down is positive
         legend(axes)
         for i, title, truth in (
             (1, "Down velocity [m/s]", "True down velocity"),
@@ -107,6 +108,8 @@ def plotSIMaidedINSheave(data, basename=None, display=True):
             axes = panel(figure, 3, 1, i + 1, xlabel="Time (s)", title=title)
             axes.plot(t, x[:, i], color=RED, label=f"{truth} at {f_s:g} Hz")
             axes.plot(t, x_hat[:, i], color=BLUE, label=f"Estimate at {f_s:g} Hz")
+            if i == 1:  # the Down velocity
+                axes.invert_yaxis()
             legend(axes)
     return new.figures
 
