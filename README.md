@@ -20,7 +20,8 @@ music source separation, hence the different name.
 | `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts | animations and GUIs |
 | `INS` | `functions`, the `SIM*` simulation scripts | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp` | plots and the two demo scripts |
-| `mssExamples` | the estimation, control and analysis examples | the other examples; `exINS_*` only refer to the `SIMaidedINS*` scripts |
+| `mssExamples` | all examples | `exINS_*` only refer to the `SIMaidedINS*` scripts |
+| `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` | |
 
 ## Differences from MATLAB
 
@@ -96,6 +97,17 @@ heading = data["psi"]
 | `examples.estimation` | `exEKF`, `exEKFparamterEstimation`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
 | `examples.control` | `exFeedback`, `exIntWindup`, `exKT`, `exLQFinHor`, `exLQR`, `exLQtrack`, `exObsCtr`, `exQuadProg`, `exRefMod`, `exSMC`, `exSTA` |
 | `examples.analysis` | `exFFT`, `exLinspec`, `exMDS`, `exMSI`, `exNomoto`, `exRegularWaveEstimation`, `exResonance` |
+| `examples.hydrostatics` | `exAUVHydrostatics`, `exBoxShapedShip`, `exLoadCondition`, `exPlotGM`, `exShipHydrostatics` |
+| `examples.paths` | `exHermiteWaypoints`, `exHybridPath`, `exPathGen`, `exSpline` |
+| `examples.maneuvering` | `exManeuveringModel`, `exPullout`, `exRRD1`, `exRRD2`, `exRRD3`, `exTurnCircle`, `exZigZag` |
+| `examples.vehicle_control` | `exMovingMass`, `exUSVgyrostab`, `exWOPC` |
+| `examples.waves` | `exPlotRAO`, `exWaveForceRAO`, `exWaveMotionRAO` |
+| `examples.forces` | `exWageningen`, `exWindForce` |
+| `demos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` |
+
+Where MATLAB asks in a prompt, menu or dialog, the choice is a keyword or
+argument. The long simulations (`exManeuveringModel`, `exUSVgyrostab`, `exWOPC`)
+take some tens of seconds; a shorter `T_final` speeds them up.
 
 `exINSwaveFilter` and `exWaveFreqObserver` discretize the wave filter with
 Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.

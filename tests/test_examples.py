@@ -2,7 +2,18 @@ import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, load
 
-from pymss_marine.examples import analysis, control, estimation
+from pymss_marine import demos
+from pymss_marine.examples import (
+    analysis,
+    control,
+    estimation,
+    forces,
+    hydrostatics,
+    maneuvering,
+    paths,
+    vehicle_control,
+    waves,
+)
 
 CASES = load("ex_case")
 
@@ -130,7 +141,199 @@ def run_observability():
     return d | {"n_aug": d["n_ctrb_integral"]}
 
 
+def run_plot_gm():
+    d = hydrostatics.exPlotGM()
+    names = ("zn", "BG", "GM_T", "BM_T", "zB", "zG")
+    return {f"{n}_values": d[n] for n in names}
+
+
+def run_wind():
+    d = forces.exWindForce()
+    first, second = d["blendermann94"], d["isherwood72"]
+    names = ("CX", "CY", "CK", "CN")
+    return {
+        **{f"B_{n}": first[n] for n in names},
+        "B_tau": first["tau_w"],
+        **{n: second[n] for n in names},
+        "tau_wind": second["tau_w"],
+    }
+
+
+def run_hermite():
+    d = paths.exHermiteWaypoints(plotStep=100)
+    return d | {"x_path": d["x_path"][::10], "y_path": d["y_path"][::10]}
+
+
+def run_hybrid_path():
+    d = paths.exHybridPath()
+    return {
+        "pd_s": d["pd_s"],
+        "d1_s": d["pd_der_s"][0],
+        "d2_s": d["pd_der_s"][1],
+        "PD": d["pd"][::10],
+        "D1": d["pd_der"][0][::10],
+        "D2": d["pd_der"][1][::10],
+    }
+
+
+def run_path_gen():
+    d = paths.exPathGen()
+    return d | {"X": d["x"], "DX": d["Dxth"], "Y": d["y"], "DDY": d["DDyth"]}
+
+
+def run_plot_rao():
+    d = waves.exPlotRAO()
+    motion = d["motionRAO"]["amp"].copy()
+    motion[3:] = np.rad2deg(motion[3:])
+    amp = np.concatenate((motion, d["forceRAO"]["amp"]))
+    phase = np.concatenate((d["motionRAO"]["phase"], d["forceRAO"]["phase"]))
+    return {
+        "amp": amp[:, ::4],
+        "phs": np.rad2deg(phase[:, ::4]),
+        "w_m": d["motionRAO"]["w"],
+        "w_f": d["forceRAO"]["w"],
+    }
+
+
+def run_wave_force(edits):
+    if "AUV_FUNCTION" in edits:
+        args, every = ("AUV_FUNCTION", "Modified PM", True, 1, 1.2, np.pi / 6, 5), 5
+    else:
+        args, every = ("supply.mat", "JONSWAP", False, 3, 0.8), 25
+        args = (*args, np.deg2rad(140), 20)
+    d = waves.exWaveForceRAO(*args, rng=FakeRng())
+    return d | {n: d[n][::every] for n in ("tau_wave1", "waveElevation")}
+
+
+def run_wave_motion():
+    d = waves.exWaveMotionRAO(T_final=20, rng=FakeRng())
+    names = ("eta_WF", "nu_WF", "nudot_WF", "waveElevation")
+    return d | {n: d[n][::25] for n in names}
+
+
+def run_pullout():
+    d = maneuvering.exPullout()
+    values = (*d["mariner"], *d["tanker"])
+    return dict(zip(("t1", "a1", "b1", "t", "r1", "r2"), values, strict=True))
+
+
+def run_turn_circle():
+    d = maneuvering.exTurnCircle()
+    first = {f"{n}1": v for n, v in d["mariner"]._asdict().items()}
+    return first | d["container"]._asdict()
+
+
+def run_zigzag():
+    d = maneuvering.exZigZag(300, 40)
+    out = {}
+    for suffix, ship in (("1", "mariner"), ("2", "container")):
+        out |= {f"{n}{suffix}": v for n, v in d[ship]._asdict().items()}
+    auv = d["remus100"]
+    return out | {
+        "t3": auv.t,
+        "N3": auv.states[:, 6],
+        "E3": auv.states[:, 7],
+        "psi3": np.rad2deg(auv.states[:, 11]),
+        "delta3": np.rad2deg(auv.delta_c),
+        "U3": auv.U,
+    }
+
+
+def run_rrd2():
+    d = maneuvering.exRRD2(rng=FakeRng())
+    return {
+        "t": d["t"][::200],
+        "xout": d["x"][::200],
+        "G1": d["G1"],
+        "G2": d["G2"],
+        "p1": np.poly(d["poles_open_loop"]).real,
+        "p2": np.poly(d["poles_closed_loop"]).real,
+    }
+
+
+def run_rrd3():
+    d = maneuvering.exRRD3()
+    return {"t": d["t"], "xout": np.column_stack((d["x"], d["U"]))}
+
+
+def run_maneuvering_model():
+    vessels = maneuvering.exManeuveringModel(60, rng=FakeRng)
+    out = {}
+    for choice, d in vessels.items():
+        recorded = {"U": d["U"], "waveData": d["waveData"][::20]}
+        for name in ("eta_cummins", "eta_eq", "eta_dot", "eta_dot_eq"):
+            values = d[name][::20].copy()
+            values[:, 3:] = np.rad2deg(values[:, 3:])
+            if name.startswith("eta_dot"):
+                values[:, 0] -= d["U"]
+            recorded[name] = values
+        out[f"V{choice}"] = recorded
+    return out
+
+
+def run_gyrostab():
+    d = vehicle_control.exUSVgyrostab(4, 2, rng=FakeRng())
+    on, off = d["gyroOn"], d["gyroOff"]
+    return {
+        "on_x": on["x"][::20],
+        "off_x": off["x"][::20],
+        "on_tau": np.column_stack((on["tauCommand"], on["tauApplied"]))[::20],
+        "wv": np.column_stack((d["waveElevation"], d["waveLoads"]))[::20],
+        "rollRMS": np.rad2deg(d["rollRMS"]),
+        "reduction": d["rollReductionPercent"],
+    }
+
+
+def run_wopc(edits):
+    d = vehicle_control.exWOPC(1 if "flag = 1;" in edits else 0, 60)
+    return {
+        "S": {
+            name: value[::20] if np.ndim(value) and len(value) > 100 else value
+            for name, value in d.items()
+        }
+    }
+
+
+def run_stab(edits):
+    d = demos.StabDemo(int(edits.split("No = ")[2][0]))
+    return d | {n: np.rad2deg(d[n]) for n in ("r", "psi", "delta")}
+
+
+# Scripts that are recorded with several settings, told apart by their edits.
+VARIANTS = {
+    "exWaveForceRAO": run_wave_force,
+    "exWOPC": run_wopc,
+    "../mssDemos/StabDemo": run_stab,
+}
+
+
 RUNS = {
+    "exAUVHydrostatics": lambda: hydrostatics.exAUVHydrostatics(
+        np.deg2rad(10), np.deg2rad(20)
+    ),
+    "exShipHydrostatics": hydrostatics.exShipHydrostatics,
+    "exBoxShapedShip": hydrostatics.exBoxShapedShip,
+    "exLoadCondition": hydrostatics.exLoadCondition,
+    "exPlotGM": run_plot_gm,
+    "exWindForce": run_wind,
+    "exWageningen": forces.exWageningen,
+    "exHermiteWaypoints": run_hermite,
+    "exHybridPath": run_hybrid_path,
+    "exPathGen": run_path_gen,
+    "exSpline": paths.exSpline,
+    "exPlotRAO": run_plot_rao,
+    "exWaveMotionRAO": run_wave_motion,
+    "exPullout": run_pullout,
+    "exTurnCircle": run_turn_circle,
+    "exZigZag": run_zigzag,
+    "exRRD1": maneuvering.exRRD1,
+    "exRRD2": run_rrd2,
+    "exRRD3": run_rrd3,
+    "exManeuveringModel": run_maneuvering_model,
+    "exMovingMass": vehicle_control.exMovingMass,
+    "exUSVgyrostab": run_gyrostab,
+    "../mssDemos/KinDemo": demos.KinDemo,
+    "../mssDemos/WaveDemo": demos.WaveDemo,
     "exEKF": lambda: estimation.exEKF(rng=FakeRng()),
     "exEKFparamterEstimation": lambda: estimation.exEKFparamterEstimation(
         rng=FakeRng()
@@ -167,7 +370,7 @@ TOLERANCE = {"exKT": 1e-6, "exLinspec": 1e-6, "exQuadProg": 1e-7}
 
 
 def ids(case):
-    return case["args"][0]
+    return case["args"][0].split("/")[-1]
 
 
 @pytest.mark.parametrize("case", CASES, ids=ids)
@@ -176,10 +379,14 @@ def test_example_matches_octave(case):
     expected = case["out"][0]
     if name == "exPassiveWavefilterAutopilot":
         result = run_passive_autopilot(1 if "= 1;" in edits[-1][1] else 2)
+    elif name in VARIANTS:
+        result = VARIANTS[name](str(edits))
     else:
         result = RUNS[name]()
     for key in np.atleast_1d(names):
-        actual = thin(result[key], every) if np.ndim(result[key]) else result[key]
+        actual = result[key]
+        if every > 1 and np.ndim(actual):
+            actual = thin(actual, every)
         if name in TOLERANCE:
             recorded = np.asarray(expected[key], dtype=float)
             np.testing.assert_allclose(
@@ -215,3 +422,37 @@ def test_example_argument_checks():
 def test_exSMC_switching_functions(flag):
     data = control.exSMC(flag, N=200)
     assert np.isfinite(data["delta_c"]).all()
+
+
+def test_exRRD1_zeros_and_poles_give_the_response():
+    data = maneuvering.exRRD1()
+    s = 1j * data["w"]
+    for name in ("yaw", "roll", "red_yaw", "red_roll"):
+        model = data[name]
+        response = (
+            model["gain"]
+            * np.prod(s[:, None] - model["zeros"], axis=1)
+            / np.prod(s[:, None] - model["poles"], axis=1)
+        )
+        np.testing.assert_allclose(np.abs(response), model["mag"], rtol=1e-6)
+        np.testing.assert_allclose(
+            np.angle(response * np.exp(-1j * model["phase"])), 0, atol=1e-6
+        )
+
+
+def test_ManDemo_runs_the_chosen_example(monkeypatch):
+    monkeypatch.setattr(demos, "exZigZag", lambda: "zigzag")
+    assert demos.ManDemo(2) == "zigzag"
+    with pytest.raises(ValueError, match="demo"):
+        demos.ManDemo(4)
+
+
+def test_second_batch_argument_checks():
+    with pytest.raises(ValueError, match="Heading"):
+        waves.exPlotRAO((45.5,))
+    with pytest.raises(ValueError, match="vesselChoice"):
+        maneuvering.compareVessel(4)
+    with pytest.raises(ValueError, match="maneuver"):
+        demos.StabDemo(5)
+    with pytest.raises(ValueError, match="flag"):
+        vehicle_control.exWOPC(2)

@@ -1171,3 +1171,148 @@ blob = "8046eeb13b2b7a817a89465e6f4c034354c81bf4"
 source = "mssExamples/exResonance.m"
 target = "src/pymss_marine/examples/analysis.py"
 blob = "5240a5e54267d05f92a7ae2f27cb1b092d2a3726"
+
+[[port]]
+source = "mssExamples/exAUVHydrostatics.m"
+target = "src/pymss_marine/examples/hydrostatics.py"
+blob = "15079964217316c021109e64f94d334c6c0a0a5d"
+
+[[port]]
+source = "mssExamples/exShipHydrostatics.m"
+target = "src/pymss_marine/examples/hydrostatics.py"
+blob = "c5d137f7863b731d309c461627e2818e2dbcc38a"
+
+[[port]]
+source = "mssExamples/exBoxShapedShip.m"
+target = "src/pymss_marine/examples/hydrostatics.py"
+blob = "dfd5ce0ff957ba1d7113eb22b7d6407b88ac1148"
+
+[[port]]
+source = "mssExamples/exLoadCondition.m"
+target = "src/pymss_marine/examples/hydrostatics.py"
+blob = "e2177b0df16f0658783fcc97a2c4c7c38793a695"
+
+[[port]]
+source = "mssExamples/exPlotGM.m"
+target = "src/pymss_marine/examples/hydrostatics.py"
+blob = "44c98ab3e400195ef45022cc21e0df2befb6e892"
+
+[[port]]
+source = "mssExamples/exHermiteWaypoints.m"
+target = "src/pymss_marine/examples/paths.py"
+blob = "1f6faf7e16feda8e19671c8e40acb2aee821358a"
+
+[[port]]
+source = "mssExamples/exHybridPath.m"
+target = "src/pymss_marine/examples/paths.py"
+blob = "7c365f59ca416884dafce54ebf083a612d89d4c5"
+
+[[port]]
+source = "mssExamples/exPathGen.m"
+target = "src/pymss_marine/examples/paths.py"
+blob = "0cc9a0a1c2f10c4dfcde0c3c1bff78b9bee6869d"
+
+[[port]]
+source = "mssExamples/exSpline.m"
+target = "src/pymss_marine/examples/paths.py"
+blob = "a8e761a838c87b847de6ef8c11cfb4780eb0d366"
+
+[[port]]
+source = "mssExamples/exWageningen.m"
+target = "src/pymss_marine/examples/forces.py"
+blob = "2c0ed392301562930c5626a9ca51e8a5cd6adc5f"
+
+[[port]]
+source = "mssExamples/exWindForce.m"
+target = "src/pymss_marine/examples/forces.py"
+blob = "609ebec1b24580ff807cc3b466966dc8978a9db4"
+
+[[port]]
+source = "mssExamples/exPlotRAO.m"
+target = "src/pymss_marine/examples/waves.py"
+blob = "fa2a90869fac8a6ddafaa001b12f5114976c3002"
+
+[[port]]
+source = "mssExamples/exWaveForceRAO.m"
+target = "src/pymss_marine/examples/waves.py"
+blob = "bd8c67420383049192549d09e473d0beb5d40856"
+
+[[port]]
+source = "mssExamples/exWaveMotionRAO.m"
+target = "src/pymss_marine/examples/waves.py"
+blob = "1849fe12cc5529f098e8c241bdc33c92d285c59b"
+
+[[port]]
+source = "mssExamples/exPullout.m"
+target = "src/pymss_marine/examples/maneuvering.py"
+blob = "06976fab4eb06f99f1f6c5b173ed6183ba4cbe4b"
+
+[[port]]
+source = "mssExamples/exTurnCircle.m"
+target = "src/pymss_marine/examples/maneuvering.py"
+blob = "09d771c1472c76e6e774c67e33fb435762b01102"
+
+[[port]]
+source = "mssExamples/exZigZag.m"
+target = "src/pymss_marine/examples/maneuvering.py"
+blob = "13fd68554467b7c4ff00a8024d6ce74d28ea6b80"
+
+[[port]]
+source = "mssExamples/exRRD1.m"
+target = "src/pymss_marine/examples/maneuvering.py"
+blob = "660a8b0638d88847ce729371ca9a1fe23c959a63"
+
+[[port]]
+source = "mssExamples/exRRD2.m"
+target = "src/pymss_marine/examples/maneuvering.py"
+blob = "477606444b120567cb1aff3bfa374a7cfc82d47b"
+
+[[port]]
+source = "mssExamples/exRRD3.m"
+target = "src/pymss_marine/examples/maneuvering.py"
+blob = "ed7b93357541029c9c617be3fddfc323a3f47f2d"
+
+[[port]]
+source = "mssExamples/exManeuveringModel.m"
+target = "src/pymss_marine/examples/maneuvering.py"
+blob = "ddb401de1d7145229ebbddd01e2e693616df9308"
+
+[[port]]
+source = "mssExamples/exMovingMass.m"
+target = "src/pymss_marine/examples/vehicle_control.py"
+blob = "1e66e80a61756a398438ae92a2e5fc73076eb554"
+
+[[port]]
+source = "mssExamples/exUSVgyrostab.m"
+target = "src/pymss_marine/examples/vehicle_control.py"
+blob = "68ff5184b5fbeddac017a7b99beb95e273fe8885"
+
+[[port]]
+source = "mssExamples/exWOPC.m"
+target = "src/pymss_marine/examples/vehicle_control.py"
+blob = "74ea4511442e0ee4f7fc2cbe9ec3c83d084fabdc"
+
+[[port]]
+source = "mssDemos/KinDemo.m"
+target = "src/pymss_marine/demos.py"
+blob = "1d8344e84d635b690613854de7fc66b6c96dd676"
+
+[[port]]
+source = "mssDemos/ManDemo.m"
+target = "src/pymss_marine/demos.py"
+blob = "2ac5f33cb26206258936e341660d63872968ef57"
+
+[[port]]
+source = "mssDemos/StabDemo.m"
+target = "src/pymss_marine/demos.py"
+blob = "368f547383e92ef9cdd3cdf64c90990aae1b9238"
+
+[[port]]
+source = "mssDemos/WaveDemo.m"
+target = "src/pymss_marine/demos.py"
+blob = "ad43313a715ce44014057951daa235ef4ad889ba"
+
+[[port]]
+source = "mssExamples/data/s175_speedDependent.mat"
+target = "src/pymss_marine/examples/data/s175_speedDependent.mat"
+blob = "ad0eb08ffe76fd408f2b5ef1158cad10f07781bf"

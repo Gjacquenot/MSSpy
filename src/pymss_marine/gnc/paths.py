@@ -187,30 +187,36 @@ def projectToPath(
     k_max = min(N - 2, max(int(ahead[-1]), k_old + 1) if ahead.size else k_old + 1)
 
     p = np.array([x, y], dtype=float)
-    best = PathProjection(
-        k_old, 0.0, ps[k_old], px[k_old], py[k_old], ppi[k_old], 0.0, 0.0, np.inf
+    start = np.column_stack((px[k_min : k_max + 1], py[k_min : k_max + 1]))
+    end = np.column_stack((px[k_min + 1 : k_max + 2], py[k_min + 1 : k_max + 2]))
+    segments = end - start
+    L2 = np.sum(segments**2, axis=1)
+    along = np.sum((p - start) * segments, axis=1)
+    degenerate = L2 < 1e-12
+    mu = np.clip(
+        np.divide(along, L2, out=np.zeros_like(along), where=~degenerate), 0, 1
     )
-    for k in range(k_min, k_max + 1):
-        pk = np.array([px[k], py[k]])
-        dk = np.array([px[k + 1], py[k + 1]]) - pk
-        L2 = dk @ dk
-        mu = 0.0 if L2 < 1e-12 else min(max((p - pk) @ dk / L2, 0.0), 1.0)
-        projection = pk + mu * dk
-        d = p - projection
-        dist2 = d @ d
-        if dist2 < best.dist2:
-            angle = ppi[k] + mu * ssa(ppi[k + 1] - ppi[k])
-            c, s = np.cos(angle), np.sin(angle)
-            values = (
-                ps[k] + mu * (ps[k + 1] - ps[k]),
-                *projection,
-                angle,
-                c * d[0] + s * d[1],
-                -s * d[0] + c * d[1],
-                dist2,
-            )
-            best = PathProjection(k, float(mu), *(float(v) for v in values))
-    return best
+    projections = start + mu[:, None] * segments
+    dist2 = np.sum((p - projections) ** 2, axis=1)
+    dist2 = np.where(np.isnan(dist2), np.inf, dist2)
+
+    i = int(np.argmin(dist2))  # the first of equally near segments
+    if not np.isfinite(dist2[i]):
+        values = (ps[k_old], px[k_old], py[k_old], ppi[k_old], 0.0, 0.0, np.inf)
+        return PathProjection(k_old, 0.0, *(float(v) for v in values))
+    k = k_min + i
+    d = p - projections[i]
+    angle = ppi[k] + mu[i] * ssa(ppi[k + 1] - ppi[k])
+    c, s = np.cos(angle), np.sin(angle)
+    values = (
+        ps[k] + mu[i] * (ps[k + 1] - ps[k]),
+        *projections[i],
+        angle,
+        c * d[0] + s * d[1],
+        -s * d[0] + c * d[1],
+        dist2[i],
+    )
+    return PathProjection(k, float(mu[i]), *(float(v) for v in values))
 
 
 class HybridPath(NamedTuple):
