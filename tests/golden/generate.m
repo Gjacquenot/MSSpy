@@ -3,7 +3,8 @@
 root = pwd;
 mss = fullfile(root, 'upstream', 'MSS');
 addpath(genpath(fullfile(mss, 'LIBRARY')), fullfile(mss, 'GNC'), ...
-        fullfile(mss, 'GNC', 'utils'), fullfile(mss, 'HYDRO'));
+        fullfile(mss, 'GNC', 'utils'), fullfile(mss, 'HYDRO'), ...
+        genpath(fullfile(mss, 'CRAFT')), fullfile(mss, 'INS', 'functions'));
 outdir = fullfile(root, 'tests', 'golden', 'data');
 
 % Call the function `name` with each argument list and save inputs and outputs.
@@ -85,3 +86,4 @@ record(outdir, 'llh2flat', 3, split(cellfun(@(v) [v origin], llh, 'UniformOutput
 run(fullfile(root, 'tests', 'golden', 'generate_library.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_gnc.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_environment.m'));
+run(fullfile(root, 'tests', 'golden', 'generate_craft.m'));
