@@ -53,7 +53,10 @@ def main() -> int:
     added = [path for path in added if path]
     total = sum(path.endswith(".m") for path in current)
 
-    print(f"Ported {len(ports)} of {total} upstream .m files (ref: {ref})")
+    ported = sum(port["source"].endswith(".m") for port in ports)
+    print(f"Ported {ported} of {total} upstream .m files (ref: {ref})")
+    if len(ports) > ported:
+        print(f"Data files tracked: {len(ports) - ported}")
     print(f"Ported files needing review: {len(stale)}")
     for line in stale:
         print(f"  {line}")

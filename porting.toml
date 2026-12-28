@@ -576,3 +576,73 @@ blob = "a19569df7d1c5a561a5b52777a2383ce584316dc"
 source = "INS/functions/gravity.m"
 target = "src/pymss_marine/ins/functions.py"
 blob = "f01cb4b426345b048651aab34e1a0c6a8c145ed1"
+
+[[port]]
+source = "CRAFT/AUV/models/lauvMarie.m"
+target = "src/pymss_marine/craft/auv.py"
+blob = "ab6a313404bd23c1d677168658bb290988bc8699"
+
+[[port]]
+source = "CRAFT/ROV/models/blueROV2.m"
+target = "src/pymss_marine/craft/rov.py"
+blob = "e296109e1579bc53079840dc49d02ee430ba4d8c"
+
+[[port]]
+source = "CRAFT/ROV/models/blueROV2Heavy.m"
+target = "src/pymss_marine/craft/rov.py"
+blob = "00353ed2b4fa9c31ae899a220e44a4bd2418fd8e"
+
+[[port]]
+source = "CRAFT/SHIP/models/osv.m"
+target = "src/pymss_marine/craft/ship.py"
+blob = "957416d48aed470cbbaa745f2ee70c3277c0f14a"
+
+[[port]]
+source = "CRAFT/USV/models/otter.m"
+target = "src/pymss_marine/craft/usv.py"
+blob = "a853d310aecbf90f051ad7900efc6acbe4be8a56"
+
+[[port]]
+source = "CRAFT/hydroVessel.m"
+target = "src/pymss_marine/craft/hydrovessel.py"
+blob = "0a154d8925b667e709c1c7c25ee23daf3ce0b164"
+
+[[port]]
+source = "HYDRO/computeManeuveringModel.m"
+target = "src/pymss_marine/hydro/maneuvering.py"
+blob = "eed2a30d865464f9eddb54131e50de1da6383d5f"
+
+[[port]]
+source = "HYDRO/utils/resolveHydroVesselFile.m"
+target = "src/pymss_marine/hydro/vessels.py"
+blob = "6bb2e7cef5d2a0427f58ccc558efb0b12da82c6c"
+
+[[port]]
+source = "HYDRO/utils/hydrodynamicReference.m"
+target = "src/pymss_marine/hydro/vessels.py"
+blob = "77a58ebc818954b5141ad0a43dde6d66ff1bea04"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/supply/supply.mat"
+target = "src/pymss_marine/hydro/vessel_data/supply.mat"
+blob = "5a196244f3edab00a751f4f0b5339b891dda1a11"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/otter/otter_80kg.mat"
+target = "src/pymss_marine/hydro/vessel_data/otter_80kg.mat"
+blob = "809996bed7a65c9fb8433e6f7ba4b4aee4c0f256"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/LAUV_marie/LAUV_marie.mat"
+target = "src/pymss_marine/hydro/vessel_data/LAUV_marie.mat"
+blob = "92c836b0a6fe9d101394becd2966df979a6f0b5c"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/blueROV2/blueROV2.mat"
+target = "src/pymss_marine/hydro/vessel_data/blueROV2.mat"
+blob = "07e1b3c01048106af447828b2a34924c662eeb69"
+
+[[port]]
+source = "HYDRO/vessels_capytaine/blueROV2Heavy/blueROV2Heavy.mat"
+target = "src/pymss_marine/hydro/vessel_data/blueROV2Heavy.mat"
+blob = "516bb6c8080379ccaf51c42bc267117b6b516229"

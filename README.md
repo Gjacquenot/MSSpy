@@ -16,8 +16,8 @@ music source separation, hence the different name.
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants | `maneuvering`, `vesselPeriods`, `waveresponse345` |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation | `lqtracker`, `nomoto`, `utils` (except `rangeCheck`), `obsolete` |
-| `HYDRO` | `Hoerner`, `cylinderDrag` | everything else |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8` | models that load `.mat` data (`osv`, `otter`, `lauvMarie`, BlueROV2), `hydroVessel`, `eelume`, simulation scripts |
+| `HYDRO` | `Hoerner`, `cylinderDrag`, `computeManeuveringModel`, `resolveHydroVesselFile`, `hydrodynamicReference` | everything else |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel` | `eelume`, simulation scripts |
 | `INS` | `gravity` | everything else |
 | `FDI_TOOLBOX` | | everything |
 
@@ -29,6 +29,12 @@ music source separation, hence the different name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
 - Plotting and printing options are not ported.
+- A vessel is a dictionary with the fields of the MATLAB structure.
+  `pymss_marine.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
+  `CRAFT` models are part of the package (copies from MSS, MIT license); pass a
+  path to load another one.
+- `computeManeuveringModel` returns a new dictionary and never prompts: where
+  MATLAB would ask, it uses the upstream default, or raises if there is none.
 - MATLAB structures passed to vehicle models (`vessel`, `gyro`, flight
   parameters) are dictionaries with the same field names.
 - Functions that draw random numbers take an optional `rng`

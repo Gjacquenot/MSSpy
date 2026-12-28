@@ -4,6 +4,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from ..gnc.utils import sat
+from ..hydro.maneuvering import computeManeuveringModel
+from ..hydro.vessels import loadVessel
 from ..ins.functions import gravity
 from ..library.constants import mssConstants
 from ..library.currents import oceanCurrents
@@ -15,6 +17,8 @@ from ..library.modeling import (
     gRvect,
     gvect,
     imlay61,
+    m2c,
+    rbody,
     spheroid,
 )
 
@@ -455,3 +459,76 @@ def npsauv(
     total = tau_control + tau_hydrodynamic + tau_crossflow + tau_hydrostatic
     xdot = np.concatenate((Dnu_c + np.linalg.solve(M, total), J @ x[:6], udot))
     return xdot, U, M, B_delta
+
+
+class lauvMarie:
+    """Light autonomous underwater vehicle LAUV Marie, from its Capytaine data."""
+
+    def __init__(self):
+        self.vessel = None
+        self.w0 = None
+
+    def __call__(
+        self,
+        x: ArrayLike,
+        tau_ext: ArrayLike,
+        Vc: float = 0.0,
+        betaVc: float = 0.0,
+        vD_c: float = 0.0,
+        w0_spectrum: float = 1.0,
+    ) -> tuple[Array, dict]:
+        """Return ``(xdot, vessel)`` with x = [nu, eta]."""
+        if self.vessel is None:
+            vessel = loadVessel("LAUV_marie.mat")
+            vessel["powerBased"]["T_1236"] = np.array([50.0, 5, 5, 5])
+            vessel["powerBased"]["delta_zeta_45"] = np.array([0.2, 0.2])
+            vessel.update(kappa_4=5, kappa_5=5, kappa_6=0)
+            self.vessel = vessel
+        if w0_spectrum != self.w0:
+            powerBased = self.vessel["powerBased"]
+            self.vessel = computeManeuveringModel(
+                self.vessel,
+                w0_spectrum,
+                powerBased["T_1236"],
+                powerBased["delta_zeta_45"],
+            )
+            self.w0 = w0_spectrum
+        vessel = self.vessel
+        main = vessel["main"]
+
+        x = np.asarray(x, dtype=float).ravel()
+        tau_ext = np.asarray(tau_ext, dtype=float).ravel()
+        nu, eta = x[:6], x[6:12]
+        r_bG = np.zeros(3)
+        r_bB = np.ravel(main["CB"]) - np.ravel(main["CG"])
+
+        nu_c, nu_c_dot = _current(
+            np.hypot(Vc, vD_c), betaVc, np.arctan2(vD_c, Vc), eta[3:6], nu[3:6]
+        )
+        nu_r = nu - nu_c
+
+        CRB = rbody(main["m"], main["k44"], main["k55"], main["k66"], nu[3:6], r_bG)[1]
+        CA = m2c(vessel["MA"], nu_r)
+        for i, j in ((4, 2), (4, 0), (5, 0), (5, 1)):
+            CA[i, j] = CA[j, i] = 0
+
+        D = vessel["D"].copy()
+        D[0, 0] = D[0, 0] * np.exp(-3 * abs(nu_r[0]))
+        for i, key in ((3, "kappa_4"), (4, "kappa_5"), (5, "kappa_6")):
+            D[i, i] = D[i, i] * (1 + vessel[key] * abs(nu[i]))
+
+        L_auv, D_auv = main["Lpp"], main["T"]
+        tau_crossflow = crossFlowDrag(L_auv, main["B"], D_auv, nu_r, "cylinder")
+        S = 0.7 * L_auv * D_auv
+        CD_0 = 0.42 * np.pi * (D_auv / 2) ** 2 / S
+        alpha = np.arctan2(nu_r[2], nu_r[0])
+        tau_liftdrag = forceLiftDrag(D_auv, S, CD_0, alpha, np.linalg.norm(nu_r[:3]))
+
+        W = main["m"] * mssConstants().g
+        g_eta = gvect(W, W, eta[4], eta[3], r_bG, r_bB)
+        nudot = nu_c_dot + vessel["Minv"] @ (
+            tau_ext + tau_crossflow + tau_liftdrag - (CRB + CA + D) @ nu_r - g_eta
+        )
+        J = eulerang(*eta[3:6])[0]
+        copy = {k: dict(v) if isinstance(v, dict) else v for k, v in vessel.items()}
+        return np.concatenate((nudot, J @ nu)), copy
