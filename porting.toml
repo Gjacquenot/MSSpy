@@ -776,3 +776,8 @@ blob = "70e7ad0e6ddc699155030af76b2d9a73b3878c79"
 source = "CRAFT/SNAKE/models/eelumeUtils/eelumeThrusterMatrix.m"
 target = "src/pymss_marine/craft/snake.py"
 blob = "bb8016513f32aabf6484a4527782dfda544a3c2c"
+
+[[port]]
+source = "CRAFT/SNAKE/SIMeelume.m"
+target = "src/pymss_marine/craft/snake_sim.py"
+blob = "d2861e0dc87891a5b51c611b961c809110c67114"

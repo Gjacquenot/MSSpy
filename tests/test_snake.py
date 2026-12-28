@@ -7,6 +7,7 @@ from pymss_marine.craft.snake import (
     eelumeLinkPoses,
     eelumeThrusterMatrix,
 )
+from pymss_marine.craft.snake_sim import SIMeelume
 
 KC = eelume()
 
@@ -40,3 +41,27 @@ def test_geometry_matches_octave():
 def test_argument_checks():
     with pytest.raises(ValueError, match="needed"):
         eelume(np.zeros(29))
+
+
+FIELDS = [
+    "state",
+    "positionReference",
+    "quaternionReference",
+    "jointReference",
+    "integralError",
+    "appliedInput",
+    "hysteresisMode",
+    "time",
+]
+
+
+def test_SIMeelume_matches_octave():
+    (case,) = load("sim_case")
+    data = SIMeelume(*case["args"])
+    assert_outputs(tuple(data[name] for name in FIELDS), case["out"])
+
+
+@pytest.mark.parametrize("T_final", [-1, np.inf, np.nan, [1, 2]])
+def test_SIMeelume_rejects_bad_durations(T_final):
+    with pytest.raises(ValueError, match="T_final"):
+        SIMeelume(T_final)
