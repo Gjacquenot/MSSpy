@@ -93,3 +93,4 @@ run(fullfile(root, 'tests', 'golden', 'generate_snake.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_hydro.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_sim.m'));
 run(fullfile(root, 'tests', 'golden', 'generate_fdi.m'));
+run(fullfile(root, 'tests', 'golden', 'generate_examples.m'));

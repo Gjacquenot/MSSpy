@@ -5,7 +5,7 @@
 % answer its questions, hide its plots and stand in for tf, freqresp and tf2ss.
 addpath(fullfile(mss, 'FDI_TOOLBOX'));
 fdi_stubs = fullfile(fileparts(mfilename('fullpath')), 'stubs', 'fdi');
-addpath(fdi_stubs, '-begin');
+addpath(fdi_stubs, fullfile(fdi_stubs, '..', 'plots'), '-begin');
 
 % clicks and answers are the replies to ginput and input, in order
 function [num, den, Ainf_hat] = fdi_case(file, dof, AinfFlag, method, clicks, answers)
@@ -60,4 +60,4 @@ end
 record(outdir, 'vessel2ss_case', 1, ...
        {{'supply.mat', 0, 2.5}, {'supply.mat', 1, 2.5}});
 
-rmpath(fdi_stubs);
+rmpath(fdi_stubs, fullfile(fdi_stubs, '..', 'plots'));

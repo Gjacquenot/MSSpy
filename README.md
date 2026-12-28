@@ -20,6 +20,7 @@ music source separation, hence the different name.
 | `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts | animations and GUIs |
 | `INS` | `functions`, the `SIM*` simulation scripts | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp` | plots and the two demo scripts |
+| `mssExamples` | the estimation, control and analysis examples | the other examples; `exINS_*` only refer to the `SIMaidedINS*` scripts |
 
 ## Differences from MATLAB
 
@@ -77,6 +78,27 @@ depth = data["x"][:, 8]
 | `craft.snake_sim` | `SIMeelume` |
 | `craft.hydrovessel_sim` | `SIMhydroVessel` |
 | `ins.sim` | `SIMaidedINSeuler`, `SIMaidedINSheave`, `SIMaidedINSquat`, `SIMquatMEKF`, `SIMquatObserver` |
+
+## Examples
+
+Each script `exName.m` of `mssExamples` is a function `exName` that returns what
+the script plots or prints, with angles in radians. Nothing is plotted.
+
+```python
+from pymss_marine.examples.control import exSMC
+
+data = exSMC(flag=2)
+heading = data["psi"]
+```
+
+| Module | Functions |
+|---|---|
+| `examples.estimation` | `exEKF`, `exEKFparamterEstimation`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
+| `examples.control` | `exFeedback`, `exIntWindup`, `exKT`, `exLQFinHor`, `exLQR`, `exLQtrack`, `exObsCtr`, `exQuadProg`, `exRefMod`, `exSMC`, `exSTA` |
+| `examples.analysis` | `exFFT`, `exLinspec`, `exMDS`, `exMSI`, `exNomoto`, `exRegularWaveEstimation`, `exResonance` |
+
+`exINSwaveFilter` and `exWaveFreqObserver` discretize the wave filter with
+Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.
 
 Where MATLAB uses a toolbox solver, the port uses SciPy: `SIMosv` allocates
 thrust with SLSQP instead of `fmincon`, and `SIMskywalkerX8` trims with least
