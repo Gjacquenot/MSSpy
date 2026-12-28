@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, load
 
-from pymss_marine import demos
-from pymss_marine.examples import (
+from msspy import demos
+from msspy.examples import (
     analysis,
     control,
     estimation,

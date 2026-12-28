@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, assert_outputs, load
 
-from pymss_marine.ins import attitude, filters, signals
+from msspy.ins import attitude, filters, signals
 
 STATELESS = {
     "acc2rollpitch": attitude.acc2rollpitch,

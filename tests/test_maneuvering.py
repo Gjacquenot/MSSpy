@@ -2,11 +2,11 @@ import numpy as np
 import pytest
 from golden_utils import assert_matches, assert_outputs, load
 
-from pymss_marine.craft.ship import mariner
-from pymss_marine.gnc.control import lqtracker
-from pymss_marine.hydro.vessels import loadVessel, resolveHydroVesselFile
-from pymss_marine.library import maneuvering
-from pymss_marine.library.periods import vesselPeriods
+from msspy.craft.ship import mariner
+from msspy.gnc.control import lqtracker
+from msspy.hydro.vessels import loadVessel, resolveHydroVesselFile
+from msspy.library import maneuvering
+from msspy.library.periods import vesselPeriods
 
 SHIPS = {"mariner": mariner}
 

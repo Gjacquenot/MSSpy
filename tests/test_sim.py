@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, load
 
-from pymss_marine.craft import (
+from msspy.craft import (
     auv_sim,
     hydrovessel_sim,
     rov_sim,
@@ -10,8 +10,8 @@ from pymss_marine.craft import (
     uav_sim,
     usv_sim,
 )
-from pymss_marine.hydro.config import hydroVesselConfig
-from pymss_marine.ins import sim as ins_sim
+from msspy.hydro.config import hydroVesselConfig
+from msspy.ins import sim as ins_sim
 
 
 def check(name, data, tables, step):

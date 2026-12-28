@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from golden_utils import assert_outputs, load, to_python
 
-from pymss_marine.gnc import (
+from msspy.gnc import (
     allocation,
     control,
     guidance,
