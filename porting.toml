@@ -1026,3 +1026,148 @@ blob = "c538bc3135009116c78b56329d3aa6b026e49572"
 source = "HYDRO/utils/vessel2ss.m"
 target = "src/pymss_marine/hydro/statespace.py"
 blob = "7f67f9127dbd5f65b071d402d4d3fc4f5a794738"
+
+[[port]]
+source = "mssExamples/exEKF.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "3d2695f7dff3fad21c6125b539ad8e48e150e6d7"
+
+[[port]]
+source = "mssExamples/exEKFparamterEstimation.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "1535fcb11ea07257f3c182655ff8d93bfa22a93f"
+
+[[port]]
+source = "mssExamples/exINSwaveFilter.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "673ccefe46ce014c4d6fa2ce36659d46947c2295"
+
+[[port]]
+source = "mssExamples/exKF.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "36c93e3a0bea121dc4a553283af198c4a5d009a7"
+
+[[port]]
+source = "mssExamples/exKalmanWavefilterAutopilot.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "f2e899dbd9b76843550e24606b510d79e004183f"
+
+[[port]]
+source = "mssExamples/exOtterEKF.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "94d31ee06df2119bb47d4ace668bb22eb15ca6ec"
+
+[[port]]
+source = "mssExamples/exPassiveObs.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "632df5d0e37dd65bae191b4e852619ce25c1b694"
+
+[[port]]
+source = "mssExamples/exPassiveWavefilterAutopilot.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "b9a36d389a597eb2fa1b93362316eb6b0896ef41"
+
+[[port]]
+source = "mssExamples/exPassiveWavefilterDP.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "8fe984b9e49c5421e8d423a47b8259aa2b26cff3"
+
+[[port]]
+source = "mssExamples/exQuest.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "d2ed030c5e8d079eccfb1cd04973bd16b6389ec5"
+
+[[port]]
+source = "mssExamples/exWaveFreqObserver.m"
+target = "src/pymss_marine/examples/estimation.py"
+blob = "cfb923b1ede05c60f30bb0ebf68073909aaa20c3"
+
+[[port]]
+source = "mssExamples/exFeedback.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "725ca91dd3563e1dda612bfb03bf35d88e3c02e8"
+
+[[port]]
+source = "mssExamples/exIntWindup.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "33e8c4e939637f6a8fb2b8dab7de2dae61dc9207"
+
+[[port]]
+source = "mssExamples/exKT.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "ee988ab5c0369a8687ddcb2d2681793f4b14590c"
+
+[[port]]
+source = "mssExamples/exLQFinHor.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "0868c7428c1118a4de8659a3ca0709f9cc08a87e"
+
+[[port]]
+source = "mssExamples/exLQR.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "d19677dc08f5fef1a6fae86977ccd0a3f534481b"
+
+[[port]]
+source = "mssExamples/exLQtrack.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "64c6fb5dcd453dbf28cb35801be20c675d9a24ea"
+
+[[port]]
+source = "mssExamples/exObsCtr.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "8668059627d8ef4606f17acb8db1bcabad617be6"
+
+[[port]]
+source = "mssExamples/exQuadProg.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "eb0a9145db483047c73032e50cf2609dfbba45f4"
+
+[[port]]
+source = "mssExamples/exRefMod.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "0773ffa87e73b7a35928c73681657722a39f5296"
+
+[[port]]
+source = "mssExamples/exSMC.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "e14aec11a5eb9d4061f76cdb2e4359362becb002"
+
+[[port]]
+source = "mssExamples/exSTA.m"
+target = "src/pymss_marine/examples/control.py"
+blob = "83e14ed26c6f7bd3032575ff828cefbd3a6f2836"
+
+[[port]]
+source = "mssExamples/exFFT.m"
+target = "src/pymss_marine/examples/analysis.py"
+blob = "ddbb0cc55835b53a76cd6a3cec66db81c4face16"
+
+[[port]]
+source = "mssExamples/exLinspec.m"
+target = "src/pymss_marine/examples/analysis.py"
+blob = "5f34aecde7fb743d5e7326af0dd445c9bcb4ee7e"
+
+[[port]]
+source = "mssExamples/exMDS.m"
+target = "src/pymss_marine/examples/analysis.py"
+blob = "699bdc43784093046e65a7a8606793a361acd700"
+
+[[port]]
+source = "mssExamples/exMSI.m"
+target = "src/pymss_marine/examples/analysis.py"
+blob = "6ca06b900c7e5c2410cfe1663032a16772291a64"
+
+[[port]]
+source = "mssExamples/exNomoto.m"
+target = "src/pymss_marine/examples/analysis.py"
+blob = "f23b8bcd6b3cec8ba749141a394af42d2173a499"
+
+[[port]]
+source = "mssExamples/exRegularWaveEstimation.m"
+target = "src/pymss_marine/examples/analysis.py"
+blob = "8046eeb13b2b7a817a89465e6f4c034354c81bf4"
+
+[[port]]
+source = "mssExamples/exResonance.m"
+target = "src/pymss_marine/examples/analysis.py"
+blob = "5240a5e54267d05f92a7ae2f27cb1b092d2a3726"

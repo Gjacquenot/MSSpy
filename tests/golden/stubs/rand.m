@@ -8,8 +8,10 @@ function r = rand(varargin)
   end
   if nargin == 0
     sizes = [1 1];
-  elseif nargin == 1
+  elseif nargin == 1 && isscalar(varargin{1})
     sizes = [varargin{1} varargin{1}];
+  elseif nargin == 1
+    sizes = varargin{1};
   else
     sizes = [varargin{:}];
   end
