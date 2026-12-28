@@ -70,9 +70,12 @@ def waveEncounterPhase(
 
 def _at_headings(table: Array, angles: Array, headings: Array) -> Array:
     """Interpolate each frequency row of ``table`` at the headings (NaN outside)."""
-    return np.array(
-        [np.interp(headings, angles, row, left=np.nan, right=np.nan) for row in table]
-    )
+    left = np.searchsorted(angles, headings, side="right") - 1
+    left = np.clip(left, 0, angles.size - 2)
+    offset = headings - angles[left]
+    slope = (table[:, left + 1] - table[:, left]) / (angles[left + 1] - angles[left])
+    inside = (headings >= angles[0]) & (headings <= angles[-1])
+    return np.where(inside, slope * offset + table[:, left], np.nan)
 
 
 def _relative_headings(waveModel: WaveModel, psi: float, beta_wave: float) -> Array:
