@@ -1,42 +1,28 @@
 # msspy: Marine Systems Simulator in Python
 
-An **unofficial** Python port of the [Marine Systems Simulator (MSS)](https://github.com/cybergalactic/MSS),
-a MATLAB/Octave library by Thor I. Fossen for marine control systems. This
-project is not affiliated with or endorsed by the MSS author.
+`msspy` is a Python library to **create and simulate the dynamic behavior of
+marine systems**: ships, offshore vessels, underwater vehicles, surface craft,
+an unmanned aircraft and a snake robot, with their guidance, navigation and
+control. It comes with ready-made simulations, examples and demos.
 
-- Distribution name: `msspy`
-- Import name: `msspy`
+It is an **unofficial** port of the
+[Marine Systems Simulator (MSS)](https://github.com/cybergalactic/MSS), a
+MATLAB/Octave library by Thor I. Fossen. This project is not affiliated with or
+endorsed by the MSS author. MATLAB and Octave are not needed to use it.
 
-This port is not on PyPI, and the `msspy` package found there does not contain
-it: install from source.
+`msspy` is both the distribution and the import name. This port is not on PyPI,
+and the `msspy` package found there does not contain it: install from source.
 
-**To run a simulation and see its graphs**, go to
-[Run the simulations and see the figures](#run-the-simulations-and-see-the-figures).
+## What the repository contains
 
-**Status:** early, and nothing is published on PyPI.
-
-| Upstream | Ported | Not yet ported |
+| Part | Content | Entry point |
 |---|---|---|
-| `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345` | `animateShip` (animation) |
-| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters` | GUI and plotting, GDF geometry scripts, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
-| `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
-| `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
-| `mssExamples` | all examples and their figures | `exINS_*` only refer to the `SIMaidedINS*` scripts |
-| `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` and their figures | |
+| [Library](#the-library) | vehicle models and the tools to simulate and control them | `import msspy` |
+| [Simulations](#simulations) | 26 closed-loop simulations, with their figures | `msspy SIMname` |
+| [Examples](#examples) | 53 short programs, each on one method | `msspy exName` |
+| [Demos](#demos) | 6 demonstrations: kinematics, maneuvers, stability, waves and radiation models | `msspy KinDemo`, ... |
 
-`mssCraft`, `mssHelp` and `mssPath`, which list files and set up the MATLAB path,
-are not ported either.
-
-## Run the simulations and see the figures
-
-Each of the 26 `SIM*` simulations of MSS has a program in
-[`msspy/scripts/`](msspy/scripts) that runs it and draws the
-figures of the MATLAB script with Matplotlib. `python -m msspy` runs these
-programs, the [examples](#examples) and the demos.
-
-### 1. Install, once
+## Install
 
 Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
 
@@ -63,7 +49,7 @@ rm -rf .venv    # Windows: rmdir /s /q .venv (PowerShell: Remove-Item -Recurse -
 This removes the `msspy` command and everything `pip` installed in `.venv`. The
 cloned files stay, so you can create the environment again with the steps above.
 
-### 2. Get help: the entry points
+## Get help: the entry points
 
 The installation adds the `msspy` command. `python -m msspy` does the same, so
 use it if your shell does not find `msspy`.
@@ -85,9 +71,8 @@ msspy
 msspy SIMremus100 --help
 ```
 
-The names tell what they are: `SIMname` is one of the 26 simulations, `exName`
-one of the examples, and the demos are `KinDemo`, `ManDemo`, `StabDemo`,
-`WaveDemo`, `Demo_FDIRadMod_WA` and `Demo_FDIRadMod_NA`.
+The names tell what they are: `SIMname` is one of the [simulations](#simulations),
+`exName` one of the [examples](#examples), and the rest are the [demos](#demos).
 
 In Python, `help` describes a function, its arguments and what it returns:
 
@@ -97,7 +82,68 @@ from msspy.craft.auv_sim import SIMremus100
 help(SIMremus100)
 ```
 
-### 3. Run a simulation
+## The library
+
+| Package | Content |
+|---|---|
+| `msspy.craft` | models of the vehicles, and their simulations |
+| `msspy.library` | kinematics, rigid-body and added-mass modeling, numerical integration, filters, waves, wind and ocean currents, maneuvering |
+| `msspy.gnc` | guidance, control, reference models, paths, control allocation |
+| `msspy.ins` | inertial navigation and attitude estimation |
+| `msspy.hydro` | hydrodynamic data of vessels and state-space models |
+| `msspy.fdi` | identification of radiation models from frequency-domain data |
+| `msspy.plotting` | the figures of the simulations, examples and demos |
+
+To create a simulation, take a vehicle model, which returns the time derivative
+of its state, and integrate it. Here the REMUS 100 AUV turns for a minute with
+its rudder at 10 degrees:
+
+```python
+import numpy as np
+
+from msspy.craft.auv import remus100
+from msspy.library.numerical_methods import rk4
+
+h = 0.05  # time step (s)
+x = np.zeros(12)  # velocities, then position and Euler angles
+x[0] = 1.0  # surge speed (m/s)
+ui = [np.deg2rad(10), 0.0, 1000.0]  # rudder and stern plane (rad), propeller (rpm)
+
+states = []
+for _ in range(int(60 / h)):
+    x = rk4(lambda x: remus100(x, ui)[0], h, x)
+    states.append(x)
+
+north, east, down = np.array(states)[:, 6:9].T
+```
+
+Guidance laws and controllers go in the same loop. Those with an internal state
+are objects to create once, such as this line-of-sight guidance law:
+
+```python
+from msspy.gnc.guidance import LOSchi, Waypoints
+
+waypoints = Waypoints(x=[0, 50, 100], y=[0, 0, 40])
+guidance = LOSchi()
+chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
+```
+
+### Data and small tools
+
+| Module | Functions |
+|---|---|
+| `craft.ship_data` | `dataCaptPlaush`, `dataContainer`, `dataPretoria`, `dataSpirit`, `forceRAO_navalvessel` |
+| `hydro.wamit_config` | `config_parameters("fpso")`, `("semisub")`, `("tanker")` |
+| `gnc.nomoto` | `nomoto` |
+| `library.wave_response` | `waveresponse345` |
+
+## Simulations
+
+Each of the 26 `SIM*` simulations of MSS has a program in
+[`msspy/scripts/`](msspy/scripts) that runs it and draws the figures of the
+MATLAB script with Matplotlib.
+
+### Run a simulation
 
 ```bash
 python -m msspy SIMremus100
@@ -136,7 +182,7 @@ and so on) are written out in `SETTINGS` in the program of the simulation, such 
 [`run_SIMremus100.py`](msspy/scripts/run_SIMremus100.py): change them for
 one run with an option, or edit them there.
 
-### 4. Choose a simulation
+### Choose a simulation
 
 The run time is that of the default settings, measured on one cloud machine.
 Each name links to its program.
@@ -190,6 +236,34 @@ Each name links to its program.
 The BlueROV2 programs use the random numbers of MATLAB's `rng(1)`, so the waves
 are those of MATLAB.
 
+### From Python
+
+Each MSS script `SIMname.m` is a function `SIMname` that returns a dictionary of
+time histories, with angles in radians. The choices of the MATLAB menus are
+keyword arguments, with the same defaults.
+
+```python
+from msspy.craft.auv_sim import SIMremus100
+
+data = SIMremus100(T_final=60, ControlFlag=4, Hs=0.5, w0=2.0)
+depth = data["x"][:, 8]
+```
+
+| Module | Functions |
+|---|---|
+| `craft.auv_sim` | `SIMdsrv`, `SIMlauvMarie`, `SIMnpsauv`, `SIMremus100` |
+| `craft.rov_sim` | `SIMblueROV2`, `SIMblueROV2Heavy` |
+| `craft.ship_sim` | `SIMclarke83`, `SIMcontainer`, `SIMfrigate`, `SIMmariner`, `SIMnavalvessel`, `SIMnorthernClipper`, `SIMosv`, `SIMsemisub`, `SIMtanker`, `SIMzeefakkel` |
+| `craft.usv_sim` | `SIMotter`, `SIMsurveyUSV` |
+| `craft.uav_sim` | `SIMskywalkerX8` |
+| `craft.snake_sim` | `SIMeelume` |
+| `craft.hydrovessel_sim` | `SIMhydroVessel` |
+| `ins.sim` | `SIMaidedINSeuler`, `SIMaidedINSheave`, `SIMaidedINSquat`, `SIMquatMEKF`, `SIMquatObserver` |
+
+Where MATLAB uses a toolbox solver, the port uses SciPy: `SIMosv` allocates
+thrust with SLSQP instead of `fmincon`, and `SIMskywalkerX8` trims with least
+squares instead of `fminsearch`.
+
 ### Plot from your own code
 
 Each function `plotSIMname` of `msspy.plotting` takes the dictionary that
@@ -213,82 +287,11 @@ MATLAB does so only for some. Panels that show several components together
 curves share a panel, and the photo and particulars windows of the vehicle and
 the ship images are left out.
 
-## Differences from MATLAB
-
-- MATLAB row and column vectors are 1-D NumPy arrays; multiple outputs are tuples.
-- Indices (waypoints, path samples) start at 0.
-- Functions that keep `persistent` variables are classes with the same name.
-  Create the object once, then call it with the MATLAB arguments. Create a new
-  object where MATLAB would use `clear`.
-- Functions compute and return data; they neither plot nor print. The figures of
-  the `SIM*` scripts, the examples and the demos are separate functions (see
-  [Run the simulations and see the figures](#run-the-simulations-and-see-the-figures)
-  and [Examples](#examples)). The plots of the toolboxes are not ported, and
-  there are no animations.
-- A vessel is a dictionary with the fields of the MATLAB structure.
-  `msspy.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
-  `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
-  (copies from MSS, MIT license); pass a path to load another one.
-- `computeManeuveringModel` returns a new dictionary and never prompts: where
-  MATLAB would ask, it uses the upstream default, or raises if there is none.
-- MATLAB structures passed to vehicle models (`vessel`, `gyro`, flight
-  parameters) are dictionaries with the same field names.
-- Functions that draw random numbers take an optional `rng`
-  (`numpy.random.Generator`). The same seed does not reproduce MATLAB's numbers.
-- `FDIRadMod` and `vessel2ss` never prompt. The frequency range, wild points and
-  model order that MATLAB asks for are keyword arguments; by default all data
-  and the automatic order are used. `vessel2ss` returns the model and saves no
-  file. Fits of high order are ill-conditioned: check the response, not the
-  coefficients.
-
-```python
-from msspy.gnc.guidance import LOSchi, Waypoints
-
-waypoints = Waypoints(x=[0, 50, 100], y=[0, 0, 40])
-guidance = LOSchi()
-chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
-```
-
-## Data and small tools
-
-| Module | Functions |
-|---|---|
-| `craft.ship_data` | `dataCaptPlaush`, `dataContainer`, `dataPretoria`, `dataSpirit`, `forceRAO_navalvessel` |
-| `hydro.wamit_config` | `config_parameters("fpso")`, `("semisub")`, `("tanker")` |
-| `gnc.nomoto` | `nomoto` |
-| `library.wave_response` | `waveresponse345` |
-| `fdi.demos` | `Demo_FDIRadMod_WA`, `Demo_FDIRadMod_NA` |
-
-## Simulations
-
-Each MSS script `SIMname.m` is a function `SIMname` that returns a dictionary of
-time histories, with angles in radians. The choices of the MATLAB menus are
-keyword arguments, with the same defaults.
-
-```python
-from msspy.craft.auv_sim import SIMremus100
-
-data = SIMremus100(T_final=60, ControlFlag=4, Hs=0.5)
-depth = data["x"][:, 8]
-```
-
-| Module | Functions |
-|---|---|
-| `craft.auv_sim` | `SIMdsrv`, `SIMlauvMarie`, `SIMnpsauv`, `SIMremus100` |
-| `craft.rov_sim` | `SIMblueROV2`, `SIMblueROV2Heavy` |
-| `craft.ship_sim` | `SIMclarke83`, `SIMcontainer`, `SIMfrigate`, `SIMmariner`, `SIMnavalvessel`, `SIMnorthernClipper`, `SIMosv`, `SIMsemisub`, `SIMtanker`, `SIMzeefakkel` |
-| `craft.usv_sim` | `SIMotter`, `SIMsurveyUSV` |
-| `craft.uav_sim` | `SIMskywalkerX8` |
-| `craft.snake_sim` | `SIMeelume` |
-| `craft.hydrovessel_sim` | `SIMhydroVessel` |
-| `ins.sim` | `SIMaidedINSeuler`, `SIMaidedINSheave`, `SIMaidedINSquat`, `SIMquatMEKF`, `SIMquatObserver` |
-
 ## Examples
 
 Each script `exName.m` of `mssExamples` is a function `exName` that returns what
 the script plots or prints, with angles in radians. Its figures are drawn by
-`plotExName` in `msspy.plotting.examples`, and those of the demos by
-`plotKinDemo`, `plotStabDemo` and `plotWaveDemo`:
+`plotExName` in `msspy.plotting.examples`:
 
 ```python
 from msspy.examples.control import exSMC
@@ -303,12 +306,11 @@ The plot functions take the same `basename` and `display` arguments as those of
 the simulations (see [Plot from your own code](#plot-from-your-own-code)). Depth,
 heave position and heave velocity axes point downwards. `exAUVHydrostatics`,
 `exBoxShapedShip`, `exShipHydrostatics`, `exLQR`, `exLQtrack`, `exObsCtr`,
-`exQuest` and `exRegularWaveEstimation` draw nothing, and `ManDemo` only runs
-`exTurnCircle`, `exZigZag` or `exPullout`, whose plot functions draw its results.
+`exQuest` and `exRegularWaveEstimation` draw nothing.
 
-The examples and demos also run from the command line, with their arguments as
-options. Without figures, or with `--no-display` and no `--basename`, the fields
-of the result are printed:
+Run an example by its name, with the arguments of its function as options.
+Without figures, or with `--no-display` and no `--basename`, the fields of the
+result are printed:
 
 ```bash
 python -m msspy exSMC --flag 2 --basename out/smc
@@ -332,7 +334,6 @@ angles: `--help` marks these options as required.
 | `examples.vehicle_control` | `exMovingMass`, `exUSVgyrostab`, `exWOPC` |
 | `examples.waves` | `exPlotRAO`, `exWaveForceRAO`, `exWaveMotionRAO` |
 | `examples.forces` | `exWageningen`, `exWindForce` |
-| `demos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` |
 
 Where MATLAB asks in a prompt, menu or dialog, the choice is a keyword or
 argument. The long simulations (`exManeuveringModel`, `exUSVgyrostab`, `exWOPC`)
@@ -341,11 +342,53 @@ take some tens of seconds; a shorter `T_final` speeds them up.
 `exINSwaveFilter` and `exWaveFreqObserver` discretize the wave filter with
 Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.
 
-Where MATLAB uses a toolbox solver, the port uses SciPy: `SIMosv` allocates
-thrust with SLSQP instead of `fmincon`, and `SIMskywalkerX8` trims with least
-squares instead of `fminsearch`.
+## Demos
 
-## Install from source
+| Demo | What it shows | Command |
+|---|---|---|
+| `KinDemo` | Euler-angle and quaternion kinematics for the same angular velocity | `msspy KinDemo` |
+| `ManDemo` | a turning circle (1), zigzag (2) or pull-out (3) maneuver | `msspy ManDemo --demo 1` |
+| `StabDemo` | the stability of a ship after a yaw impulse, without (1) or with control (2 to 4) | `msspy StabDemo --maneuver 1` |
+| `WaveDemo` | the modified Pierson-Moskowitz, JONSWAP and Torsethaugen wave spectra | `msspy WaveDemo` |
+| `Demo_FDIRadMod_WA` | a radiation model identified with the infinite-frequency added mass known | `msspy Demo_FDIRadMod_WA` |
+| `Demo_FDIRadMod_NA` | the same without it, so that the added mass is estimated | `msspy Demo_FDIRadMod_NA` |
+
+The first four are functions of `msspy.demos`, drawn by `plotKinDemo`,
+`plotStabDemo` and `plotWaveDemo` of `msspy.plotting.examples`; `ManDemo` runs
+`exTurnCircle`, `exZigZag` or `exPullout`, whose plot functions draw its results.
+The last two are in `msspy.fdi.demos` and draw nothing: their results are
+printed.
+
+## Differences from MATLAB
+
+- MATLAB row and column vectors are 1-D NumPy arrays; multiple outputs are tuples.
+- Indices (waypoints, path samples) start at 0.
+- Functions that keep `persistent` variables are classes with the same name.
+  Create the object once, then call it with the MATLAB arguments. Create a new
+  object where MATLAB would use `clear`.
+- Functions compute and return data; they neither plot nor print. The figures of
+  the `SIM*` scripts, the examples and the demos are separate functions (see
+  [Simulations](#simulations) and [Examples](#examples)). The plots of the
+  toolboxes are not ported, and there are no animations.
+- A vessel is a dictionary with the fields of the MATLAB structure.
+  `msspy.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
+  `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
+  (copies from MSS, MIT license); pass a path to load another one.
+- `computeManeuveringModel` returns a new dictionary and never prompts: where
+  MATLAB would ask, it uses the upstream default, or raises if there is none.
+- MATLAB structures passed to vehicle models (`vessel`, `gyro`, flight
+  parameters) are dictionaries with the same field names.
+- Functions that draw random numbers take an optional `rng`
+  (`numpy.random.Generator`). The same seed does not reproduce MATLAB's numbers.
+- `FDIRadMod` and `vessel2ss` never prompt. The frequency range, wild points and
+  model order that MATLAB asks for are keyword arguments; by default all data
+  and the automatic order are used. `vessel2ss` returns the model and saves no
+  file. Fits of high order are ill-conditioned: check the response, not the
+  coefficients.
+
+## Development
+
+### Install from source
 
 ```bash
 git clone --recurse-submodules https://github.com/Gjacquenot/MSSpy.git
@@ -359,7 +402,7 @@ cd MSSpy && pip install -e ".[test,lint,plot]"
 pytest
 ```
 
-## Code quality
+### Code quality
 
 `pytest` prints a coverage report with the lines that no test runs. CI fails
 below 90% coverage.
@@ -372,11 +415,11 @@ ruff check --fix
 ruff format
 ```
 
-## Layout
+### Layout
 
 | Path | Content |
 |---|---|
-| `msspy/` | Python package: `gnc`, `library`, `craft`, `ins`, `hydro`, `plotting` |
+| `msspy/` | Python package: `library`, `gnc`, `craft`, `ins`, `hydro`, `fdi`, `plotting`, `examples` and `demos.py` |
 | `msspy/scripts/` | One program per `SIM*` simulation, with its figures |
 | `msspy/__main__.py` | The entry point of `python -m msspy` |
 | `upstream/MSS/` | Original MSS, a git submodule pinned to one commit |
@@ -384,7 +427,7 @@ ruff format
 | `tests/golden/` | Reference outputs generated by running the originals in GNU Octave |
 | `tools/upstream_status.py` | Lists upstream changes that affect the port |
 
-## Porting a function
+### Porting a function
 
 1. Add test cases to `tests/golden/generate.m`, then run it from the repository root:
 
@@ -396,7 +439,7 @@ ruff format
 3. Add a test comparing it with the generated data.
 4. Add an entry to `porting.toml`.
 
-## Following upstream
+### Following upstream
 
 A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 `master` and fails when a ported file has changed. To update:
@@ -410,6 +453,24 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 2. Run `octave-cli tests/golden/generate.m` and `pytest`.
 3. Review each file that `tools/upstream_status.py` lists, update the Python
    code and its `blob` hash in `porting.toml`, then commit.
+
+## Status of the port
+
+**Status:** early, and nothing is published on PyPI.
+
+| Upstream | Ported | Not yet ported |
+|---|---|---|
+| `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345` | `animateShip` (animation) |
+| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters` | GUI and plotting, GDF geometry scripts, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
+| `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
+| `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
+| `mssExamples` | all examples and their figures | `exINS_*` only refer to the `SIMaidedINS*` scripts |
+| `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` and their figures | |
+
+`mssCraft`, `mssHelp` and `mssPath`, which list files and set up the MATLAB path,
+are not ported either.
 
 ## License
 
