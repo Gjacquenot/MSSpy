@@ -3,6 +3,86 @@
 # reviewed: git -C upstream/MSS rev-parse HEAD:<source>
 
 [[port]]
+source = "LIBRARY/kinematics/ecef2llh.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "e04360f6754482934b1e325b29a6ff51af43b584"
+
+[[port]]
+source = "LIBRARY/kinematics/euler2q.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "709f81968ac48ac25630944ca79871fdc426dd9e"
+
+[[port]]
+source = "LIBRARY/kinematics/eulerang.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "1a9c158bb56631169c0a668d72c1137094f1aac1"
+
+[[port]]
+source = "LIBRARY/kinematics/flat2llh.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "c1c3f3c5640269d2ce1457606036b1c960b0a39f"
+
+[[port]]
+source = "LIBRARY/kinematics/Hmtrx.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "64409a8bea693d073185239067104aa257d16bc2"
+
+[[port]]
+source = "LIBRARY/kinematics/llh2ecef.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "db5fe7d9c8a0b51fb97e53edfcf332b218f07ccf"
+
+[[port]]
+source = "LIBRARY/kinematics/llh2flat.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "bfaba0943ae47ecca4cdf75e124c1bab678025a1"
+
+[[port]]
+source = "LIBRARY/kinematics/q2euler.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "60b762a3b126ddb057ddcbcea5e333b5c6a08150"
+
+[[port]]
+source = "LIBRARY/kinematics/quatern.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "33ee9123c0c58abff2760d409fdbbd08c5cbf9d9"
+
+[[port]]
+source = "LIBRARY/kinematics/quatprod.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "c5bf4ed81fdc942a5f80dcd9902a3e7b2efeb39e"
+
+[[port]]
+source = "LIBRARY/kinematics/quest.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "5e2f8939c2faf960bde3db60560d7db888f702de"
+
+[[port]]
+source = "LIBRARY/kinematics/quest6dof.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "95aaa40f1f061c7d6558252a4d18f298e7c70b33"
+
+[[port]]
+source = "LIBRARY/kinematics/R2euler.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "98ac45ae01ddc0ab5320f12d8f38aafd3c936b2a"
+
+[[port]]
+source = "LIBRARY/kinematics/Rll.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "e4dcd8fe82410896b655c1f4448fd4c2b04063ee"
+
+[[port]]
+source = "LIBRARY/kinematics/Rquat.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "e7fd5e1457f53b82ec6f603f4bbf54ba1a8ac3e9"
+
+[[port]]
+source = "LIBRARY/kinematics/Rzyx.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "91391190233b3e46f5743ccf45280f99eae58e8d"
+
+[[port]]
 source = "LIBRARY/kinematics/Smtrx.m"
 target = "src/pymss_marine/library/kinematics.py"
 blob = "6cc5afadcb868b8997b17facb79c87e2a65ed5c8"
@@ -11,3 +91,18 @@ blob = "6cc5afadcb868b8997b17facb79c87e2a65ed5c8"
 source = "LIBRARY/kinematics/ssa.m"
 target = "src/pymss_marine/library/kinematics.py"
 blob = "99ba54388a4216a9a5c3fd879098705a11295ba6"
+
+[[port]]
+source = "LIBRARY/kinematics/Tquat.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "85cdc0a47baf08aeb441d512111c6acaf5a93a5b"
+
+[[port]]
+source = "LIBRARY/kinematics/Tzyx.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "2f5de74ab723063946105850f7ee18ff312ce3fa"
+
+[[port]]
+source = "LIBRARY/kinematics/vex.m"
+target = "src/pymss_marine/library/kinematics.py"
+blob = "108e5bfa5b76abd150842bb017ac4b61786e059e"
