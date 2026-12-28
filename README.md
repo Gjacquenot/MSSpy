@@ -14,14 +14,17 @@ music source separation, hence the different name.
 
 | Upstream | Ported | Not yet ported |
 |---|---|---|
-| `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests | `animateShip` (animation) |
-| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, unit conversions | `nomoto` (plot only), MATLAB dialog and printing utilities, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss` | GUI and plotting, GDF geometry scripts, `retardation2ss` (needs a MATLAB toolbox) |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts | animations and GUIs |
+| `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345` | `animateShip` (animation) |
+| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters` | GUI and plotting, GDF geometry scripts, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts | |
-| `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp` | plots and the two demo scripts |
+| `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
 | `mssExamples` | all examples | `exINS_*` only refer to the `SIMaidedINS*` scripts |
 | `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` | |
+
+`mssCraft`, `mssHelp` and `mssPath`, which list files and set up the MATLAB path,
+are not ported either.
 
 ## Differences from MATLAB
 
@@ -55,6 +58,16 @@ waypoints = Waypoints(x=[0, 50, 100], y=[0, 0, 40])
 guidance = LOSchi()
 chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 ```
+
+## Data and small tools
+
+| Module | Functions |
+|---|---|
+| `craft.ship_data` | `dataCaptPlaush`, `dataContainer`, `dataPretoria`, `dataSpirit`, `forceRAO_navalvessel` |
+| `hydro.wamit_config` | `config_parameters("fpso")`, `("semisub")`, `("tanker")` |
+| `gnc.nomoto` | `nomoto` |
+| `library.wave_response` | `waveresponse345` |
+| `fdi.demos` | `Demo_FDIRadMod_WA`, `Demo_FDIRadMod_NA` |
 
 ## Simulations
 
