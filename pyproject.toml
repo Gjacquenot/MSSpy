@@ -17,16 +17,19 @@ test = ["pytest>=8", "pytest-cov>=6", "matplotlib>=3.7"]
 # Minor releases of ruff can add rules, so upgrade it on purpose.
 lint = ["ruff>=0.17,<0.18"]
 
+[project.scripts]
+pymss-marine = "pymss_marine.__main__:main"
+
 [project.urls]
 Repository = "https://github.com/Gjacquenot/pyMSS"
 Upstream = "https://github.com/cybergalactic/MSS"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pymss_marine"]
+packages = ["pymss_marine"]
 
 # Keep the upstream submodule out of the source distribution.
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/scripts", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
+include = ["/pymss_marine", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -43,3 +46,6 @@ extend-exclude = ["upstream"]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "NPY", "RUF"]
 # Names are kept as in the upstream MATLAB code (Rzyx, W, l) to ease tracing.
 ignore = ["N801", "N802", "N803", "N806", "N815", "N816", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"pymss_marine/scripts/run_SIM*.py" = ["N999"]  # named after the MATLAB scripts
