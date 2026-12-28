@@ -403,6 +403,45 @@ def test_lines_match_matlab(case):
         assert getattr(axes, f"{item['axis']}axis_inverted")()
 
 
+# The panels with a vertical position or velocity (w, too), positive downwards
+DOWN_EAST = (6, "Down-East plot (m)")  # only drawn with path following
+AUV_W = {(1, "Heave velocity (m/s)"), (4, "Vehicle heave velocity (m/s)")}
+ROV = {(1, "Depth (m)"), (3, "Heave w (m/s)")}
+DOWNWARDS = {
+    "dsrv": {(2, "Depth z (m)"), (2, "Heave velocity (m/s)")},
+    "npsauv": {(2, "Down position (m)"), DOWN_EAST} | AUV_W,
+    "remus100": {(2, "Heave position (m)"), DOWN_EAST} | AUV_W,
+    "lauvMarie": {(2, "Down position (m)"), DOWN_EAST} | AUV_W,
+    "blueROV2": ROV,
+    "blueROV2Heavy": ROV,
+    "eelume": {(1, "Heave (m/s)"), (3, "Down (m)")},
+    "otter": {(2, "Heave velocity (m/s)"), (3, "Heave position (m)")},
+    "osv": {(2, "CO heave (m)"), (3, "Heave w (m/s)")},
+    "hydroVessel": {(1, "Down position (m)")},
+    "aidedINSheave": {(1, "Down position [m]"), (1, "Down velocity [m/s]")},
+}
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_down_axes_point_downwards(case):
+    name, build = CASES[case]
+    figures = getattr(plotting, "plotSIM" + name)(build(), display=False)
+    inverted = {
+        (number, axes.get_title() or axes.get_ylabel() or axes.lines[0].get_label())
+        for number, figure in figures.items()
+        for axes in figure.axes
+        if not hasattr(axes, "zaxis") and axes.yaxis_inverted()
+    }
+    expected = DOWNWARDS.get(name, set())
+    assert inverted == {
+        (number, title) for number, title in expected if number in figures
+    }
+    for figure in figures.values():
+        for axes in figure.axes:
+            if hasattr(axes, "zaxis") and "Down" in axes.get_zlabel():
+                assert axes.zaxis_inverted()
+
+
 def test_saving_at_300_dpi(tmp_path):
     data = nomoto()
     basename = tmp_path / "new folder" / "frigate"

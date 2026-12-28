@@ -145,7 +145,10 @@ figures = plotSIMremus100(data, basename="out/remus100", display=False)
 `basename` and `display` (default `True`) work like the options above. The result
 is a dictionary of Matplotlib figures, with the MATLAB figure numbers as keys.
 
-The curves are those of MATLAB. Colors differ, legends are added where several
+The curves are those of MATLAB. Vertical axes of Down values (depth, heave
+position, Down velocity and the heave velocity `w`) point downwards, where
+MATLAB does so only for some. Panels that show several components together
+(North, East and Down, or `u`, `v` and `w`) keep the usual direction. Colors differ, legends are added where several
 curves share a panel, and the photo and particulars windows of the vehicle and
 the ship images are left out.
 

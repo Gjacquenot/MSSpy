@@ -52,6 +52,7 @@ def plotSIMotter(data, basename=None, display=True):
             [*nu[:, :3].T, *np.rad2deg(nu[:, 3:6]).T],
             _VELOCITIES,
         )
+        rows[2].invert_yaxis()  # w is positive downwards
         rows[-1].lines[0].set_label("r")
         rows[-1].plot(t, np.rad2deg(data["r_d"]), label="$r_d$")
         legend(rows[-1])
@@ -63,7 +64,10 @@ def plotSIMotter(data, basename=None, display=True):
             (3, np.rad2deg(eta[:, 3]), "Roll angle (deg)"),
             (4, np.rad2deg(eta[:, 4]), "Pitch angle (deg)"),
         ):
-            panel(figure, 5, 1, row, title=title).plot(t, signal)
+            axes = panel(figure, 5, 1, row, title=title)
+            axes.plot(t, signal)
+            if row == 2:  # heave is positive downwards
+                axes.invert_yaxis()
         axes = panel(figure, 5, 1, 5, xlabel="Time (s)", title="Yaw angle (deg)")
         axes.plot(t, np.rad2deg(np.unwrap(eta[:, 5])), label=r"$\psi$")
         axes.plot(t, np.rad2deg(np.unwrap(data["psi_d"])), label=r"$\psi_d$")

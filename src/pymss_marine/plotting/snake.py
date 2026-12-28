@@ -27,6 +27,8 @@ def plotSIMeelume(data, basename=None, display=True):
         for j, label in enumerate(_VELOCITIES):
             axes = panel(figure, 3, 2, j + 1, xlabel="Time (s)", ylabel=label)
             axes.plot(t, nu_b[:, j])
+            if j == 2:  # w is positive downwards
+                axes.invert_yaxis()
 
         figure = new(2, "Eelume joint rates", (11, 2.5 * rows + 1))
         for j in range(n):
@@ -45,6 +47,7 @@ def plotSIMeelume(data, basename=None, display=True):
             axes = panel(figure, 3, 1, j + 1, xlabel="Time (s)", ylabel=label)
             axes.plot(t, pos_b[:, j], label="Actual")
             axes.plot(t, data["positionReference"][:, j], label="Desired")
+        axes.invert_yaxis()  # the last panel is Down
         legend(axes)
 
         figure = new(4, "Eelume base trajectory", (8, 11))
