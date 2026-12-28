@@ -21,7 +21,7 @@ lint = ["ruff>=0.17,<0.18"]
 msspy = "msspy.__main__:main"
 
 [project.urls]
-Repository = "https://github.com/Gjacquenot/pyMSS"
+Repository = "https://github.com/Gjacquenot/MSSpy"
 Upstream = "https://github.com/cybergalactic/MSS"
 
 [tool.hatch.build.targets.wheel]
