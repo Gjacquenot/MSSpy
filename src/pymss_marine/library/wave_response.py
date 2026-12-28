@@ -9,6 +9,7 @@ keep the model returned by each call.
 import warnings
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -435,3 +436,76 @@ def spheroidRAO(
     vessel["forceRAO_FK"] = _complex_rao(FK) | {"w": omega}
     vessel["forceRAO_diffraction"] = _complex_rao(diffraction) | {"w": omega}
     return vessel
+
+
+class WaveResponse345(NamedTuple):
+    t: Array
+    z: Array  # heave (m)
+    phi: Array  # roll (rad)
+    theta: Array  # pitch (rad)
+
+
+def waveresponse345(
+    a: float,
+    beta: float,
+    T_0: float,
+    zeta4: float,
+    T4: float,
+    GMT: float,
+    Cb: float,
+    U: float,
+    L: float,
+    B: float,
+    T: float,
+) -> WaveResponse345:
+    """Steady-state heave, roll and pitch in regular waves (Jensen et al. 2004).
+
+    ``a`` is the wave amplitude (m), ``beta`` the wave direction (rad, pi is head
+    seas), ``T_0`` the wave period (s), ``zeta4`` and ``T4`` the roll damping
+    ratio and natural period (s), ``GMT`` the transverse metacentric height (m),
+    ``Cb`` the block coefficient, ``U`` the speed (m/s) and ``L``, ``B``, ``T``
+    the length, breadth and draught (m). MATLAB plots the result over 20 s.
+
+    The phases use atan as upstream does, so they jump by pi at resonance.
+    """
+    constant = mssConstants()
+    g, rho = constant.g, constant.rho_water
+    nabla = Cb * L * B * T
+    w_0 = 2 * np.pi / T_0
+    k = w_0**2 / g
+    w_e = w_0 - k * U * np.cos(beta)
+    if w_e <= 0:
+        raise ValueError("The formulae need a positive encounter frequency")
+
+    k_e = abs(k * np.cos(beta))
+    sigma = k_e * L / 2
+    kappa = np.exp(-k_e * T)
+    alpha = w_e / w_0
+    A = 2 * np.sin(k * B * alpha**2 / 2) * np.exp(-k * T * alpha**2)
+    f = np.sqrt((1 - k * T) ** 2 + (A**2 / (k * B * alpha**3)) ** 2)
+    F = kappa * f * np.sin(sigma) / sigma
+    G = kappa * f * (6 / L) * (1 / sigma) * (np.sin(sigma) / sigma - np.cos(sigma))
+
+    wn = np.sqrt(g / (2 * T))
+    zeta = (A**2 / (B * alpha**3)) * np.sqrt(1 / (8 * k**3 * T))
+
+    w4 = 2 * np.pi / T4
+    C44 = rho * g * nabla * GMT
+    M44 = C44 / w4**2
+    B44 = 2 * zeta4 * w4 * M44
+    M = np.sin(beta) * np.sqrt(B44 * rho * g**2 / w_e)  # roll moment amplitude
+
+    def oscillator(natural, damping):
+        Z = np.sqrt(
+            (2 * natural * damping) ** 2 + (1 / w_e**2) * (natural**2 - w_e**2) ** 2
+        )
+        eps = np.arctan(2 * w_e * natural * damping / (natural**2 - w_e**2))
+        return Z, eps
+
+    t = 0.1 * np.arange(201)
+    Z3, eps3 = oscillator(wn, zeta)  # heave and pitch share it
+    z = (a * F * wn**2 / (Z3 * w_e)) * np.cos(w_e * t + eps3)
+    theta = (a * G * wn**2 / (Z3 * w_e)) * np.sin(w_e * t + eps3)
+    Z4, eps4 = oscillator(w4, zeta4)
+    phi = ((M / C44) * w4**2 / (Z4 * w_e)) * np.cos(w_e * t + eps4)
+    return WaveResponse345(t, z, phi, theta)

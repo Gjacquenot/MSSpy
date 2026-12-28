@@ -1316,3 +1316,68 @@ blob = "ad43313a715ce44014057951daa235ef4ad889ba"
 source = "mssExamples/data/s175_speedDependent.mat"
 target = "src/pymss_marine/examples/data/s175_speedDependent.mat"
 blob = "ad0eb08ffe76fd408f2b5ef1158cad10f07781bf"
+
+[[port]]
+source = "CRAFT/SHIP/models/shipModels/dataCaptPlaush.m"
+target = "src/pymss_marine/craft/ship_data.py"
+blob = "98e5b7b6b148cb3e7938dad299050d718c5f820f"
+
+[[port]]
+source = "CRAFT/SHIP/models/shipModels/dataContainer.m"
+target = "src/pymss_marine/craft/ship_data.py"
+blob = "500435f146a0a9c48974af4d271fe7ec4d07a77b"
+
+[[port]]
+source = "CRAFT/SHIP/models/shipModels/dataPretoria.m"
+target = "src/pymss_marine/craft/ship_data.py"
+blob = "1b158ea6e0d7d410213d53bcdb333e7be5b3e44e"
+
+[[port]]
+source = "CRAFT/SHIP/models/shipModels/dataSpirit.m"
+target = "src/pymss_marine/craft/ship_data.py"
+blob = "62ea307e1ab95cb5dd916ce864910a490830863b"
+
+[[port]]
+source = "CRAFT/SHIP/models/navalVesselRAOs/forceRAO_navalvessel.m"
+target = "src/pymss_marine/craft/ship_data.py"
+blob = "ca54bb2b0614698ed935aeed2f546b2cfe3ef879"
+
+[[port]]
+source = "CRAFT/SHIP/models/navalVesselRAOs/forceRAO_navalvessel.mat"
+target = "src/pymss_marine/craft/data/forceRAO_navalvessel.mat"
+blob = "34943cbee3874be88b498b60638b01d07fd6f9f9"
+
+[[port]]
+source = "HYDRO/vessels_wamit/fpso_wamitData/config_parameters.m"
+target = "src/pymss_marine/hydro/wamit_config.py"
+blob = "d33f84b692b45a0334428d776057e9cdf35fe9db"
+
+[[port]]
+source = "HYDRO/vessels_wamit/semisub_wamitData/config_parameters.m"
+target = "src/pymss_marine/hydro/wamit_config.py"
+blob = "4234a443bcd2535764b474adb27cbe4b531d3fd0"
+
+[[port]]
+source = "HYDRO/vessels_wamit/tanker_wamitData/config_parameters.m"
+target = "src/pymss_marine/hydro/wamit_config.py"
+blob = "ca03529833cdb4c15d82a2d547a1c95e710cb090"
+
+[[port]]
+source = "LIBRARY/environment/waveresponse345.m"
+target = "src/pymss_marine/library/wave_response.py"
+blob = "bbbe2624c7d5a7a5757f0e07fb563a4fb95d6835"
+
+[[port]]
+source = "GNC/nomoto.m"
+target = "src/pymss_marine/gnc/nomoto.py"
+blob = "56714d0fd7cd330baafd5dd673210743cdd26106"
+
+[[port]]
+source = "FDI_TOOLBOX/Demo_FDIRadMod_NA.m"
+target = "src/pymss_marine/fdi/demos.py"
+blob = "cdb8b7a57b21b932d65f9b3dbde17aa7e890ab51"
+
+[[port]]
+source = "FDI_TOOLBOX/Demo_FDIRadMod_WA.m"
+target = "src/pymss_marine/fdi/demos.py"
+blob = "b12a8e1343cb199f7e3d4d882e044a3c97ae2066"
