@@ -22,6 +22,10 @@ and the `msspy` package found there does not contain it: install from source.
 | [Examples](#examples) | 53 short programs, each on one method | `msspy exName` |
 | [Demos](#demos) | 6 demonstrations: kinematics, maneuvers, stability, waves and radiation models | `msspy KinDemo`, ... |
 
+The [MSSpy Quick Reference](MSSpy%20Quick%20Reference.md) lists the functions by
+topic, with their imports, as the
+[MSS Quick Reference](https://github.com/cybergalactic/MSS/blob/master/MSS%20Quick%20Reference.md) does for MATLAB.
+
 ## Install
 
 Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
