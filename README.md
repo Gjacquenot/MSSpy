@@ -17,7 +17,7 @@ and the `msspy` package found there does not contain it: install from source.
 
 | Part | Content | Entry point |
 |---|---|---|
-| [Library](#the-library) | vehicle models and the tools to simulate and control them | `import msspy` |
+| [Library](#the-library) | models of ships, a semisubmersible, AUVs, ROVs, USVs, a UAV and a snake robot; kinematics, modeling and numerical integration; waves, wind and ocean currents; guidance and control; inertial navigation and attitude estimation; hydrodynamic data of vessels and identification of their radiation models | `import msspy` |
 | [Simulations](#simulations) | 26 closed-loop simulations, with their figures | `msspy SIMname` |
 | [Examples](#examples) | 53 short programs, each on one method | `msspy exName` |
 | [Demos](#demos) | 6 demonstrations: kinematics, maneuvers, stability, waves and radiation models | `msspy KinDemo`, ... |
