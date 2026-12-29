@@ -77,8 +77,8 @@ SPHEROID = ("AUV_FUNCTION", "Modified PM", True, 1, 1.2, np.pi / 6, 5)
 CASES = {
     "exEKF_1": ("exEKF", lambda: estimation.exEKF(rng=FakeRng())),
     "exEKFparamterEstimation_1": (
-        "exEKFparamterEstimation",
-        lambda: estimation.exEKFparamterEstimation(rng=FakeRng()),
+        "exEKFparameterEstimation",
+        lambda: estimation.exEKFparameterEstimation(rng=FakeRng()),
     ),
     "exFeedback_1": ("exFeedback", lambda: control.exFeedback(rng=FakeRng())),
     "exKF_1": ("exKF", lambda: estimation.exKF(rng=FakeRng())),

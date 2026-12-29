@@ -50,7 +50,7 @@ def plotExEKF(
     return new.figures
 
 
-def plotExEKFparamterEstimation(
+def plotExEKFparameterEstimation(
     data: Mapping, basename: str | Path | None = None, display: bool = True
 ) -> dict[int, Figure]:
     """Plot the states and the estimated parameter of the EKF."""
