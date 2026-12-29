@@ -22,7 +22,8 @@ msspy NAME         # run one of them and draw its figures
 msspy NAME --help  # its options
 ```
 
-Plotting needs Matplotlib: `pip install matplotlib`.
+Plotting needs Matplotlib: `pip install matplotlib`. Each plot function is in the
+module of the function whose data it draws.
 
 ## Table of Contents
 - [CRAFT](#craft-m-files)
@@ -38,6 +39,7 @@ Plotting needs Matplotlib: `pip install matplotlib`.
   - [Transformations](#transformations)
   - [Numerical methods](#numerical-methods)
   - [Signal filters](#signal-filters)
+  - [Plotting](#plotting)
 - [INS](#ins-m-files)
   - [INS error-state Kalman filter (ESKF) simulators](#ins-error-state-kalman-filter-eskf-simulators)
   - [Functions](#functions)
@@ -61,8 +63,8 @@ Plotting needs Matplotlib: `pip install matplotlib`.
 ### Craft simulators
 
 Each simulator returns a dictionary of time series. `T_final` (s) is its first
-argument. `msspy.plotting.plotSIMname(data)` draws the figures of the MATLAB
-script.
+argument. `plotSIMname(data)`, in the same module, draws the figures of the
+MATLAB script.
 
 ```python
 from msspy.craft.auv_sim import (
@@ -354,6 +356,23 @@ from msspy.library.signal_filters import (
 )
 ```
 
+### Plotting
+
+The helpers that the plot functions share.
+
+```python
+from msspy.library.plotting import (
+    figures,  # collect figures, then save them at 300 dpi and show them
+    legend,  # legend at the upper right
+    limit_lines,  # horizontal lines at +value and -value
+    panel,  # add a subplot with its title and axis labels
+    sea_state,  # wave direction, height and peak frequency, for a title
+    stack,  # one signal per row
+    straight_lines_and_circles,  # waypoint legs and switching circles
+    wave_spectrum,  # the wave spectrum and its peak frequency
+)
+```
+
 ## INS (m-files)
 
 ### INS error-state Kalman filter (ESKF) simulators
@@ -406,7 +425,8 @@ msspy StabDemo --maneuver 1
 
 ## MSS examples (m-files)
 
-An example returns its data, and `msspy.plotting.examples` draws the figures.
+An example returns its data, and `plotExName(data)`, in the same module, draws
+the figures.
 
 ```python
 from msspy.examples.analysis import (

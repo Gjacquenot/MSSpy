@@ -5,6 +5,9 @@ data and records every line. The same data is built here, and the lines of the
 Matplotlib figures are compared figure by figure and panel by panel.
 """
 
+import inspect
+import subprocess
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,8 +25,17 @@ import numpy as np
 import pytest
 from golden_utils import load
 
-from msspy import plotting
+from msspy.craft import (
+    auv_sim,
+    hydrovessel_sim,
+    rov_sim,
+    ship_sim,
+    snake_sim,
+    uav_sim,
+    usv_sim,
+)
 from msspy.gnc.guidance import Waypoints
+from msspy.ins import sim as ins_sim
 
 Array = NDArray[np.float64]
 
@@ -374,9 +386,28 @@ def same(a: Sequence[Array], b: Sequence[Array]) -> bool:
     )
 
 
+# The plot function of each simulation, beside it in its module
+MODULES = (
+    auv_sim,
+    hydrovessel_sim,
+    rov_sim,
+    ship_sim,
+    snake_sim,
+    uav_sim,
+    usv_sim,
+    ins_sim,
+)
+PLOTS = {
+    name: function
+    for module in MODULES
+    for name, function in inspect.getmembers(module, inspect.isfunction)
+    if name.startswith("plotSIM") and function.__module__ == module.__name__
+}
+
+
 def test_every_plot_function_is_compared() -> None:
     compared = {"plotSIM" + name for name, _ in CASES.values()}
-    assert compared == set(plotting.__all__)
+    assert compared == set(PLOTS)
     assert set(CASES) == set(RECORDS)
 
 
@@ -384,7 +415,7 @@ def test_every_plot_function_is_compared() -> None:
 def test_lines_match_matlab(case: str) -> None:
     name, build = CASES[case]
     record = RECORDS[case]
-    figures = getattr(plotting, "plotSIM" + name)(build(), display=False)
+    figures = PLOTS["plotSIM" + name](build(), display=False)
 
     expected = {}
     for line in record["lines"]:
@@ -435,7 +466,7 @@ DOWNWARDS = {
 @pytest.mark.parametrize("case", CASES)
 def test_down_axes_point_downwards(case: str) -> None:
     name, build = CASES[case]
-    figures = getattr(plotting, "plotSIM" + name)(build(), display=False)
+    figures = PLOTS["plotSIM" + name](build(), display=False)
     inverted = {
         (number, axes.get_title() or axes.get_ylabel() or axes.lines[0].get_label())
         for number, figure in figures.items()
@@ -455,7 +486,7 @@ def test_down_axes_point_downwards(case: str) -> None:
 def test_saving_at_300_dpi(tmp_path: Path) -> None:
     data = nomoto()
     basename = tmp_path / "new folder" / "frigate"
-    figures = plotting.plotSIMfrigate(data, basename=basename, display=False)
+    figures = ship_sim.plotSIMfrigate(data, basename=basename, display=False)
     assert list(figures) == [1]
     png = basename.parent / "frigate_fig1.png"
     width, height = figures[1].get_size_inches()
@@ -467,11 +498,11 @@ def test_display_shows_the_figures(monkeypatch: pytest.MonkeyPatch) -> None:
     shown = []
     monkeypatch.setattr(plt, "show", lambda: shown.append(plt.get_fignums()))
     plt.close("all")
-    plotting.plotSIMfrigate(nomoto())
+    ship_sim.plotSIMfrigate(nomoto())
     assert len(shown) == 1 and len(shown[0]) == 1
     plt.close("all")
 
-    plotting.plotSIMfrigate(nomoto(), display=False)
+    ship_sim.plotSIMfrigate(nomoto(), display=False)
     assert len(shown) == 1 and plt.get_fignums() == []
 
 
@@ -495,13 +526,37 @@ def test_display_shows_the_figures(monkeypatch: pytest.MonkeyPatch) -> None:
 )
 def test_output_of_the_simulation_can_be_plotted(name: str, options: dict) -> None:
     """The simulations return every field that their figures need."""
-    from msspy.craft import auv_sim, rov_sim, ship_sim, usv_sim
-    from msspy.ins import sim
-
     function = next(
         getattr(module, "SIM" + name)
-        for module in (auv_sim, rov_sim, ship_sim, usv_sim, sim)
+        for module in MODULES
         if hasattr(module, "SIM" + name)
     )
-    figures = getattr(plotting, "plotSIM" + name)(function(**options), display=False)
+    figures = PLOTS["plotSIM" + name](function(**options), display=False)
     assert figures
+
+
+WITHOUT_MATPLOTLIB = """
+import sys
+
+sys.modules["matplotlib"] = None  # as if it were not installed
+from msspy import __main__ as cli
+
+cli.programs()  # imports every module with a program and its plot function
+from msspy.craft.ship_sim import SIMfrigate, plotSIMfrigate
+
+data = SIMfrigate(T_final=1)
+try:
+    plotSIMfrigate(data)
+except ImportError as error:
+    print(error)
+"""
+
+
+def test_matplotlib_is_only_needed_to_draw() -> None:
+    run = subprocess.run(
+        [sys.executable, "-c", WITHOUT_MATPLOTLIB],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert run.stdout == "Plotting needs Matplotlib: pip install matplotlib\n"

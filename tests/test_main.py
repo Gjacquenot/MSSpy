@@ -58,7 +58,8 @@ def test_every_program_has_help_and_its_figures(
     assert "--basename" in text and "--no-display" in text
     pytest.importorskip("matplotlib")
     if name != "ManDemo":
-        assert (craft.plot_function(name, {}) is None) == (name in NO_FIGURES)
+        plot = craft.plot_function(name, function_of(name), {})
+        assert (plot is None) == (name in NO_FIGURES)
 
 
 def function_of(name: str) -> Callable[..., Any]:

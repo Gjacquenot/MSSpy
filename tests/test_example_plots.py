@@ -36,7 +36,6 @@ from msspy.examples import (  # noqa: E402
     vehicle_control,
     waves,
 )
-from msspy.plotting import examples as plots  # noqa: E402
 
 Array = NDArray[np.float64]
 
@@ -163,8 +162,17 @@ CASES = {
 }
 
 
+# The plot function of each example and demo, beside it in its module
+PLOTS = {
+    name: function
+    for module in (*MODULES, demos)
+    for name, function in inspect.getmembers(module, inspect.isfunction)
+    if name.startswith("plot") and function.__module__ == module.__name__
+}
+
+
 def plot_function(name: str) -> Callable[..., dict[int, Figure]]:
-    return getattr(plots, "plot" + name[0].upper() + name[1:])
+    return PLOTS["plot" + name[0].upper() + name[1:]]
 
 
 @pytest.fixture(scope="module")
@@ -260,10 +268,11 @@ def test_every_example_with_figures_has_a_plot_function() -> None:
         for name, function in inspect.getmembers(module, inspect.isfunction)
         if function.__module__ == module.__name__
         and (name.startswith("ex") or name.endswith("Demo"))
+        and not name.startswith("plot")
     }
     plotted = {name for name, _ in CASES.values()}
     plotted |= {"exRRD1"}  # needs a toolbox to record, see below
-    assert {plot_function(name).__name__ for name in plotted} == set(plots.__all__)
+    assert {plot_function(name).__name__ for name in plotted} == set(PLOTS)
     # ManDemo only runs other examples
     assert examples - plotted == NO_FIGURES | {"ManDemo"}
     assert set(CASES) == set(RECORDS)
@@ -323,7 +332,7 @@ def test_down_axes_point_downwards(case: str, data: Callable[[str], dict]) -> No
 def test_exRRD1_draws_the_gain_and_phase_of_its_models() -> None:
     """MATLAB plots these with ``bode``, which the reference runs do not have."""
     result = maneuvering.exRRD1()
-    figures = plots.plotExRRD1(result, display=False)
+    figures = maneuvering.plotExRRD1(result, display=False)
     gain, phase = figures[1].axes
     models = ("yaw", "red_yaw", "roll", "red_roll")
     for name, line, angle in zip(models, gain.lines, phase.lines, strict=True):
@@ -342,7 +351,7 @@ def test_saving_and_showing(
     monkeypatch.setattr(plt, "show", lambda: shown.append(len(plt.get_fignums())))
     plt.close("all")
     basename = tmp_path / "new folder" / "msi"
-    figures = plots.plotExMSI(data("exMSI_1"), basename=basename)
+    figures = analysis.plotExMSI(data("exMSI_1"), basename=basename)
     assert list(figures) == [1, 2] and shown == [2]
     width, height = figures[2].get_size_inches()
     image = plt.imread(basename.parent / "msi_fig2.png")

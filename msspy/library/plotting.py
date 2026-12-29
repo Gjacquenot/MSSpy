@@ -1,33 +1,48 @@
-"""Figure handling and drawing helpers shared by the plot functions."""
+"""Figure handling and drawing helpers shared by the plot functions.
+
+The plot functions are beside the code that computes their data: ``plotSIMname``
+in the module of ``SIMname``, ``plotExName`` in that of ``exName``, and those of
+the demos in ``msspy.demos``. All of them have the arguments
+``(data, basename=None, display=True)`` and return their figures by number.
+
+Matplotlib is only imported when a figure is drawn, so that the rest of the
+package works without it: ``pip install matplotlib``.
+"""
 
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from types import ModuleType
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import NDArray
 
-Array = NDArray[np.float64]
-
-try:
-    import matplotlib as mpl
-    import matplotlib.pyplot as plt
-    from cycler import cycler
+if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
-except ImportError as error:
-    raise ImportError("Plotting needs Matplotlib: pip install matplotlib") from error
+else:  # the names in the hints of the plot functions, without the import
+    Axes = Figure = Any
+
+Array = NDArray[np.float64]
+
+
+def _matplotlib() -> ModuleType:
+    try:
+        import matplotlib
+    except ImportError as error:
+        message = "Plotting needs Matplotlib: pip install matplotlib"
+        raise ImportError(message) from error
+    return matplotlib
+
 
 # A colour-blind tested palette; the names follow the MATLAB colour letters
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 MAGENTA, GREEN, VIOLET, RED = "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"
 BLACK, GRAY = "#191919", "#888888"
 
+_COLOURS = [BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED]
 _STYLE = {
-    "axes.prop_cycle": cycler(
-        color=[BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED]
-    ),
     "axes.edgecolor": GRAY,
     "axes.grid": True,
     "axes.titlesize": 11,
@@ -52,9 +67,13 @@ class Figures:
         """Return a new figure with the MATLAB number ``number``."""
         options = {"figsize": size, "layout": "constrained"}
         if self.display:
+            import matplotlib.pyplot as plt
+
             figure = plt.figure(**options)
             figure.canvas.manager.set_window_title(name)
         else:  # not registered with pyplot: no window and nothing to close
+            from matplotlib.figure import Figure
+
             figure = Figure(**options)
         self.figures[number] = figure
         return figure
@@ -68,7 +87,12 @@ def figures(basename: str | Path | None, display: bool) -> Iterator[Figures]:
     ``<basename>_fig<n>.png``. With ``display``, ``matplotlib.pyplot.show``
     is called.
     """
-    with mpl.rc_context(_STYLE):
+    mpl = _matplotlib()
+    from cycler import cycler  # installed with Matplotlib
+
+    if display:  # before rc_context, which could undo the choice of a backend
+        import matplotlib.pyplot as plt
+    with mpl.rc_context(_STYLE | {"axes.prop_cycle": cycler(color=_COLOURS)}):
         new = Figures(display)
         yield new
         if basename is not None:
