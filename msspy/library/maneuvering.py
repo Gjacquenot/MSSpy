@@ -81,7 +81,34 @@ def turncircle(
     t_rudderexecute: float,
     h: float,
 ) -> Maneuver:
-    """Turning circle with the rudder command ``ui[0]`` from ``t_rudderexecute``."""
+    """Turning circle with the rudder command ``ui[0]`` from ``t_rudderexecute``.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/maneuvering/turncircle.m``:
+
+    TURNCIRCLE  [t,u,v,r,x,y,psi,U] = turncircle(ship,x,ui,t_final,t_rudderexecute,h)
+    computes the turning circle maneuvering indexes, see ExTurnCircle.m
+
+    Inputs:
+     'ship':          Ship model, compatible with the models under /MSS/VESSELS/
+     x:               Initial state vector for ship model
+     ui:              ui = [delta,:] where delta is the rudder command at
+                      time = t_rudderexecute
+     t_final:         Final simulation time
+     t_rudderexecute: Time control input is activated
+     h:               Sampling time
+
+    Outputs:
+     t:               Time vector
+     u,v,r,x,y,psi,U: Time series
+
+    Original author: Thor I. Fossen
+    Date:      18 Jul 2001
+    Revisions:
+      25 Nov 2002 - Expression for Nrudder was corrected, included
+                    plots for rudder execute, 90 deg heading angle
+    """
     samples = _samples(t_final, t_rudderexecute, h)
     delta = np.ravel(ui)[0]
 
@@ -120,7 +147,36 @@ def zigzag(
     h: float,
     maneuver: ArrayLike = (20, 20),
 ) -> Maneuver:
-    """Zigzag test; ``maneuver`` is (rudder angle, heading) in degrees."""
+    """Zigzag test; ``maneuver`` is (rudder angle, heading) in degrees.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/maneuvering/zigzag.m``:
+
+    [t,u,v,r,x,y,psi,U] = zigzag(ship,x,ui,t_final,t_rudderexecute,h,maneuver)
+    performs the zigzag maneuver, see exZigzag.m
+
+    Inputs:
+    'ship':          ship model. Compatible with the models under MSS/VESSELS/
+    x:               initial state vector for ship model
+    ui:              [delta,:] where delta=0 and the other values are nonzero if any
+    t_final:         final simulation time
+    t_rudderexecute: time for which control input is activated
+    h:               sampling time
+    maneuver          [rudder angle, heading angle]. Default 20-20 deg, i.e.
+                     maneuver = [20, 20] rudder is changed to maneuver(1) when
+                     heading angle is larger than maneuver(2)
+
+    Outputs:
+    t               : time vector
+    u,v,r,x,y,psi,U : time series
+
+    Original author: Thor I. Fossen
+    Date:      22th July 2001
+    Revisions:
+      15th July 2002 - Switching logic has been modified to handle
+                       arbitrarily maneuvers
+    """
     return _zigzag_with_rudder(ship, x, ui, t_final, t_rudderexecute, h, maneuver)[0]
 
 
@@ -149,7 +205,31 @@ def zigzag6dof(
     h: float,
     maneuver: ArrayLike = (20, 20),
 ) -> Maneuver6dof:
-    """Zigzag test of a 12-state vehicle. MATLAB only plots these results."""
+    """Zigzag test of a 12-state vehicle. MATLAB only plots these results.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/maneuvering/zigzag6dof.m``:
+
+    zigzag6dof(vehicle,x,ui,t_final,t_rudderexecute,h,maneuver) performs the
+    zigzag maneuver for 6-DOF models, see exZigZag.m
+
+    Inputs:
+    'vehicle':       vehicle model. Compatible with the Remus 100 AUV located
+                     under MSS/VESSELS/
+    x:               initial state vector for vehicle model
+    ui:              [delta,:] where delta=0 and the other values are nonzero if any
+    t_final:         final simulation time
+    t_rudderexecute: time for which control input is activated
+    h:               sampling time
+    maneuver         [rudder angle, heading angle]. Default 20-20 deg, i.e.
+                     maneuver = [20, 20] rudder is changed to maneuver(1) when
+                     the heading angle is larger than maneuver(2)
+
+    Original author: Thor I. Fossen
+    Date:            18 Nov 2023
+    Revisions:
+    """
     samples = _samples(t_final, t_rudderexecute, h)
     rudder = _zigzag_rudder(t_rudderexecute, maneuver, 11, 5)
     t, states, U, delta_c = _simulate(vehicle, x, ui, samples, h, rudder)
@@ -162,6 +242,29 @@ def pullout(
     """Pullout test, 600 s with rudder then 600 s without, to both sides.
 
     Return ``(t, r1, r2)`` with the yaw rates in deg/s.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/maneuvering/pullout.m``:
+
+    PULLOUT  [t,r1,r2] = pullout(ship,x,ui,h)
+
+    Usage:
+      Pullout maneuver for a ship : see exPullout.m
+
+    Inputs :
+      'ship'  : Ship model. Compatible with the models under MSS/VESSEL/
+      x       : Initial state vector for ship model
+      ui = [delta,:] where delta is the rudder command at time = t_rudderexecute
+      h       : Sampling time
+
+    Outputs :
+    t         : Time vector
+    r1,r2 =   : Yaw rates for positive and negative pullouts
+
+    Original author: Thor I. Fossen
+    Date:     25th July 2001
+    Revisions:
     """
     T = 600
     samples = _round(2 * T / h) + 1

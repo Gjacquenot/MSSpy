@@ -1,4 +1,39 @@
-"""Semisubmersible drilling rig ported from MSS ``CRAFT/SHIP/models/semisubModels``."""
+"""Semisubmersible drilling rig ported from MSS ``CRAFT/SHIP/models/semisubModels``.
+
+MATLAB documentation
+--------------------
+From ``CRAFT/SHIP/models/semisubModels/data_rig.m``:
+
+DATA_RIG    Configuration program for computation of LF semi-sub. model
+            Edit file by including main semi-sub. dimensions from drawing.
+            Coordinates are in FSD axes from the original geometry origin
+            at the pontoon baseline. The design waterline is at z = -draft.
+
+            Inputs: main dimensions
+            Output:  DATCONF   (array struct) used by rig.m
+
+_________________________________________________________________
+
+        L11      L12      L13
+     |-------------------------|   Pi = pontoon i  (x)
+  P1 |     O     x o        o  |   Lij = leg j pontoon i (o)
+     |-------------------------|
+                   |
+                   |
+    ---------------------------------------------> x
+                   |
+                   |
+     |-------------------------|
+  P2 |     o     x o        o  |
+     |-------------------------|
+         L21     L22       L23
+                   |
+                   |
+                   v   y
+
+Original author: 12 March 2000  Thor I. Fossen
+________________________________________________________________
+"""
 
 from typing import NamedTuple
 
@@ -35,6 +70,22 @@ def rig(reference: str | None = None) -> RigModel:
     """System matrices of the rig about the geometry origin, or ``rig("CG")``.
 
     The plots, printout and ``rig.mat`` file of the MATLAB version are left out.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/semisubModels/rig.m``:
+
+    [M,D,G,MRB,MA,r_bG,r_bB,T_z,T_phi,T_theta,r_bW] = rig
+    Computes the 6-DOF parameters for the semisubmersible in data_rig.m.
+    rig returns matrices at the original geometry origin, plots the model
+    diagnostics and saves MA, MRB, D and G. rig('CG') returns the matrices
+    at CG for SIMsemisub without plotting or saving a file.
+
+    r_bG, r_bB and r_bW point from the matrix reference to CG, CB and
+    midships on the design waterline, respectively, in FSD axes (m).
+    T_z, T_phi and T_theta are the diagonal-mode period estimates.
+
+    Original author: 2000-03-12 Thor I. Fossen
     """
     useCG = reference is not None
     if useCG and reference.upper() != "CG":

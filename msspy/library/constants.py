@@ -10,5 +10,20 @@ class Constants(NamedTuple):
 
 
 def mssConstants() -> Constants:
-    """Return the constants used throughout MSS."""
+    """Return the constants used throughout MSS.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/mssConstants.m``:
+
+    mssConstants returns common physical constants used by MSS.
+
+    Output:
+      constant.rho_water : Seawater density (kg/m^3)
+      constant.rho_air   : Air density (kg/m^3)
+      constant.g         : Standard gravity (m/s^2)
+
+    Original author: Thor I. Fossen
+    Date: 2026-10-09
+    """
     return Constants()

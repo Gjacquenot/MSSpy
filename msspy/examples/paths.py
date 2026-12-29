@@ -28,6 +28,46 @@ def exHermiteWaypoints(plotStep: int = 500) -> dict:
     steps, five times, with the path (``w_path``, ``x_path``, ``y_path``, its
     angle ``pi_h`` and curvature ``kappa``) and the waypoints ``x_wp``,
     ``y_wp``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exHermiteWaypoints.m``:
+
+    The script computes a C1 cubic Hermite spline path through planar
+    waypoints given in North-East coordinates. The script also simulates a
+    vehicle moving at constant speed and constant course, projects the
+    vehicle position onto the sampled path, and visualizes the corresponding
+    cross-track error.
+
+    The script:
+      1) Generates a cubic Hermite spline path through the waypoints.
+      2) Computes the path tangent angle pi_h(varpi) and curvature kappa(varpi).
+      3) Simulates a vehicle trajectory in the North-East plane.
+      4) Projects the vehicle position locally onto the path.
+      5) Plots the path, vehicle trajectory, projected points, and the
+         orthogonal cross-track error lines.
+
+    Inputs:
+      The script uses internally defined:
+        wpt.pos.x  - Waypoint North coordinates (m)
+        wpt.pos.y  - Waypoint East coordinates (m)
+        Umax       - Maximum/path-following speed used in the spline setup (m/s)
+        h          - Sampling time for vehicle simulation (s)
+
+    Outputs:
+      Figure 1:
+        - Hermite spline path
+        - Waypoints
+        - Simulated vehicle trajectory
+        - Projected points on the path
+        - Cross-track error lines
+
+      Figure 2:
+        - Path tangent angle pi_h(varpi)
+        - Path curvature kappa(varpi)
+
+    Original author: Thor I. Fossen
+    Date:      2026-03-30
     """
     Umax, h = 1.0, 0.1
     wpt = Waypoints(x=[0, 150, 300, 400, 200], y=[0, 120, -50, 200, 300])
@@ -68,6 +108,23 @@ def exHybridPath(s: float = 1.0, lambda_: float = 0.25, r: int = 2) -> dict:
 
     ``pd_s`` and ``pd_der_s`` are the signals at ``s``; ``pd`` and ``pd_der``
     sample the whole path every 0.01. ``WP`` holds the waypoints.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exHybridPath.m``:
+
+    The function calculates a hybrid continuous path based on specified
+    waypoints. Use the example file 'ExHybridPath.m' to generate and test
+    the hybrid path.
+
+    Dependencies:
+      getPathSignal.m - Generates the coefficients for subpaths between
+                        given waypoints
+
+    Original author: Roger Skjetne
+    Date created:  2014-02-10  Roger Skjetne.
+    Revised:
+      2024-06-12 : Added compatibility to GNU Octave.
     """
     X_wp = [0, 5, 10, 15, 20, 25, 30, 35, 40]
     Y_wp = [0, 9, 10, 11, 20, 10, 20, 10, 20]
@@ -123,6 +180,22 @@ def exPathGen() -> dict:
 
     ``th``, ``x``, ``y`` and their derivatives have one row per segment. The
     waypoints are ``x_wp``, ``y_wp`` and the speed command is ``Uref``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exPathGen.m``:
+
+    Path generation using cubic polynomials.
+
+    Cubic spline between two points
+      x(th)     =   a3*th^3 + a2*th^2 + a1*th + a0
+      dx/dt(th) = 3*a3*th^2 + 2*a2*th + a1
+
+    Original author: Thor I. Fossen
+    Date:       1 November 2002
+    Revisions:
+      13 February 2012  - Replaced Ylabel with label
+       7 March 2021     - Moved function pva.m to the end of the file
     """
     x_wp, y_wp = [0, 200, 400, 700, 1000], [0, 200, 500, 400, 1200]
     Acoeff = _cubic_path(x_wp, 10, 190)
@@ -154,7 +227,18 @@ def exPathGen() -> dict:
 
 
 def exSpline() -> dict:
-    """Cubic Hermite (pchip) and spline interpolation of waypoints."""
+    """Cubic Hermite (pchip) and spline interpolation of waypoints.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exSpline.m``:
+
+    Cubic Hermite and spline interpolation of waypoints.
+
+    Original author: Thor I. Fossen
+    Date:      2002-07-06
+    Revisions:
+    """
     varpi_wp = np.array([0, 40, 60, 80, 100])
     x_wp = np.array([0, 100, 500, 700, 1000])
     y_wp = np.array([0, 100, 100, 200, 160])

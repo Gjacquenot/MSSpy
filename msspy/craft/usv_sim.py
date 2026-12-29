@@ -91,6 +91,83 @@ def SIMotter(
         Best with 1.25 <= w0 * sqrt(Hs) <= 1.75.
     beta_wave
         Direction the waves travel towards, from North (rad).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/USV/SIMotter.m``:
+
+    SIMOTTER Unified 6-DOF maneuvering and seakeeping simulation of the Otter USV.
+    The default otter.m model combines MSS-Capytaine power-based equivalent
+    added mass, radiation damping and hydrostatic restoring with rigid-body
+    and payload dynamics, nonlinear damping, twin-pontoon cross-flow drag,
+    Coriolis and centripetal terms, propeller thrust, and ocean currents.
+    First-order wave forces and second-order mean wave-drift loads are synthesized
+    from the Capytaine RAOs and a directional JONSWAP spectrum. The loads are
+    transformed from the dataset CG to CO and applied through the selected mass
+    matrix at every RK4 stage, with RAO updates every 0.1 s. The RAOs use the
+    nominal 80 kg load condition for either dynamics model. waveForceRAO
+    accumulates signed encounter phase during changes in speed and heading, as
+    in Fossen (2027, Ch. 10).
+
+    Guidance and control options include heading control and path following
+    along straight-line segments or cubic Hermite splines. Both dynamics
+    models use midships on the centerline as CO.
+
+    The simulation covers:
+      1. PID heading autopilot without path following.
+      2. Adaptive Line-of-Sight (ALOS) control for path following using
+         straight lines and waypoint switching.
+      3. Integral Line-of-Sight (ILOS) control for path following using
+         straight lines and waypoint switching.
+      4. ALOS control for path following using Hermite spline interpolation.
+
+    Dependencies:
+      otter.m                 - MSS-Capytaine Otter dynamics (default)
+      otter_legacy.m          - Legacy first-principles Otter model
+      refModel.m              - Reference model for autopilot systems
+      ILOSpsi.m               - ILOS guidance for waypoint path following
+      ALOSpsi.m               - ALOS guidance for waypoint path following
+      ALOSpsiHermite          - ALOS guidance using cubic Hermite splines
+      hermiteSpline.m         - Cubic Hermite spline computations
+      waveInitialization.m    - Directional spectrum and force-RAO setup
+      waveForceRAO.m          - First-order wave forces and elevation
+      waveDriftRAO.m          - Second-order mean wave-drift loads
+      LOSobserver.m           - Observer for LOS guidance
+
+    The setup GUI and configuration validation are local functions below.
+
+    References:
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and Motion
+        Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+      T. I. Fossen and A. P. Aguiar (2024). A Uniform Semiglobal Exponential
+        Stable Adaptive Line-of-Sight (ALOS) Guidance Law for 3-D Path Following.
+        Automatica, 163, 111556. https://doi.org/10.1016/j.automatica.2024.111556
+
+      T. I. Fossen (2023). An Adaptive Line-of-sight (ALOS) Guidance Law for
+        Path Following of Aircraft and Marine Craft. IEEE Transactions on Control
+        Systems Technology, 31(6), 2887-2894.
+        https://doi.org/10.1109/TCST.2023.3259819
+
+    Original author: Thor I. Fossen
+    Date: 2021-04-25
+    Revisions:
+      2023-10-14: Added heading autopilot and reference model.
+      2024-04-01: Integrated ALOS/ILOS path-following control algorithms for
+                  straight-line paths and Hermite splines.
+      2024-07-10: Improved numerical accuracy by replacing Euler's method with RK4.
+      2026-06-27: Added propeller speed saturation using limits from otter.m.
+      2026-10-07: Corrected reverse-thrust control allocation (E. Krizman)
+      2026-10-18: Smoothed Hermite turns using shared waypoint tangents and
+                  chord-length spacing; kept intermediate waypoints only for
+                  straight-line guidance and corrected Hermite search indexing.
+      2026-10-26: Added an optional legacy-model checkbox to the control GUI.
+                  Default to the MSS-Capytaine model; use otterDynamics for
+                  both controller initialization and RK4 propagation.
+                  Added current, wave and simulation settings to the setup GUI.
+                  Accumulate encounter phase in waveForceRAO as in Chapter 10.
+      2026-11-03: Apply the desired turn-rate limit in LOS path-following modes.
+      2026-11-14: Add second-order mean wave-drift loads.
     """
     if ControlFlag not in (1, 2, 3, 4):
         raise ValueError("ControlFlag must be 1, 2, 3 or 4")
@@ -262,6 +339,22 @@ def SIMsurveyUSV(T_final: float = 120, *, rng: RandomSource | None = None) -> di
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/USV/SIMsurveyUSV.m``:
+
+    SIMsurveyUSV  Stationkeeping and gyroscopic roll damping in beam seas.
+    Run SIMsurveyUSV to plot the gyro-off and gyro-on responses. The reported
+    reduction compares the roll RMS values over the common time interval.
+    The same long-crested realization supplies all six first-order loads
+    from waveForceRAO at 90 degrees relative to the fixed reference heading.
+    Following Fossen (2027), eta, nu, M and the logged loads refer to CO.
+    The suffix _CG identifies quantities referred to CG. The hull and gyro
+    equations are integrated at CG using the Capytaine data.
+
+    Original author: Thor I. Fossen
+    Date:      2026-12-04
     """
     rng = np.random.default_rng(1) if rng is None else rng
     vessel = loadVessel("surveyUSV.mat")

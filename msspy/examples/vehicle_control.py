@@ -23,7 +23,49 @@ Array = NDArray[np.float64]
 
 
 def exMovingMass(T: float = 120) -> dict:
-    """Pitch control of a slender vehicle with a moving mass."""
+    """Pitch control of a slender vehicle with a moving mass.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exMovingMass.m``:
+
+    exMovingMass Pitch control of an AUV using an internal moving mass.
+    This example simulates the pitch and actuator loops for a 30.9 kg hull
+    carrying a 1 kg mass that translates along the longitudinal axis. The
+    vehicle is neutrally buoyant, with the nominal CG below the CB.
+
+    The pitch controller sets a desired mass position. A faster PD servo
+    drives the mass, with reference clipping and a cubic soft-wall force.
+    The soft-wall force resists travel toward the end stops. It does not
+    guarantee the physical travel limit for arbitrary commands or gains.
+
+    The default pitch command changes from -30 deg to 10 deg at t = 60 s.
+    The first command requires more mass travel than is available. These
+    defaults reproduce the moving-mass example in Chapter 9.
+
+    Positive pitch is nose-up. For an outer depth loop using NED depth,
+    z_dot = -u*sin(theta) when heave velocity and roll are neglected.
+    With u > 0, use the positive-error pitch command
+      theta_d = Kp_z*(z-z_d) + Ki_z*z_int;
+      z_int_dot = z-z_d;
+    with positive gains. This example prescribes theta_d directly and
+    simulates the inner pitch and mass-position loops.
+
+    Usage:
+      exMovingMass
+
+    Run in base MATLAB or GNU Octave. Parameters and simulation histories
+    remain in the workspace. The example displays plots without exporting
+    figure files.
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK, Chapter 9.
+
+    Original author: Thor I. Fossen
+    Date:      2026-11-04
+    Revisions:
+    """
     m_h, m_p, d_p, g = 30.9, 1.0, 0.1, 9.81
     W = (m_h + m_p) * g
     M55, zG = 7.8273, 0.02
@@ -134,6 +176,33 @@ def exUSVgyrostab(
     """A survey USV in waves with dynamic positioning, with and without a gyro.
 
     ``rollRMS`` (gyro off and on, in rad) is evaluated from ``rmsStart``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exUSVgyrostab.m``:
+
+    exUSVgyrostab compares roll motion with a locked and an active gyro.
+    Run exUSVgyrostab to plot roll, yaw and gimbal angle for one sea state.
+    The default uses the paper's JONSWAP case at Hs = 0.20 m, a 3.4 rad/s peak,
+    120 deg relative wave heading, and three times the nominal roll gain.
+    Edit the parameters below to generate another case. Assign the return
+    value to obtain the traces and roll RMS values in degrees without plots.
+    The active run stops at the gimbal travel limit, leaving RMS results NaN
+    for that case.
+
+    The survey USV uses the 6-DOF hull model and DP controller from
+    SIMhydroVessel, augmented with a single-gimbal gyrostabilizer. Both runs
+    use identical first-order wave loads evaluated at the stationkeeping
+    heading and zero forward speed. The MAT-file includes the installed gyro
+    mass and inertia in both configurations.
+
+    References:
+      Fossen, T. I. (Submitted). Global asymptotic stability of nonlinear gyro
+      precession control for marine craft roll damping. Submitted to
+      Ocean Engineering.
+
+    Original author: Thor I. Fossen
+    Date:      2026-11-28
     """
     rng = np.random.default_rng(1) if rng is None else rng
     h = 0.01
@@ -259,6 +328,47 @@ def exWOPC(flag: int = 0, T_final: float = 10800) -> dict:
     """Weather-optimal position control of a supply vessel.
 
     ``flag`` is 0 for the fully actuated and 1 for the underactuated vessel.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exWOPC.m``:
+
+    exWOPC simulates fully actuated and underactuated weather-optimal
+    positioning control (WOPC) for marine craft using nonlinear PID control.
+    The example is compatible with MATLAB and Octave (www.octave.org).
+    The vessel state is x = [x_n y_n psi u v r]'. The simulation uses
+    the 76.2 m Northern Clipper low-speed model.
+
+    Run exWOPC with no inputs. Select the actuation configuration using
+    the flag below: 0 = fully actuated, 1 = underactuated.
+    Underactuated operation uses paired main propellers and one bow tunnel
+    thruster, which couples sway force and yaw moment.
+
+    Actuation is instantaneous and unsaturated. The example computes thrust
+    and propeller speeds; it does not estimate shaft power or power savings.
+
+    References:
+      Fossen, T. I. (2027). Virtual Anchor Nonlinear PID Control for Weather-
+      Optimal Positioning of Fully Actuated and Underactuated Marine Craft.
+      Ocean Engineering, 374, 129674. https://doi.org/10.1016/j.oceaneng.2026.129674
+
+      Fossen (2027), T. I. "Handbook of Marine Craft Hydrodynamics and Motion
+      Control," 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+      Fossen, T. I., S. I. Sagatun and A. J. Sørensen (1996). Identification
+      of Dynamically Positioned Ships. Journal of Control Engineering
+      Practice CEP-4(3):369-376.
+
+    MSS dependencies:
+      northernClipper.m   - 76.2 m Northern Clipper model (Fossen et al., 1996)
+      Rzyx.m               - Rotation matrix
+      ssa.m                - Smallest signed angle
+
+    Original author: Thor I. Fossen
+    Date:       2026-08-12
+    Revisions:
+      2026-10-18: Revised gains, 180-min horizon, ideal actuation, and
+                  physical sway-yaw coupling.
     """
     if flag not in (0, 1):
         raise ValueError("flag must be 0 or 1")

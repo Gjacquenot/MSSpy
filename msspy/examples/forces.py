@@ -12,7 +12,33 @@ from ..library.wind import blendermann94, isherwood72
 
 
 def exWageningen(PD: float = 1.4, AEAO: float = 0.65, z: int = 4) -> dict:
-    """Thrust, torque and efficiency of a Wageningen B-series propeller."""
+    """Thrust, torque and efficiency of a Wageningen B-series propeller.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exWageningen.m``:
+
+    The script computes thrust and torque curves for a propeller using
+    the Wageningen B-series data.
+
+    The B-series propellers were designed and tested at the Netherlands Ship
+    Model Basin in Wageningen. The open_water characteristics of 120
+    propeller models of the B_series were tested at N.S.M.B. and analyzed
+    with multiple polynomial regression analysis. The derived polynomials
+    express the thrust and torque coefficients in terms of the number of
+    blades, the blade area ratio, the pitch_diameter ratio, and the advance
+    coefficient.
+
+    Reference:
+      Barnitsas, M.M., Ray, D. and Kinley, P. (1981).
+      KT, KQ, and Efficiency Curves for the Wageningen B-Series Propellers
+      http://deepblue.lib.umich.edu/handle/2027.42/3557
+
+    Original author: Thor I. Fossen
+    Date:      7 October 2018
+    Revisions:
+      18 June 2019 - added curve fitting of KT and KQ data
+    """
     rho = mssConstants().rho_water
     D = 5.0
 
@@ -50,6 +76,23 @@ def exWindForce(V_rw: float = 20) -> dict:
     """Wind coefficients of Blendermann (1994) and Isherwood (1972).
 
     Return them over wind angles of 0 to 180 degrees under the two names.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exWindForce.m``:
+
+    The script plots the wind coefficients using the Blendermann (1994) and
+    Isherwood (1972) formulas for merchant ships.
+
+    Dependencies:
+               blendermann94.m
+               isherwood72.m
+
+    Original author: Thor I. Fossen
+    Date:      2001-06-06
+    Revisions:
+      2004-06-06 - New values for A_T and A_L.
+      2008-11-20 - Updated to include several new ships.
     """
     gamma_rw = np.deg2rad(np.arange(0, 181, 10.0))
 

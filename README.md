@@ -115,6 +115,11 @@ from msspy.craft.auv_sim import SIMremus100
 help(SIMremus100)
 ```
 
+It ends with "MATLAB documentation", the header of the MSS file that the function
+is ported from: its description, references, original author and revisions. It
+is written for MATLAB, so its calls and argument names can differ from those of
+Python. `--help` leaves it out.
+
 ### Run a first demo
 
 To check the installation, simulate the REMUS 100 AUV in waves and ocean
@@ -495,8 +500,10 @@ own code too. The library itself is not yet clean under `mypy`.
    ```
 
 2. Write the Python function under [`msspy/`](msspy), keeping the upstream name.
-3. Add a test comparing it with the generated data.
-4. Add an entry to `porting.toml`.
+3. End its docstring with the header of the MATLAB file, under
+   `MATLAB documentation`, writing `Original author:` for `Author:`.
+4. Add a test comparing it with the generated data.
+5. Add an entry to `porting.toml`.
 
 ### Following upstream
 

@@ -38,7 +38,25 @@ def _table(lines: list) -> Array:
 
 
 def readWamitMeanDrift(filename: str | Path, rho: float, g: float, ULEN: float) -> dict:
-    """Read mean drift forces from a WAMIT ``.8`` or ``.9`` file."""
+    """Read mean drift forces from a WAMIT ``.8`` or ``.9`` file.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/readWamitMeanDrift.m``:
+
+    readWamitMeanDrift reads signed diagonal mean-drift coefficients from .8/.9.
+    Supporting reader used by wamit2vessel.
+    drift = readWamitMeanDrift(filename,rho,g,ULEN) returns the current MSS
+    drift.w and drift.coeff{1:3} layout for physical DOFs 1, 2 and 6.
+    Coefficients are loads per squared incident-wave amplitude: N/m^2 for
+    surge/sway and Nm/m^2 for yaw. The reference remains the WAMIT body origin;
+    this routine does not translate moments to CG. Axes are MSS FSD.
+    Input must contain diagonal data on the 0:10:180 degree heading grid.
+    The opposite half-plane is filled using port-starboard symmetry.
+
+    Original author: Thor I. Fossen
+    Date:   2026-10-28
+    """
     if not all(np.isfinite(value) and value > 0 for value in (rho, g, ULEN)):
         raise ValueError("rho, g and ULEN must be positive numbers")
     data = _table(Path(filename).read_text().splitlines())
@@ -135,6 +153,141 @@ def wamit2vessel(
     of the MSS examples; ``T_126`` is required for other vessel names.
 
     Unlike MATLAB, nothing is plotted or saved.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/vessels_wamit/wamit2vessel.m``:
+
+    wamit2vessel reads WAMIT output and saves vesselname.mat beside this
+      function in HYDRO/vessels_wamit, using the MSS vessel structure.
+
+      vessel = wamit2vessel(filename)
+
+    The Wamit GDF-file must be defined in GLOBAL COORDINATES, i.e. origin
+    [Lpp/2 B/2 WL], see the Wamit manual. The axes are transformed from WAMIT
+    axes to Forward-Starboard-Down (FSD) axes.
+
+    From HYDRO/vessels_wamit, pass the source subfolder and filename:
+      vessel = wamit2vessel(fullfile('tanker_wamitData','tanker'),10,246,46,'0000', ...
+          [49.6 3.6 4.5],[0 0.1 0],[5 0 0]);
+    See WAMIT-Vessels.md beside this function for all three examples.
+
+    Damping inputs are collected before saving. Return accepts the proposed
+    defaults for tanker, FPSO and semisub. They are saved in vessel.powerBased,
+    like JSON-selected inputs in MSS-Capytaine exports. For scripted import:
+      vessel = wamit2vessel('tanker',10,246,46,'0000', ...
+          [49.6 3.6 4.5],[0 0.1 0],[5 0 0]);
+
+    The equivalent maneuvering matrices are computed separately after import:
+          vessel = computeManeuveringModel(vessel)
+    This reuses the saved damping inputs with the Pierson-Moskowitz weighting
+    in Fossen (2025), Eq. (7), at omega_p = 1.0 rad/s by default. Pass another
+    frequency parameter explicitly to change the weighting.
+
+    Inputs:
+       filename (without extension, optionally including its folder) reads
+                    and processes the following
+                    WAMIT files:
+                       *.1    added mass and damping
+                       *.2    force RAOs from Haskind (vessel.forceRAO)
+                       *.3    force RAOs from diffraction (vessel.forceRAO)
+                       *.4    motion RAOs (vessel.motionRAO)
+                       *.8    wave drift data from momentum (vessel.drift)
+                       *.9    wave drift data from pressure (vessel.drift)
+                       *.frc  rigid body mass parameters
+                       *.out  output file
+
+      T_draught (optionally)   Draught corresponding to GDF file
+      Lpp (optionally)         Length between AP and FP corresponding to GDF file
+      Boa (optionally)         Breadth over all/Beam corresponding to GDF file
+      plot_flag (optionally):  '1000' plot A and B matrices
+                                 '0100' plot force RAOs
+                               '0010' plot motion RAOs
+                               '0001' plot wave drift forces
+                               '0000' NO PLOT
+                               '1111' PLOT ALL
+      T_126 (optional):       Total surge/sway/yaw decay time constants in seconds.
+      delta_zeta_345 (optional): Additional heave/roll/pitch damping ratios.
+      nonlinear_456 (optional): Nonnegative roll/pitch/yaw damping multipliers.
+      Omitted or empty damping arguments prompt with editable defaults. A new
+      vessel name has no default T_126 and requires explicit time constants.
+      rho_alt1 (optional):    Positive, finite, real scalar water density (kg/m3)
+                              for FRC-file alternative 1, which carries no
+                              density. Default: mssConstants seawater density.
+                              Ignored for alternative 2, which reads RHO from
+                              the file.
+
+    Outputs:
+    vessel contains data in the following form:
+
+       vessel.headings:                     headings
+       vessel.velocities:                   velocities
+       vessel.freqs:                        frequencies (A and B matrices)
+
+       vessel.A(6,6,freqno,velno):          added mass matrix
+       vessel.B(6,6,freqno,velno):          damping matrix
+       vessel.C(6,6,freqno,velno):          spring stiffness matrix
+       vessel.MRB(6,6):                     rigid-body mass matrix
+       vessel.hydrodynamic_reference:      'Waterline' (WAMIT body origin)
+       vessel.r_bG, vessel.r_bB:            3x1 FSD vectors from waterline to CG and CB
+       (m)
+       vessel.powerBased:                  Damping inputs and reference spectrum;
+                                           no cached equivalent matrices.
+
+       vessel.drift.
+          coeff{1:3}(freqno,headno,velno): signed surge/sway/yaw per wave amplitude
+          squared
+          reference:                       WAMIT body origin (not translated to CG)
+          w(1,freqno):                      circular wave frequencies
+
+       vessel.forceRAO.
+          amp{1:6}(freqno,headno,velno):    wave excitation force amplitudes
+          phase{1:6}(freqno,headno,velno):  wave excitation force phases
+          w(1,freqno):                      circular wave frequencies
+
+       vessel.motionRAO.
+          amp{1:6}(freqno-n,headno,velno):   wave motion RAO amplitudes
+          phase{1:6}(freqno-n,headno,velno): wave motion RAO phases
+          w(1,freqno-n):                     circular wave frequencies where n>=0
+                                             is chosen such that w_o > w_min
+                                             (typically w_min = 0.2 rad/s)
+       vessel.main.
+          name:  vessel name
+          m:     mass
+          rho    density of water
+          nabla: displacement volume
+          k44:   radius of inertia
+          k55:   radius of inertia
+          k66:   radius of inertia
+          m:     mass
+          CG:    centre of gravity  [LCG 0 VCG] w.r.t. Lpp/2 and Keel Line
+          CB:    centre of buoyancy [LCB 0 VCB] w.r.t. Lpp/2 and Keel Line
+          Lpp:   length between the perpendiculars
+          Lwl:   length of water line
+          T:     draught (water line)
+          B:     breadth of ship
+          C_B:  block coefficient
+          S:    area of wetted surface
+          GM_L: longitudinal metacentric height
+          GM_T: transverse metacentric height
+
+    -------------------------------------------------------------------------
+    Original author: Thor I. Fossen
+    Date:      2005-09-17 first version
+    Revisions: 2008-02-15 Minor bug fixes
+               2009-09-11 Using new viscous damping viscous.m
+               2021-03-07 Minor bug fixes
+               2022-12-20 Fixed incorrect mirroring of RAOs to 180-360 deg
+               2023-04-17 Added a correction for LCF when computing GM_L
+               2026-09-27 Removed viscous.m; power-based viscous damping is
+                          computed separately by computeManeuveringModel
+               2026-10-28 Export drift.w/coeff and correct mirrored drift headings.
+               2026-11-02 FRC-file alternative detected from the file structure,
+                          not from the magnitude of frc(5,1) (the mass of a
+                          light body in alternative 2 can be under 1000);
+                          rho_alt1 added as an optional input for alternative 1,
+                          which carries no density (E. Krizman). The density is
+                          validated when used for alternative 1.
     """
     filename = str(filename)
     name = Path(filename).stem

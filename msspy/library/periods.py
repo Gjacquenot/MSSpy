@@ -39,6 +39,91 @@ def vesselPeriods(
     ``Aw`` and ``Bw`` are (6, 6, n) arrays at the frequencies ``w``, and ``C``
     the 6x6 restoring matrix. ``method`` is "decoupled" or "coupled". The table
     printed by the MATLAB ``verbose`` option is left out.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/modeling/vesselPeriods.m``:
+
+    [T,zeta,omega_d,omega_n] = vesselPeriods(w,MRB,Aw,Bw,C,method,verbose)
+    computes the heave, roll, and pitch periods from frequency-dependent
+    hydrodynamic data. Additionally, the undamped natural frequencies
+    omega_n (rad/s), relative damping ratios zeta (-), and damped natural
+    frequencies omega_d (rad/s) are computed from frequency-dependent added
+    mass and damping data.
+
+    Two formulations are supported:
+
+      1) Decoupled formulation ('decoupled'):
+         Each DOF is treated independently by solving the scalar implicit equation
+
+            f_i(omega_n) = omega_n^2 * ( MRB(ii) + Aii(omega_n) ) - C(ii) = 0
+
+         where Aii(omega) is obtained by interpolation of Aw(ii,ii,:) at omega.
+         The damping ratio is then computed as
+
+            zeta_i = Bii(omega_n) / ( 2*omega_n*( MRB(ii) + Aii(omega_n) ) )
+
+         and the damped natural frequency and period follow as
+
+            omega_d,i = omega_n,i * sqrt(1 - zeta_i^2)
+            T_i = 2*pi/omega_d,i
+
+      2) Coupled 6-DOF formulation ('coupled'):
+         The coupled undamped natural frequencies are obtained from the frequency-
+         dependent generalized eigenvalue problem
+
+            G x = lambda(omega) M(omega) x,   lambda = omega_n^2
+            M(omega) = MRB + A(omega),        G = C
+
+         where A(omega) is interpolated from Aw(:,:,k) at omega. For each selected
+         mode (heave/roll/pitch), the constraint is enforced using a scalar
+         root-finding method (fzero) on
+
+            g(omega) = omega^2 - lambda_sel(omega) = 0
+
+         where lambda_sel(omega) is the eigenvalue selected by modal participation
+         in the requested DOF (3,4,5).
+
+         Damping ratios are computed a posteriori at omega = omega_n using modal
+         (Rayleigh-quotient) quantities:
+
+            m_i = x_i' M(omega_n) x_i
+            k_i = x_i' G x_i
+            b_i = x_i' B(omega_n) x_i
+
+            zeta_i = b_i / (2*sqrt(k_i*m_i))
+            omega_d,i = omega_n,i * sqrt(1 - zeta_i^2)
+            T_i = 2*pi/omega_d,i
+
+    INPUTS:
+      w       [N x 1]  frequency grid (rad/s), strictly increasing. The MSS
+                      infinity marker at 10 is excluded internally together
+                      with its Aw/Bw slices; a genuine zero sample is retained.
+      MRB     [6 x 6]  rigid-body mass/inertia matrix
+      Aw      [6 x 6 x N] added mass matrices on grid w
+      Bw      [6 x 6 x N] damping matrices on grid w (radiation + optional viscous)
+      C       [6 x 6]  restoring matrix (hydrostatic + optional Kp)
+      method  char     'decoupled' or 'coupled'
+      verbose logical  if true, print a small results table
+
+    OUTPUTS (for DOFs 3,4,5 in this order):
+      T       [1 x 3]  periods (s) based on damped natural frequencies
+      zeta    [1 x 3]  relative damping ratios (-)
+      omega_d [1 x 3]  damped natural frequencies (rad/s)
+      omega_n [1 x 3]  undamped natural frequencies (rad/s)
+
+    Reference:
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., Wiley, Sec. 4.3.
+
+    See also: fzero, eig, interp1, Hmtrx
+
+    Original author: Thor I. Fossen
+    Date: 2026-02-13
+    Revisions: 2026-10-27 Exclude the infinite-frequency marker from
+              interpolation and the natural-frequency search interval.
+      2026-10-29 Name the damped-frequency output and column omega_d.
+                 Preserve the output order and undamped name omega_n.
     """
     w = np.asarray(w, dtype=float).ravel()
     MRB, C = np.asarray(MRB, dtype=float), np.asarray(C, dtype=float)

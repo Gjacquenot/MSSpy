@@ -39,6 +39,43 @@ def EditAB(
     and the last. For each frequency in ``wild``, the closest sample is removed.
     A zero frequency at the start of the range is dropped. Return
     ``(Amod, Bmod, Wmod)``.
+
+    MATLAB documentation
+    --------------------
+    From ``FDI_TOOLBOX/EditAB.m``:
+
+    Function to prepare the data for identification:
+    Select frequency range and eliminate wildpoints.
+
+    Use: [Amod,Bmod,Wmod] = EditAB(A,B,W)
+
+    A - vector of frequency dependent added mass A(w)
+    B - vector of frequency dependent potential damping B(w)
+    W - Vector of frequencies at which A(w) and B(w) are computed
+
+    Description:
+
+    The function first prompts the user to select the range of frequencies to
+    for identification. This is done by clicking with the mouse on a
+    plot of the added mass and damping. The low-frequency data point should be clicked
+    first,
+    then the high-frequency point, and finally press return. The selected data is
+    then re-plotted.
+
+    After selecting the frequency range, the function allows the elimination
+    of data wildpoints. This is done by clicking the points that are to be
+    eliminated. Click on all the points to be eliminated and then press
+    enter. This process can be re-initialised within the function in case
+    a point is deleted accidentally.
+
+    You can test this for elements A(6,6) and B(6,6) using the WAMIT tanker data:
+
+    > load tanker;
+    > EditAB(reshape(vessel.A(6,6,:),60,1),reshape(vessel.B(6,6,:),60,1),vessel.freqs)
+
+    Original author: Tristan Perez
+    Date:      2009-09-01
+    Revisions: 2021-03-06, minor bug fixes
     """
     A, B, W = (np.asarray(x, dtype=float).ravel() for x in (A, B, W))
     if not A.size == B.size == W.size:
@@ -83,6 +120,46 @@ def ident_retardation_FD(
     A zero at s = 0 and relative degree 1 are imposed. ``MethOpt`` holds the
     method of :func:`~msspy.hydro.identification.fit_siso_fresp` and its
     number of iterations.
+
+    MATLAB documentation
+    --------------------
+    From ``FDI_TOOLBOX/ident_retardation_FD.m``:
+
+    Script for the identification of a parametric
+    radiation convolution model. The non parametric
+    data Kw(jw) is used to estimate the parameters of a parametric model
+    K(s) = P(s)/Q(s), and the parameters of P(s) and Q(s) are estimated
+    from a LS problem:
+
+    Theta_opt = argmin Sum_i |Kw(jwi)-P(Theta,jwi)/Q(Theta,jwi)|^2
+
+    Use: [Ks]=ident_retardation_FD(W,Kw,order,MethOpt,PlotOpt)
+
+    Output:
+    Ks - the identified transfer function object
+
+    Inputs:
+    W,Kw - are the vectors of frequencies and the complex
+           frequency response Kw(jw) = (B(w)-Binf)+jw*[A(w)-Ainf].
+    order -order of the parametric model to identify.
+    MethOpt - [method,iter] method options for LS freq dom regression:
+              1-quasilinear, 2-iterative quasilinear
+              3 - nonlinear iterative. (see fit_siso_fresp.m)
+    PlotOpt - Plotting options for the identified model freq response
+              PlotOpt= [PlotFlag,LogScale,wsFactor,wminFactor,wmaxFactor]
+              PlotFlag = 1-plot/0-no plot.
+              LogScale = 1-logarithmic/0-linear.
+              wsFactor = sampling freq as a factor of W(2)-W(1);
+              wminFactor = min freq as a factor of W(1);
+              wmaxFactor = max freq as a factor of W(N);
+
+              Example: PlotOpt=[1,1,0.1,0.5,2], plots in logarithmic scale
+              the sampling freq to compute the frequency response is
+              ws=0.1*(W(2)-W(1)); wmin = 0.5*W(1), and wmax=2*W(N).
+
+    Original author: Tristan Perez
+    Created: 2007-8-6
+    Revised:
     """
     if order < 2:
         raise ValueError("order must be at least 2")
@@ -100,6 +177,42 @@ def ident_retardation_FDna(
 
     ``Ajw = A(w) + B(w) / (jw)``. The leading coefficient of the returned
     numerator is the estimate of the infinite-frequency added mass.
+
+    MATLAB documentation
+    --------------------
+    From ``FDI_TOOLBOX/ident_retardation_FDna.m``:
+
+    Script for the identification of a parametric model
+    of the A(jw) = B(w)/(jw) - A(w)
+
+    Theta_opt = argmin Sum_i |A(jwi)-P(Theta,jwi)/Q(Theta,jwi)|^2
+
+    Use: [As]=ident_retardation_FD(W,Ajw,order,MethOpt,PlotOpt)
+
+    Output:
+    Ks - the identified transfer function object
+
+    Inputs:
+    W,Ajw - are the vectors of frequencies and the complex
+           frequency response A(jw) = B(w)/(jw) - A(w).
+    order -order of the parametric model to identify.
+    MethOpt - [method,iter] method options for LS freq dom regression:
+              1-quasilinear, 2-iterative quasilinear
+              3 - nonlinear iterative. (see fit_siso_fresp.m)
+    PlotOpt - Plotting options for the identified model freq response
+              PlotOpt= [PlotFlag,LogScale,wsFactor,wminFactor,wmaxFactor]
+              PlotFlag = 1-plot/0-no plot.
+              LogScale = 1-logarithmic/0-linear.
+              wsFactor = sampling freq as a factor of W(2)-W(1);
+              wminFactor = min freq as a factor of W(1);
+              wmaxFactor = max freq as a factor of W(N);
+
+              Example: PlotOpt=[1,1,0.1,0.5,2], plots in logarithmic scale
+              the sampling freq to compute the frequency response is
+              ws=0.1*(W(2)-W(1)); wmin = 0.5*W(1), and wmax=2*W(N).
+
+    Original author: Tristan Perez
+    Created: 2007-8-6
     """
     W = np.asarray(W, dtype=float).ravel()
     Ajw = np.asarray(Ajw, dtype=complex).ravel()
@@ -137,6 +250,74 @@ def FDIRadMod(
 
     When ``AinfFlag`` is 0, ``Ainf`` is only used to judge the first fit and
     ``Ainf_hat`` is estimated.
+
+    MATLAB documentation
+    --------------------
+    From ``FDI_TOOLBOX/FDIRadMod.m``:
+
+    Frequency-domain identification of radiation function models of marine
+    structures. This function identifies a SISO transfer function
+    corresponding to the coupling specified.
+
+    Use: [Krad,Ainf_hat]=FDIRadMod(W,A,Ainf,B,FDIopt,Dof)
+
+    W      - is the vector of frequencies at which A(w) and B(w) are computed.
+    A      - is the vector of frequency dependent added mass coefficients A(w),
+    Ainf   -  is the infinite frequency added mass coefficient,
+    B      - is the vector of potential damping coefficients B(w),
+    FDIopt - is a structure with the following fields,
+
+       FDIopt.OrdMax   - Maximum order of transfer function to be considered.
+                         Typical value 20.
+       FDIopt.AinfFlag - if set to 1, the algorithm uses Ainf (3D hydrodynamic data),
+                         if set to 0, the algorithm estimates Ainf (2D hydrodynamic
+                         data);
+       FDIopt.Method   - There are 3 parameter estimation methods (1,2,3). See help
+                         of fit_siso_fresp. Recommended method 2
+                         (best trade off between accuracy and speed)
+       FDIopt.Iterations - Related to parameter estimation methods 2 and 3. See help of
+                         fit_siso_fresp. Typical value 20.
+       FDIopt.PlotFlag - If set to 1 the function displays the results.
+       FDIopt.LogLin   - logarithmic or linear frequency scale for plotting.
+       FDIopt.wsFactor - Sample faster than the Hydrodynamic code for plotting.
+                         Typical value 0.1.
+       FDIopt.wminFactor - The minimum frequency to be used in the plot is
+                         FDIopt.wminFactor*Wmin, where Wmin is the minimum
+                         frequency of the dataset used for identification.
+                         Typical value 0.1.
+       FDIopt.wmaxFactor - the maximum frequency to be used in the plot is
+                         FDIopt.wmaxFactor*Wmax, where Wmax is the maximum
+                         frequency of the dataset used for identification.
+                         Typical value 5.
+
+    Dof [i j] - vector with the coupling to be identified. i=1,2,..,6. j=1,2,...,6.
+
+    Description:
+
+    The function first prompts the user to select the range of frequencies to
+    for identification. This is done by clicking with the mouse on a
+    plot of the added mass and damping. The low-frequency data point should be clicked
+    first,
+    then the high-frequency point, and finally press return. The selected data is
+    then re-plotted.
+
+    After selecting the frequency range, the function allows the elimination
+    of data wildpoints. This is done by clicking the points that are to be
+    eliminated. Click on all the points to be eliminated and then press
+    enter. This does not affect the original data, so if a point is deleted
+    accidentally, the function can be recalled.
+
+    After preparing the data, the function estimates a best order
+    approximation based on a measure of fitting of added-mass and damping.
+    This is based on the coefficient of determination R2 commonly used in
+    statistics.
+
+    The used has the final option of changing the order via a keyboard input,
+    or simply to accept the automatically estimated order and exit the function.
+
+    Created by Tristan Perez (trisan.perez@ntnu.no)
+    Date 2009/9/1, Trondheim, Norway.
+    Revisions:
     """
     opt = {**DEFAULTS, **(FDIopt or {})}
     MethOpt = (opt["Method"], opt["Iterations"])

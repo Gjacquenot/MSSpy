@@ -61,6 +61,47 @@ def insSignal(
 
     ``x = [p, v, b_acc, theta, b_ars]``. Pass the same ``rng`` to every call of
     a simulation, for repeatable results.
+
+    MATLAB documentation
+    --------------------
+    From ``INS/functions/insSignal.m``:
+
+    The function implements an INS signal generator for testing of Inertial
+    Navigation Systems (INS).
+
+    Syntax:
+      [x, f_imu, w_imu, m_imu] = insSignal(x, h, t_k, mu, m_ref)
+      [x, f_imu, w_imu, m_imu] = insSignal( ...
+          x, h, t_k, mu, m_ref, signalNo)
+
+    Inputs:
+      x[k]     : A 15-element signal vector structured as follows:
+                 p^n       - NED position vector, 3 elements
+                 v^n       - NED velocity vector, 3 elements
+                 b_acc^b   - Accelerometer bias in BODY, 3 elements
+                 Theta     - Euler angles (phi, theta, psi), 3 elements
+                 b_ars^b   - ARS bias in BODY, 3 elements
+      h        : Sampling time [s]
+      t_k      : Current time [s]
+      mu       : Latitude [rad], see magneticField.m
+      m_ref    : Reference magnetic field vector expressed in NED
+      signalNo : Test-signal selector:
+                 1 - Constant IMU biases
+                 2 - Slowly varying Gauss--Markov IMU biases
+
+    Outputs:
+      x[k+1]     : Propagated signal vector, 15 elements
+      f_imu[k+1] : IMU specific force in BODY [m/s^2]
+      w_imu[k+1] : IMU angular rate in BODY [rad/s]
+      m_imu[k+1] : IMU magnetic field in BODY [nT]
+
+    Original author:
+      Thor I. Fossen
+    Date:
+      2020-04-28
+    Revisions:
+      2024-08-23: New improved version of the signal generator.
+      2026-07-14: Added slowly varying Gauss--Markov biases for test signal 2.
     """
     rng = np.random.default_rng() if rng is None else rng
     f_true, w_true = _true_signals(signalNo)

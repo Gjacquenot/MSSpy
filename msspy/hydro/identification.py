@@ -30,6 +30,47 @@ def invfreqs(
     Without ``maxiter`` the equation error is minimized by linear least
     squares. With it, a damped Gauss-Newton search minimizes the output error
     and keeps the denominator stable. Return ``(b, a)`` with a[0] = 1.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/invfreqs.m``:
+
+    INVFREQS Analog filter least squares fit to frequency response data.
+      [B,A] = INVFREQS(H,W,nb,na) gives real numerator and denominator
+      coefficients B and A of orders nb and na respectively, where
+      H is the desired complex frequency response of the system at frequency
+      points W, and W contains the frequency values in radians/s.
+      INVFREQS yields a filter with real coefficients.  This means that it is
+      sufficient to specify positive frequencies only; the filter fits the data
+      conj(H) at -W, ensuring the proper frequency domain symmetry for a real
+      filter.
+
+      [B,A]=INVFREQS(H,W,nb,na,Wt) allows the fit-errors to the weighted
+      versus frequency.  LENGTH(Wt)=LENGTH(W)=LENGTH(H).
+      Determined by minimization of sum |B-H*A|^2*Wt over the freqs in W.
+
+      [B,A] = INVFREQS(H,W,nb,na,Wt,ITER) does another type of fit:
+      Sum |B/A-H|^2*Wt is minimized with respect to the coefficients in B and
+      A by numerical search in at most ITER iterations.  The A-polynomial is
+      then constrained to be stable.  [B,A]=INVFREQS(H,W,nb,na,Wt,ITER,TOL)
+      stops the iterations when the norm of the gradient is less than TOL.
+      The default value of TOL is 0.01.  The default value of Wt is all ones.
+      This default value is also obtained by Wt=[].
+
+      [B,A]=INVFREQS(H,W,nb,na,Wt,ITER,TOL,'trace') provides a textual
+      progress report of the iteration.
+
+      [B,A] = INVFREQS(H,W,'complex',NB,NA,...) creates a complex filter.  In
+      this case, no symmetry is enforced.
+
+      See also FREQZ, FREQS, INVFREQZ.
+
+      Original author(s): J.O. Smith and J.N. Little, 4-23-86
+                 J.N. Little, 4-27-88, revised
+                 Lennart Ljung, 9-21-92, rewritten
+                 T. Krauss, 10-22-92, trace mode made optional
+      Copyright 1988-2004 The MathWorks, Inc.
+      $Revision: 1.7.4.2 $  $Date: 2004/12/26 22:16:07 $
     """
     g = np.asarray(g, dtype=complex).ravel()
     w = np.asarray(w, dtype=float).ravel()
@@ -106,6 +147,79 @@ def fit_siso_fresp(
 
     ``method`` is 1 (linear least squares), 2 (iteratively reweighted least
     squares) or 3 (Gauss-Newton output error).
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/fit_siso_fresp.m``:
+
+    Function to fit a continuous SISO TF to
+    a frequency response data based on invfreqs.m
+
+    The non parametric
+    data H(jw) is used to estimate the parameters of a parametric model
+    H(s) = P(s)/Q(s), and the parameters of P(s) and Q(s) are estimated
+    from a LS problem:
+
+    Theta_opt = argmin Sum_i |Kw(jwi)-P(Theta,jwi)/Q(Theta,jwi)|^2
+
+    Use:
+    [Num,Den,Fresp_hat]=fit_siso_fresp(Omega,Fresp,Weight,ord_num,ord_den,method,iter)
+
+    inputs:
+    Omega -  vector of freqs rad/sec
+    Fresp -  complex freq response of the system to approximate
+    Weight-  vector of weightings for LS
+    ord_num- order of numerator
+    ord_den- order of denominator
+    iter   - number of iterations
+    method - =1 Levy (quasi linearization) Theta_opt = argmin Sum_i |Q(Theta,jwi)
+    Kw(jwi)-P(Theta,jwi)|^2
+             =2 iterative Levy with Den from previous iterations as previous weight
+             =3 NL LS based on Gauss-Newton
+
+    The method 2 is faster than 3 and gives the same results.
+    s
+    Original author: Tristan Perez
+    Date:   2007.8.4
+    _________________________________________________________________________
+
+    MSS HYDRO is a Matlab toolbox for guidance, navigation and control.
+    The toolbox is part of the Marine Systems Simulator (MSS).
+
+    From ``FDI_TOOLBOX/fit_siso_fresp.m``:
+
+    Function to fit a continuous SISO TF to
+    a frequency response data.
+
+    The functions is based on invfreqs.m of Matlab Signal Processing
+    Toolbox.
+
+    The non parametric
+    data H(jw) is used to estimate the parameters of a parametric model
+    H(s) = P(s)/Q(s), and the parameters of P(s) and Q(s) are estimated
+    from a LS problem:
+
+    Theta_opt = argmin Sum_i |Kw(jwi)-P(Theta,jwi)/Q(Theta,jwi)|^2
+
+    Use:
+    [Num,Den,Fresp_hat]=fit_siso_fresp(Omega,Fresp,Weight,ord_num,ord_den,method,iter)
+
+    inputs:
+    Omega -  vector of freqs rad/sec
+    Fresp -  complex freq response of the system to approximate
+    Weight-  vector of weightings for LS
+    ord_num- order of numerator
+    ord_den- order of denominator
+    iter   - number of iterations
+    method - =1 Levy (quasi linearization) Theta_opt = argmin Sum_i |Q(Theta,jwi)
+    Kw(jwi)-P(Theta,jwi)|^2
+            =2 iterative Levy with Den from previous iterations as previous weight
+            =3 NL LS based on Gauss-Newton
+
+    The method 2 is faster than 3 and gives the same results.
+
+    Original author: Tristan Perez
+    Date:   2007.8.4
     """
     Omega = np.asarray(Omega, dtype=float).ravel()
     if method == 1:
@@ -125,7 +239,22 @@ def fit_siso_fresp(
 
 
 def imp2svd(Y: ArrayLike) -> Array:
-    """Singular values of the Hankel matrix of an impulse response."""
+    """Singular values of the Hankel matrix of an impulse response.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/imp2svd.m``:
+
+    Y - is vector containing the samples of the impulse
+          response of a SISO system.
+
+    Original author: Tristan Perez
+    Date:   2007.8.4
+    _________________________________________________________________________
+
+    MSS HYDRO is a Matlab toolbox for guidance, navigation and control.
+    The toolbox is part of the Marine Systems Simulator (MSS).
+    """
     Y = np.asarray(Y, dtype=float).ravel()
     return svdvals(hankel(Y[1:]))
 
@@ -137,6 +266,24 @@ def retardation(
 
     ``B`` is a vector, or a (6, 6, n) array of which the element ``i, j``
     (0-based) is used.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/retardation.m``:
+
+    Kij = retardation(t,w,B,i,j) computes the retardation function:
+
+      Kij(t) = int_0^t Bij(w)*cos(w*tau)*dtau
+
+    using the trapezoidal rule (w must be equally spaced). For SISO systems
+    use K = retardation(t,w,B)
+
+    Thor I. Fossen
+    2005-05-29
+    _________________________________________________________________________
+
+    MSS HYDRO is a Matlab toolbox for guidance, navigation and control.
+    The toolbox is part of the Marine Systems Simulator (MSS).
     """
     t = np.asarray(t, dtype=float).ravel()
     w = np.asarray(w, dtype=float).ravel()
@@ -156,6 +303,26 @@ def ABCtransform(vessel: Mapping, striptheory: str) -> tuple[Array, Array]:
 
     Strip theory gives no surge added mass or damping, which are set to those
     of sway scaled to the zero-frequency surge added mass of a slender body.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/ABCtransform.m``:
+
+    [Anew,Bnew] = ABCtransform(vessel,striptheory,plot_flag)
+
+    inputs:  vessel                               MSS vessel structure
+             striptheory = {'veres'}              software program
+             plot_flag                            1 = plots raw data in MSS axes
+                                                  0 or empty = no plotting
+
+    outputs: Anew                                 new A terms
+             Bnew                                 new B terms
+
+    Original author: Thor I. Fossen
+    Date:      2007-08-24
+    Revisions: 2009-09-10 new estimate for A11
+               2021-03-07 new estimates for A11 and B11
+               2026-09-28 removed legacy viscous damping computation
     """
     A = np.array(vessel["A"], dtype=float)
     B = np.array(vessel["B"], dtype=float)

@@ -100,6 +100,17 @@ def test_help_describes_the_options(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Fields:" in text
 
 
+def test_help_leaves_the_matlab_documentation_out(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    function = function_of("SIMremus100")
+    assert craft.MATLAB_HEADING in inspect.getdoc(function)
+    with pytest.raises(SystemExit):
+        cli.main(["SIMremus100", "--help"])
+    text = capsys.readouterr().out
+    assert "MATLAB documentation" not in text and "Original author" not in text
+
+
 def test_options_are_passed_to_the_function() -> None:
     keywords = keywords_of(
         "SIMremus100",

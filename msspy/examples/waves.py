@@ -34,6 +34,17 @@ def exPlotRAO(headings: Sequence[float] = (0, 30, 60, 90, 120, 150, 180)) -> dic
 
     ``headings`` are in degrees, as in ``plotRAO``. The amplitudes and unwrapped
     phases have the shape (6, frequencies, headings).
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exPlotRAO.m``:
+
+    Example plotting the Otter USV motion and force RAOs.
+    Run exPlotRAO to plot the bundled 80 kg Otter dataset.
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-26
+    Revisions:
     """
     vessel = loadVessel("otter_80kg.mat")
     available = np.rad2deg(np.ravel(vessel["headings"]))
@@ -89,6 +100,36 @@ def exWaveForceRAO(
 
     The keywords are the choices of the MATLAB dialog. ``matFile`` may be
     "AUV_FUNCTION" for the RAOs of a submerged spheroid.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exWaveForceRAO.m``:
+
+    This function computes the 6-DOF generalized 1st-order wave forces,
+    tau_wave1, on a marine craft  using different wave spectra
+    (Modified Pierson-Moskowitz, JONSWAP, and Torsethaugen) and Response
+    Amplitude Operators (RAOs); see Fossen (2027, Chapter 10.2).
+    The real and imaginary parts of the RAO tables are interpolated in
+    frequency and varying wave directions to compute the RAO amplitudes and
+    phases. This approach avoids unwrapping problems and interpolation
+    issues in RAO phase angles.
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date:      2024-07-15
+    Revisions:
+       2025-10-21 RAO interpolations and look-up tables are evaluated at a
+                  maximum rate of 10 Hz.
+       2025-11-12 Added spheroid-shaped AUV with analytical RAO computations.
+       2026-05-14 Added spectrum parameters to GUI.
+       2026-08-24 Corrected plotting scale for roll, pitch, and yaw moments.
+       2026-10-03 Removed unnecessary initial-transient truncation.
+                  Added the Capytaine test ship to the GUI.
+       2026-10-04 Handle closing the options dialog without deleting its controls.
+       2026-10-26 Retain encounter-phase history and correct the FPSO filename.
     """
     rng = np.random.default_rng(1) if rng is None else rng
     if matFile == "AUV_FUNCTION":
@@ -136,7 +177,40 @@ def exWaveMotionRAO(
     *,
     rng: RandomSource | None = None,
 ) -> dict:
-    """Time series of the wave-frequency motions of a ship at 5 m/s."""
+    """Time series of the wave-frequency motions of a ship at 5 m/s.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exWaveMotionRAO.m``:
+
+    This function computes the wave elevation and the wave-frequency (WF)
+    motion, eta_w, nu_w, and nu_dot_w on a marine craft  using different
+    wave spectra (Modified Pierson-Moskowitz, JONSWAP, and Torsethaugen) and
+    Response  Amplitude Operators (RAOs); see Fossen (2027, Chapters 10.2.1
+    and 10.2.3). The total motion is:
+
+      y_eta   = eta + eta_w
+      y_nu    = nu  + nu_w
+      y_nudot = nudot + nudot_w
+
+    where eta, nu, and nudot are the low-frequency (LF) ship model components.
+    The real and imaginary parts of the RAO tables are interpolated in
+    frequency and varying wave directions to compute the RAO amplitudes and
+    phases. This approach avoids unwrapping problems and interpolation issues
+    in RAO phase angles.
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date:      2024-07-06
+    Revisions:
+       2025-10-21 RAO interpolations and look-up tables are evaluated at a
+                  maximum rate of 10 Hz.
+       2026-10-03 Removed unnecessary initial-transient truncation.
+       2026-10-04 Handle closing the options dialog without deleting its controls.
+    """
     rng = np.random.default_rng(1) if rng is None else rng
     vessel = loadVessel(matFile)
     w0 = 2 * np.pi / (Tz / 0.710)  # peak frequency from the zero-crossing period
@@ -183,7 +257,39 @@ _DOF = ("Surge", "Sway", "Heave", "Roll", "Pitch", "Yaw")
 def plotExPlotRAO(
     data: Mapping, basename: str | Path | None = None, display: bool = True
 ) -> dict[int, Figure]:
-    """Plot the motion (figures 1, 2) and force RAOs (3, 4) of ``exPlotRAO``."""
+    """Plot the motion (figures 1, 2) and force RAOs (3, 4) of ``exPlotRAO``.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/plotRAO.m``:
+
+    Function for plotting motion and force RAOs. For a list of available MSS
+    vessel names with MAT-files containing the structure 'vessel', run
+
+      mssCraft
+
+    Example calls:
+      load 'supply' vessel
+      plotRAO(vessel)                     % Default: [0 30 60 90], colored lines
+      plotRAO(vessel,[0 30 60 90])        % Selected headings, colored lines
+      plotRAO(vessel,[0 30 60 90],false)  % Same as the default
+      plotRAO(vessel,0:30:180,true)       % Seven headings, black-and-white lines
+      plotRAO(vessel,[],true)             % Default headings, black-and-white lines
+
+    headings is a vector in degrees, matched to vessel.headings (radians).
+    Requested headings must be present in the dataset; no interpolation is used.
+    Omitted or empty headings defaults to [0 30 60 90]. blackWhite is an
+    optional logical or 0/1 flag and defaults to false (colored lines).
+    Figures 1 and 2 show motion RAOs; figures 3 and 4 show force RAOs.
+    An optional four-element cell array specifies target figures. An empty
+    cell skips the corresponding plot.
+    Each figure has three rows (one per DOF), with amplitude on the left
+    and phase on the right. The first speed case is used.
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-27
+    Revisions:
+    """
     headings = np.rad2deg(data["headings"])
     with figures(basename, display) as new:
         for number in range(1, 5):

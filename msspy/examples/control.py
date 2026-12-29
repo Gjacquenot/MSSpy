@@ -31,6 +31,26 @@ def exFeedback(
     """State feedback with a feedforward gain.
 
     Fields: ``time``, ``x``, ``u`` and the reference ``r``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exFeedback.m``:
+
+    This script simulates numerical integration of a 1st-order system with
+    feedback and feedforward control laws. Euler's method is implemented
+    using a for-end loop, and the results are stored in a table and plotted.
+
+    Continuous-time system:    .
+                               x = a * x + b * u + w
+    Control law:
+                               u = -k * x + kr * r
+
+    Definitions:               w = white noise
+                               u = control input
+                               x = state
+                               r = reference signal
+
+    Original author: 2018-10-21 Thor I. Fossen
     """
     rng = _generator(rng)
     h, a, b, k = 0.1, -0.1, 1.0, 0.1
@@ -53,6 +73,28 @@ def exIntWindup(
 
     Fields: ``time``, and state, integral state and input ``x1``, ``z1``, ``u1``
     without anti-windup and ``x2``, ``z2``, ``u2`` with it.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exIntWindup.m``:
+
+    exIntWindup
+    This script demonstrates integrator windup when the control law is
+    saturated. The solution is to modify the integrator term using anti-windup.
+    The control objective is to regulate x to constant reference x_ref using:
+
+    Continuous-time system:
+                   x_dot  = a * x + u + w
+    Control law:
+                   e = x - x_ref
+                   u = - Kp * e - Ki * z_dot,    z_dot = e
+
+    Definitions:   w: Disturbance
+                   u: Control input
+                   x: State
+                   z: Integral state
+
+    Original author: 2024-09-04 Thor I. Fossen
     """
     rng = _generator(rng)
     h, a, Kp, Ki = 0.1, -0.1, 1, 0.5
@@ -91,6 +133,19 @@ def exLQFinHor(T: float = 10, Ts: float = 0.01) -> dict:
 
     Fields: ``time``, the states ``x``, the reference ``x_ref``, the input ``u``,
     the Riccati elements ``p11``, ``p12``, ``p22`` and the feedforward ``h``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exLQFinHor.m``:
+
+    exLQFinHor requires the Matlab control systems toolbox
+    LQ finite time-horizon tracking of mass-damper-spring system
+
+    Original author: Roger Skjetne
+    Date:      28 January 2001
+    Revisions:
+      15 June 2001, T. I. Fossen - minor changes of notation
+      9 June 2020, T. I. Fossen - removed disturbance FF
     """
     N = round(T / Ts)
     A = np.array([[0, 1], [-1, -2]])
@@ -147,6 +202,16 @@ def exLQR(Q: ArrayLike = 1, R: ArrayLike = 1) -> dict:
 
     Fields: the feedback gain ``G``, the Riccati solution ``P`` and the closed
     loop eigenvalues ``E``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exLQR.m``:
+
+    The script computes the LQR gains for a mass-damper system.
+
+    Original author: Thor I. Fossen
+    Date:      2001-06-25
+    Revisions:
     """
     A = np.array([[0, 1], [-1, -2]])
     B = np.array([[0], [1]])
@@ -158,7 +223,19 @@ def exLQR(Q: ArrayLike = 1, R: ArrayLike = 1) -> dict:
 
 
 def exLQtrack(Q: ArrayLike = 1, R: ArrayLike = 1) -> dict:
-    """LQ tracker gains of a mass-damper-spring. Fields: ``G1``, ``G2``."""
+    """LQ tracker gains of a mass-damper-spring. Fields: ``G1``, ``G2``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exLQtrack.m``:
+
+    The script computes the LQ optimal tracking gains for a mass-damper
+    system.
+
+    Original author: Thor I. Fossen
+    Date:      2001-06-25
+    Revisions:
+    """
     G1, G2 = lqtracker([[0, 1], [-1, -2]], [0, 1], [[1, 0]], Q, R)
     return {"G1": G1, "G2": G2}
 
@@ -169,6 +246,19 @@ def exObsCtr() -> dict:
     Fields: ``M``, ``D``, the matrices ``A``, ``B`` of the model, ``F``, ``H`` of
     the model with a bias, and the ranks ``n_ctrb``, ``n_obsv`` and
     ``n_ctrb_integral`` (with integral states).
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exObsCtr.m``:
+
+    The script computes observability and controllability matrices for
+    the 76.2 m Northern Clipper example. It uses the nondimensional
+    coefficients documented in northernClipper.m with its own scaling.
+
+    Original author: Thor I. Fossen
+    Date:      11 July 2002
+    Revisions:
+      20 Dec 2009   - Minor modifications
     """
     L, m = 76.2, 6000e3
     g = mssConstants().g
@@ -218,6 +308,23 @@ def exQuadProg(Umax: float = 10) -> dict:
     Fields: the final time ``t1``, the polynomial coefficients ``Acoeff`` and
     ``Bcoeff`` of x(t) and y(t), ``t``, ``x``, ``y``, ``U`` along the path, and the
     waypoints ``x_wp``, ``y_wp``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exQuadProg.m``:
+
+    Quadratic programming for waypoint trajectory generation. Two cubic
+    polynomials are fitted to two waypoints where the speed and position
+    are specified. The starting time is t0 while the arrival time t1 at
+    next waypoint is unknown.
+
+    Cubic spline between two points:
+      x(t) = a3*t^3 + a2*t^2 + a1*t + a0
+      y(t) = b3*t^3 + b2*t^2 + b1*t + b0
+
+    Original author: Thor I. Fossen
+    Date:      9 July 2002
+    Revisions:
     """
     t0, x0, y0, U0 = 0, 10, 10, 0
     x1, y1, U1 = 200, 100, 5
@@ -264,6 +371,17 @@ def exRefMod(T_final: float = 20, r: float = 10) -> dict:
     Fields: ``time`` and ``[position, velocity]`` for linear damping ``y1``,
     quadratic damping ``y2`` and velocity saturation ``y3``; also ``delta`` (the
     quadratic damping) and ``v_max``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exRefMod.m``:
+
+    exRefMod   Second-order reference model with nonlinear damping and velocity
+               saturation.
+
+    Original author: Thor I. Fossen
+    Date:      2001-11-03
+    Revisions:
     """
     zeta, w, delta, v_max, h = 1, 1, 1, 1, 0.1
     data = records(time_vector(T_final, h), y1=2, y2=2, y3=2)
@@ -294,6 +412,28 @@ def exSMC(flag: int = 3, N: int = 6000) -> dict:
     ``flag`` selects sign(sigma) (1), tanh(sigma / phi) (2) or the saturation
     function (3). Fields: ``time``, ``psi``, ``r``, ``delta``, ``delta_c`` and
     the reference ``xd`` (angle, rate, acceleration).
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exSMC.m``:
+
+    Integral sliding mode control (SMC) design for heading autopilot.
+    A conventional SMC is designed for the Norrbin (1963) nonlinear yaw model
+
+                          psi_dot = r
+          T r_dot + n3 r^3 + n1 r = K delta + d_r
+
+    where d_r is an unknown bounded disturbance in yaw and
+
+      [psi_dot, r_dot, delta_dot] = zeefakkel(r,U,delta,delta_c,d_r)
+
+    is the Norrbin model for the Zeefakkel (Length 45 m), including
+    actuator dynamics and saturation.
+
+    Original author: Thor I. Fossen
+    Date:      19 June 20200
+    Revisions: 30 Aug 2023 - minor updates and improvements
+               13 Nov 2026 - Corrected switching-law selection for flag 2.
     """
     if flag not in (1, 2, 3):
         raise ValueError("flag must be 1, 2 or 3")
@@ -347,6 +487,30 @@ def exSTA(N: int = 40000) -> dict:
 
     Fields: ``time``, ``psi``, ``r``, ``delta``, ``delta_c``, the reference
     ``xd`` and the gains and state ``alpha``, ``beta``, ``v``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exSTA.m``:
+
+    Super twisting adaptive-gain (STA) sliding mode control for heading
+    control. The yaw dynamics is based on the Norrbin (1963) nonlinear model
+
+                          psi_dot = r
+          T r_dot + n3 r^3 + n1 r = K delta + d_r
+
+    where d_r is an unknown bounded disturbance in yaw and
+
+      [psi_dot, r_dot, delta_dot] = zeefakkel(r,U,delta,delta_c,d_r)
+
+    is the Norrbin model for the Zeefakkel (Length 45 m), including
+    actuator dynamics and saturation.
+
+    Original author: Thor I. Fossen
+    Date:      20 June 2020
+    Revisions: 29 Nov 2022 - Beta is changed to beta = beta_1 * alpha + beta_0
+               30 Aug 2023 - Minor updates and improvements
+               13 Nov 2026 - Added a boundary layer to both STA terms to reduce
+               chattering.
     """
     h = 0.01
     psi_ref = np.deg2rad(10)
@@ -399,6 +563,24 @@ def exKT(N: int = 2000, delta_R: float = np.deg2rad(5)) -> dict:
 
     Fields: ``time``, the yaw rate ``r``, the fitted rate ``r_fit``, the Nomoto
     gain ``K`` (1/s) and time constant ``T`` (s), and the rudder ``delta_R``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exKT.m``:
+
+    Script for computation of the Nomoto gain and time constants (K, T) using
+    nonlinear least-squares curve fitting. The differential equation
+
+      r_dot + (1/T) * r = (K/T) * delta
+
+    where delta = -delta_R is a step input, has the solution
+
+      r(t) = K * delta_R * ( 1 - e^(-(t/T) )
+
+    Original author: Thor I. Fossen
+    Date:      2001-07-18
+    Revisions:
+      2024-06-21 - Updated to avoid inline functions
     """
     h = 0.1
     x = np.zeros(7)

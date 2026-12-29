@@ -31,6 +31,36 @@ def DSRV(x: ArrayLike, u: ArrayLike) -> tuple[Array, float]:
     """Deep submergence rescue vehicle, x = [w, q, x, z, theta], u = delta_s.
 
     Return ``(xdot, U)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/models/DSRV.m``:
+
+    [xdot, U] = DSRV(in), with in=[x,u] returns the speed U in m/s
+    (optionally) and the time derivative of the state vector
+    x = [ w q x z theta ]' for a Deep Submergence Rescue Vehicle (DSRV) of
+    length 5.0 m, where
+
+      w:       heave velocity                 (m/s)
+      q:       pitch velocity                 (rad/s)
+      x:       x-position                     (m)
+      z:       z-position, positive downwards (m)
+      theta:   pitch angle                    (rad)
+
+    Input:
+      u:       delta_s (rad), where delta_s is the stern plane
+
+    Reference:
+      A. J. Healey (1992). Marine Vehicle Dynamics Lecture Notes and Problem
+      Sets, Naval Postgraduate School (NPS), Monterey, CA.
+
+    Original author: Thor I. Fossen
+    Date:      2001-05-12
+    Revisions:
+      2002-03-01 : Changed sign of Zdelta to positive.
+      2003-03-24 : Changed wrong speed 13.5 knots to 8 knots.
+      2021-06-21 : Converted to two input arguments [x, u]
+      2024-04-20 : Added compatibility to GNU Octave.
     """
     x = np.asarray(x, dtype=float).ravel()
     u = np.asarray(u, dtype=float).ravel()
@@ -77,6 +107,109 @@ def remus100(
 
     ``x`` has 12 (Euler angles) or 13 (quaternion) states and
     ``ui = [delta_r, delta_s, n]`` with n in rpm. ``remus100()`` uses zeros.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/models/remus100.m``:
+
+    The length of the Remus 100 AUV is 1.6 m, the cylinder diameter is 19 cm
+    and the mass of the vehicle is 31.9 kg. The maximum speed of 2.5 m/s is
+    obtained when the propeller runs at 1525 rpm in zero currents. The
+    function returns the time derivative xdot of the state vector:
+
+      x = [ u v w p q r x y z phi theta psi ]', alternatively
+      x = [ u v w p q r x y z eta eps1 eps2 eps3 ]'
+
+    in addition to the speed U in m/s (optionally). The state vector can be
+    of dimension 12 (Euler angles) or 13 (unit quaternions):
+
+      u:       Surge velocity          (m/s)
+      v:       Sway velocity           (m/s)
+      w:       Heave velocity          (m/s)
+      p:       Roll rate               (rad/s)
+      q:       Pitch rate              (rad/s)
+      r:       Yaw rate                (rad/s)
+      x:       North position          (m)
+      y:       East position           (m)
+      z:       Downwards position      (m)
+      phi:     Roll angle              (rad)
+      theta:   Pitch angle             (rad)
+      psi:     Yaw angle               (rad)
+
+    For the unit quaternion representation, the last three arguments of the
+    x-vector, the Euler angles (phi, theta, psi), are replaced by the unit
+    quaternion quat = [eta, eps1, eps2, eps3]'. This increases the dimension of
+    the state vector from 12 to 13.
+
+    The control inputs are one tail rudder, two stern planes and a single-screw
+    propeller:
+
+      ui = [ delta_r delta_s n ]'  where
+
+       delta_r:   Rudder angle (rad)
+       delta_s:   Stern plane angle (rad)
+       n_p:       Propeller revolution (RPM)
+
+    The arguments Vc (m/s), betaVc (rad), vD_c (m/s) are optional arguments for
+    a constant ocean current in NED. Vc is the horizontal speed, betaVc is
+    the azimuth towards which the current flows, and vD_c is positive down:
+
+       v_c^n = [Vc * cos(betaVc), Vc * sin(betaVc), vD_c]'
+
+    The horizontal speed and vertical component are converted to total speed
+    and elevation for oceanCurrents, which rotates the current using the full
+    Euler-angle or quaternion attitude and computes its BODY derivative.
+    SIMremus100 supplies a steady or bounded stochastic current. Its
+    remus100WithWaves wrapper adds first-order excitation and second-order
+    mean drift at CO through the analytical mass matrix M. The Capytaine
+    data supply these wave loads, with depth attenuation in the simulator.
+
+    Example usage:
+      [~,~,M] = remus100()                         : Return the 6x6 mass matrix M
+      [xdot,U] = remus100(x,ui,Vc,betaVc,vD_c)     : 3-D ocean currents
+      [xdot,U] = remus100(x,ui,Vc,betaVc)          : 2-D ocean currents
+      [xdot,U] = remus100(x,ui)                    : No ocean currents
+      xdot = remus100(x,ui)                        : No ocean currents
+
+    Original author: Thor I. Fossen
+    Date:      2021-05-27
+    Revisions:
+      2021-08-24  Ocean currents are now expressed in NED
+      2021-10-21  imlay61.m is called using the relative velocity
+      2021-12-30  Added the time derivative of the current velocity
+      2022-02-01  Updated lift and drag forces
+      2022-05-06  Calibration of drag and propulsion forces using data from
+                  Allen et al. (2000)
+      2022-06-08  Added compatibility for unit quaternions in addition to the
+                  Euler angle representation
+      2022-10-16  Added vertical currents
+      2023-05-02  Corrected the rudder area A_r
+      2023-10-07  Scaled down the propeller roll-induced moment
+      2024-02-09  Updated rudder and stern-plane areas
+      2024-02-13  Calibration of the model parameters
+      2024-06-23  Corrected sign of tau(5). A positive delta_s will result in a
+                  negative pitch and negative Z_s. Hence, tau(5) = -x_s * Z_s
+                  when x_s < 0.
+      2025-04-25 Added empty call: [~,~,M] = remus100(), and minor bug fixes.
+      2025-06-09 Change cross-flow drag to cylinder model (M. Seidl).
+      2026-08-26 Use through-water speed for propulsion and damping (J. Harvey).
+      2026-11-02 Corrected sign of tau(4): the roll moment on the hull is the
+                 reaction to the propeller torque, tau(4) = -K_prop/10.
+      2026-11-02 Use oceanCurrents for the full-attitude current velocity and
+                 derivative, retaining the horizontal-speed/w_c interface.
+      2026-12-25 SIMremus100 adds depth-attenuated first-order wave excitation
+                 and second-order mean drift through the analytical M.
+
+    References:
+      B. Allen, W. S. Vorus and T. Prestero, "Propulsion system
+          performance enhancements on REMUS AUVs," OCEANS 2000 MTS/IEEE
+          Conference and Exhibition. Conference Proceedings, 2000,
+          pp. 1869-1873 vol.3, doi: 10.1109/OCEANS.2000.882209.
+      T. Prestero (2001). Verification of a six-degree of freedom simulation
+          model for the REMUS autonomous underwater vehicle. MSc thesis, MIT/WHOI,
+          Sec. 4.6.2.
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+          Motion Control. 3rd. Edition, Wiley. URL: www.fossen.biz/wiley
     """
     x = np.zeros(12) if x is None else np.asarray(x, dtype=float).ravel()
     ui = np.zeros(3) if ui is None else np.asarray(ui, dtype=float).ravel()
@@ -177,6 +310,80 @@ def npsauv(
 
     ``x`` has 17 states and ``ui = [delta_r, delta_s, delta_bp, delta_bs, n]``.
     ``B_delta`` is only given by ``npsauv()``, as upstream.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/models/npsauv.m``:
+
+    [xdot, U, M, B_delta] = npsauv(x, ui) returns the time derivative of the
+    state vector: x = [u v w p q r xpos ypos zpos phi theta psi delta_r
+    delta_s delta_bp delta_bs n_p]', speed U in m/s (optionally), the 6x6 mass
+    matrix M (optionally), and the 2x4 input matrix B_delta (optionally) in
+    pitch and yaw for an Autonomous Underwater Vehicle (AUV) at the Naval
+    Postgraduate School (Healey and Lienard (1993). The length of the AUV is
+    5.3 m and the mass is 5443 kg, while the state vector is defined by:
+
+      u:        Surge velocity              (m/s)
+      v:        Sway velocity               (m/s)
+      w:        Heave velocity              (m/s)
+      p:        Roll rate                   (rad/s)
+      q:        Pitch rate                  (rad/s)
+      r:        Yaw rate                    (rad/s)
+      xpos:     Position in x-direction     (m)
+      ypos:     Position in y-direction     (m)
+      zpos:     Position in z-direction     (m)
+      phi:      Roll angle                  (rad)
+      theta:    Pitch angle                 (rad)
+      psi:      Yaw angle                   (rad)
+      delta_r:  Rudder angle                (rad)
+      delta_s:  Stern plane                 (rad)
+      delta_bp: Port bow plane              (rad)
+      delta_bs: Starboard bow plane         (rad)
+      n_p       Propeller speed             (rpm)
+
+    Input commands:
+      ui = [ delta_r_com delta_s_com delta_bp_com delta_bs_com n_com ]'
+
+      delta_r_com:    Rudder angle command          (rad)
+      delta_s_com:    Stern plane command           (rad)
+      delta_bp_com:   Port bow plane command        (rad)
+      delta_bs_com:   Starboard bow plane command   (rad)
+      n_com:          Propeller shaft speed command (rpm)
+
+    The arguments Vc (m/s), betaVc (rad), vD_c (m/s) are optional arguments for
+    a constant current in NED. Vc is the horizontal speed, betaVc is the
+    azimuth towards which the current flows, and vD_c is positive down:
+
+       v_c^n = [Vc * cos(betaVc), Vc * sin(betaVc), vD_c]'.
+
+    oceanCurrents rotates this current by the full attitude and computes
+    its BODY derivative. SIMnpsauv supplies bounded stochastic current inputs.
+
+    Example usage:
+      [~,~,M,B_delta] = npsauv() : Return the 6x6 mass matrix M and 2x4
+                                   input matrix B_delta
+      [xdot, U] = npsauv(x,ui)   : Return xdot and U, no ocean currents
+      xdot = npsauv(x,ui)        : Return xdot, no ocean currents
+      xdot = npsauv(x,ui,Vc,betaVc,vD_c) : Return xdot, 3-D currents
+      xdot = npsauv(x,ui,Vc,betaVc)     : Return xdot, horizontal currents
+
+    M-file Simulators:
+      SIMnpsauv.m : Script demonstrating MIMO PID heading and depth control
+                    as well as 3-D ALOS path-following control.
+
+    Reference:
+      A. J. Healey and Lienard, D. (1993). Multivariable Sliding Mode Control
+        for Autonomous Diving and Steering of Unmanned Underwater Vehicles,
+        IEEE Journal of Ocean Engineering 18(3):327-339.
+
+    Original author: Thor I. Fossen
+    Date:      2024-06-03
+    Revisions: 2025-06-05 : Corrected the sign of Cz (crossflow drag).
+               2026-11-02 : Corrected the sign of w_r in the pitch moment Cm
+                            (crossflow drag), now consistent with Cz.
+               2026-11-02 : Use oceanCurrents for the full-attitude current
+                            velocity and derivative. Use through-water surge
+                            velocity in the propeller advance ratio and slip.
     """
     at_rest = x is None
     x = np.zeros(17) if x is None else np.asarray(x, dtype=float).ravel()
@@ -462,7 +669,129 @@ def npsauv(
 
 
 class lauvMarie:
-    """Light autonomous underwater vehicle LAUV Marie, from its Capytaine data."""
+    """Light autonomous underwater vehicle LAUV Marie, from its Capytaine data.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/models/lauvMarie.m``:
+
+    lauvMarie  Unified 6-DOF seakeeping and maneuvering model for LAUV Marie.
+    xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum) returns the
+    derivative of a 12-state, 6-DOF model expressed in forward-starboard-down
+    (FSD) body axes and North-East-Down (NED) navigation coordinates.
+
+    The model combines seakeeping hydrodynamics and nonlinear maneuvering
+    forces in one time-domain equation. Frequency-dependent added mass and
+    potential damping from the MSS-Capytaine LAUV_marie data set are reduced
+    to constant, spectrum-dependent matrices using the power-based method:
+
+        M = MRB + A_eq,                 D = B_eq + Bv
+
+    A_eq and B_eq are weighted by the normalized Pierson-Moskowitz spectrum
+    in Fossen (2025), Eq. (7), with frequency parameter w0_spectrum.
+    The reduction preserves the spectrum-
+    weighted kinetic-energy and dissipation properties of the original
+    frequency-dependent model. This supplies a maneuvering model that remains
+    consistent with the selected seakeeping condition without introducing a
+    separate radiation-memory state model.
+
+    The relative-velocity equations have the form:
+
+        eta_dot = J(eta) * nu
+
+        M * nu_r_dot + (CRB + CA) * nu_r + D(nu_r) * nu_r + g(eta)
+            = tau_ext + tau_crossflow + tau_liftdrag
+
+    with the current-acceleration correction included when converting from
+    nu_r_dot to nu_dot. Here nu_r is the body velocity relative to the ocean
+    current. tau_ext is supplied by the caller and can contain actuator,
+    control, and first-order wave-excitation forces and moments. Wave-force
+    RAO evaluation, directional spreading, and depth attenuation are handled
+    outside this function, for example by SIMlauvMarie.
+
+    POWER-BASED AND VISCOUS DAMPING
+      The constant potential-flow matrices A_eq and B_eq are computed by
+      computeManeuveringModel. The additional diagonal viscous matrix Bv uses
+      target aperiodic time constants T_1236 for surge, sway, heave, and yaw,
+      together with damping-ratio increments delta_zeta_45 for roll and pitch.
+      The current nominal values are:
+
+          T_1236        = [50 5 5 5] seconds
+          delta_zeta_45 = [0.2 0.2]
+
+      These quantities are engineering model parameters, not immutable vehicle
+      properties. They can be identified or calibrated using captive tests,
+      free-decay tests, towing-tank measurements, or full-scale input-output
+      data. Calibration should cover the speeds, depths, and sea states for
+      which the model will be used.
+
+    NONLINEAR MANEUVERING TERMS
+      The constant power-based model is augmented by:
+        - exponential blending of linear surge damping at increasing speed;
+        - quadratic roll, pitch, and yaw damping multipliers;
+        - strip-wise cross-flow drag using a circular-cylinder section model;
+        - angle-of-attack-dependent lift and drag; and
+        - nonlinear rigid-body and added-mass Coriolis-centripetal terms.
+
+      The nonlinear damping multipliers, drag coefficients, and lift/drag
+      parameters are also calibratable. The supplied values are baseline
+      assumptions for the idealized LAUV geometry and should be validated
+      against experiments before quantitative prediction or controller tuning.
+
+    MODELING ASSUMPTIONS
+      The hydrodynamic data represent an idealized, bare LAUV Marie hull and do
+      not include fins, antennas, sonar heads, or the propeller. Selected
+      added-mass Coriolis couplings are suppressed because retaining them
+      without the missing stabilizing appendage derivatives would produce an
+      unbalanced Munk-moment model. Neutral buoyancy is assumed, with restoring
+      moments produced by the specified CG-CB separation. Actuator forces,
+      actuator dynamics, and first-order wave loads must be included through
+      tau_ext. Consequently, this is a unified reduced-order seakeeping and
+      maneuvering model, but it is not a validated digital twin of the vehicle.
+
+    INPUTS
+      x             12x1 state vector
+                    [u v w p q r north east down phi theta psi]'. Linear and
+                    angular velocities are in m/s and rad/s; NED positions and
+                    Euler angles are in m and rad.
+      tau_ext       6x1 external generalized force/moment vector
+                    [X Y Z K M N]' in N and N m. It normally contains the sum
+                    of control/propulsion loads and first-order wave loads.
+      Vc            Horizontal ocean-current speed (m/s).
+      betaVc        Horizontal current direction in NED coordinates (rad).
+      vD_c          NED vertical ocean-current velocity, positive down (m/s).
+      w0_spectrum   PM frequency parameter (rad/s) used for the power-based
+                    reduction of added mass and potential damping. The
+                    simulator also uses this input as its JONSWAP excitation peak.
+                    Defaults to 1 rad/s when omitted or empty.
+
+    The current is constant in NED. Its horizontal speed and positive-down
+    vertical component are converted to total speed and elevation for
+    oceanCurrents, which returns the full-attitude BODY velocity and derivative.
+
+    OUTPUT
+      xdot          12x1 state derivative [nu_dot; eta_dot]
+      vesselOut     Vessel structure with the cached equivalent matrices
+
+    PERSISTENT INITIALIZATION
+      The vessel data are loaded on the first call. The equivalent matrices
+      are recomputed when w0_spectrum changes. Run "clear lauvMarie" to reload
+      an updated MAT-file.
+
+    REFERENCES
+      Fossen, T. I. (2025). Maneuvering Coefficient Estimation from Frequency-
+      Dependent Added Mass and Damping: A Power-Based Approach. Ocean
+      Engineering, 341, 122494.
+
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-14
+    Revisions:
+      2026-11-02: Use oceanCurrents for the full-attitude current velocity and
+                  derivative, retaining the horizontal-speed/w_c interface.
+    """
 
     def __init__(self) -> None:
         self.vessel = None

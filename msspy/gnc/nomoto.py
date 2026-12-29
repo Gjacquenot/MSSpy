@@ -21,6 +21,21 @@ def nomoto(T1: float, T2: float, T3: float, K: float) -> NomotoResponse:
 
     H1 = K / (s (1 + T s)) with T = T1 + T2 - T3, and
     H2 = K (1 + T3 s) / (s (1 + T1 s)(1 + T2 s)). The magnitudes are not in dB.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/nomoto.m``:
+
+    NOMOTO(T1,T2,T3,K) generates the Bode plots for
+
+                 K                       K (1+T3s)
+     H1(s) = ---------       H2(s) = -------------------
+              (1+Ts)s                  s(1+T1s)(1+T2s)
+
+    Original author: Thor I. Fossen
+    Date:     19th June 2001
+    Revisions:
+      2026-11-01 - Direct frequency response for base MATLAB and GNU Octave.
     """
     T = T1 + T2 - T3
     w = np.logspace(-4, 1, 500)

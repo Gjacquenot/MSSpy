@@ -22,6 +22,25 @@ def resolveHydroVesselFile(matFile: str | Path) -> Path:
 
     A path to an existing file is used as given; a bare file name is looked up
     in the data files of this package.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/resolveHydroVesselFile.m``:
+
+    resolveHydroVesselFile locates an MSS hydrodynamic vessel MAT-file.
+    filePath = resolveHydroVesselFile(matFile) first searches the HYDRO vessel
+    catalogues belonging to the same MSS installation as this function. It then
+    falls back to the MATLAB or GNU Octave search path. New catalogue folders
+    can be found without refreshing a previously saved MSS path.
+
+    Input:
+      matFile: Vessel data filename, for example 'testShip.mat'
+
+    Output:
+      filePath: Absolute path to the vessel data file
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-04
     """
     given = Path(matFile)
     if given.parent != Path() and given.is_file():
@@ -43,7 +62,15 @@ def loadVessel(matFile: str | Path) -> dict:
 
 
 def hydrodynamicReference(vessel: Mapping) -> tuple[str, Array]:
-    """Return ``(reference, r_refG)``: the reference point of the vessel data."""
+    """Return ``(reference, r_refG)``: the reference point of the vessel data.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/hydrodynamicReference.m``:
+
+    Reference for the hydrodynamic matrices and RAOs, with the FSD lever arm
+    from that reference to CG. WAMIT stores the waterline lever arm in r_bG.
+    """
     reference = str(vessel["hydrodynamic_reference"])
     if reference.lower() == "cg":
         return "CG", np.zeros(3)

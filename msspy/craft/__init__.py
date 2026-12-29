@@ -18,6 +18,8 @@ from numpy.typing import NDArray
 Array = NDArray[np.float64]
 
 PROGRAM = "python -m msspy"
+# The docstrings end with the header of the MATLAB file, under this heading
+MATLAB_HEADING = "MATLAB documentation\n--------------------\n"
 
 
 class MatlabRng:
@@ -36,8 +38,11 @@ def description(item: Callable[..., Any]) -> str:
 
 
 def docstring_of(function: Callable[..., Any]) -> tuple[str, dict]:
-    """Split a docstring into its text and the entries of its ``Parameters``."""
-    doc = (inspect.getdoc(function) or "").replace("``", "")
+    """Split a docstring into its text and the entries of its ``Parameters``.
+
+    The MATLAB documentation is left out, so that ``--help`` stays short.
+    """
+    doc = (inspect.getdoc(function) or "").split(MATLAB_HEADING)[0].replace("``", "")
     text, _, section = doc.partition("\nParameters\n----------\n")
     section, _, rest = section.partition("\n\n")
     entries, name = {}, ""

@@ -54,6 +54,30 @@ def SIMeelume(T_final: float = 500) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/SIMeelume.m``:
+
+    SIMeelume simulates the nine-link Eelume underwater robot in an ocean
+    current. The base pose and joint angles are controlled by quaternion
+    and joint PID feedback with weighted pseudoinverse control allocation.
+
+    SIMeelume(T_final, draw, showPlots) sets the duration in seconds and
+    enables or disables live animation and result plots. The defaults are
+    500 s, true, and true. Use [] to keep an argument's default.
+
+    data = SIMeelume(10, false, false) runs for 10 s without graphics.
+    The returned time histories include time, state (see eelume), position,
+    quaternion and joint references, integral errors, applied inputs, and
+    the quaternion controller's hysteresis mode. Samples occupy rows.
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:   2024-08-14
+    Revisions:
+      2026-12-01: Integrated the simulation with the MSS toolbox.
+
+    See also eelume.
     """
     if np.ndim(T_final) != 0 or not (np.isfinite(T_final) and T_final >= 0):
         raise ValueError("T_final must be a finite nonnegative number")

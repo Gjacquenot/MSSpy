@@ -16,6 +16,30 @@ def DPperiods(vessel: Mapping) -> tuple[Array, Array]:
     ``T`` holds time constants in surge, sway and yaw and damped periods in
     heave, roll and pitch; ``zeta`` is -1 where there is no oscillation.
     Viscous damping is included when the vessel has ``powerBased["Bv"]``.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/DPperiods.m``:
+
+    DPperiods computes the DP periods and relative damping factors
+
+     [T,zeta] = DPperiods(vessel,display)
+
+     Inputs:
+        vessel    : MSS vessel structure
+        display   : 0 no display, 1 display results
+
+     Outputs:
+        T(1:6)    : Time constants in surge, sway, and yaw
+                  : natural periods in heave, roll, and pitch
+        zeta(1:6) : relative damping factors in heave, roll, and pitch
+                  : -1 for surge, sway and yaw
+
+    Original author: Thor I. Fossen
+    Date:      2005-09-26
+    Revisions:
+      2026-03-30 : New formulas for periods/time constants based on vesselPeriods.m
+      2026-10-28 : Read viscous damping from vessel.powerBased.Bv.
     """
     freqs = np.asarray(vessel["freqs"], dtype=float).ravel()
     MRB = np.asarray(vessel["MRB"], dtype=float)

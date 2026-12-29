@@ -58,6 +58,53 @@ def vessel2ss(
     The result has the fields of MATLAB ``vesselABC``. ``Ar``, ``Br``, ``Cr``
     and ``Dr`` are 6 x 6 lists; an element is ``None`` where MATLAB leaves the
     cell empty and 0 where there is no coupling. Nothing is saved to a file.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/vessel2ss.m``:
+
+    vessel2ss computes the fluid memory transfer functions using SI.
+
+       vesselABC = vessel2ss(vessel)
+
+    Only potential coefficients A(w) and B(w) are used. Viscous damping is
+    additive outside the radiation-memory model; use the constant matrix
+    vessel.powerBased.Bv from computeManeuveringModel in the time-domain model.
+
+    Load an MSS vessel structure from a WAMIT import or MSS-Capytaine export:
+
+      load('myship')
+
+    The WAMIT importer is located in HYDRO/vessels_wamit. For example,
+    run from HYDRO/vessels_wamit/tanker_wamitData:
+
+      vessel = wamit2vessel('tanker',10,246,46)
+
+    Next, compute the fluid memory state-space models:
+
+      vesselABC = vessel2ss(vessel)
+
+    The computed data are stored in: *ABC.mat where * is equal to
+    vessel.main.name. Identification requires the FDI toolbox and MATLAB
+    signal/control functions. Legacy finite-frequency-only structures remain
+    supported; the ShipX importer is no longer included.
+
+    Inputs:
+      vessel      MSS vessel structure
+
+    Outputs the structure vesselABC with
+      G           = spring stiffness
+      MRB         = rigid-body mass matrix
+      MA          = zero frequency added mass matrix
+      Minv        = inv(MRB+MA)
+      Ar,Br,cr,Dr = zero-speed state space models for fluid memory effect
+      r_g         = [xg,yg,zg] vector from O to G
+
+    Original author: Thor I. Fossen
+    Date:       2004-08-25
+    Revisions:  2008-02-15  Minor bug fixes
+                2009-09-10  Frequency-domain implementation of fluid
+                            memory effects using the Matlab FDI tools
     """
     freqs = np.asarray(vessel["freqs"], dtype=float).ravel()
     wamit = bool(freqs[-1] == 10)

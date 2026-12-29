@@ -31,7 +31,44 @@ def _rudder(delta_c: float, delta: float, delta_max: float, rate_max: float) -> 
 
 
 def mariner(x: ArrayLike, ui: ArrayLike, U0: float = 7.7175) -> tuple[Array, float]:
-    """Mariner class vessel, x = [u, v, r, x, y, psi, delta]. Return ``(xdot, U)``."""
+    """Mariner class vessel, x = [u, v, r, x, y, psi, delta]. Return ``(xdot, U)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/mariner.m``:
+
+    [xdot,U] = mariner(x,ui) returns the speed U in m/s (optionally) and the
+    time derivative of the state vector: x = [ u v r x y psi delta ]'  for
+    the Mariner-Class Cargo Vessel, length  160.93 m, where
+
+     u     : Perturbed surge velocity about Uo (m/s)
+     v     : Perturbed sway velocity about zero (m/s)
+     r     : Perturbed yaw velocity about zero (rad/s)
+     x     : Position in x-direction (m)
+     y     : Position in y-direction (m)
+     psi   : Perturbed yaw angle about zero (rad)
+     delta : Actual rudder angle (rad)
+
+    The inputs are:
+
+     ui    : Commanded rudder angle (rad)
+     U0    : Nominal speed (optionally). Default value is 7.7175 m/s (15 knots).
+
+    Reference:
+      M.S. Chislett and J. Stroem-Tejsen (1965). Planar Motion Mechanism Tests
+      and Full-Scale Steering and Maneuvering Predictions for a Mariner Class Vessel,
+      Technical Report Hy-5, Hydro- and Aerodynamics Laboratory, Lyngby, Denmark.
+
+    Original author: Trygve Lauvdal
+    Date:      1994-05-12
+    Revisions:
+      2001-07-19 : Added input/output U0 and U, changed order of x-vector.
+      2001-07-20 : Replaced inertia matrix with correct values.
+      2003-07-11 : Max rudder is changed from 30 deg to 40 deg to satisfy
+                   the IMO regulations for 35 deg rudder execute.
+      2021-04-21 : Corrected several typos in the function description.
+      2024-04-19 : Added compatibility to GNU Octave.
+    """
     x = _states(x, 7)
     ui = _states(ui, 1, "u")[0]
     L = 160.93
@@ -129,6 +166,44 @@ def container(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
     """Container ship, x = [u, v, r, x, y, psi, p, phi, delta, n].
 
     ``ui = [delta_c, n_c]`` with n_c in rpm. Return ``(xdot, U)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/container.m``:
+
+    [xdot,U] = container(x,ui) returns the speed U in m/s (optionally) and the
+    time derivative of the state vector: x = [ u v r x y psi p phi delta n ]'
+    for a container ship L = 175 m, where
+
+    u     = surge velocity          (m/s)
+    v     = sway velocity           (m/s)
+    r     = yaw velocity            (rad/s)
+    x     = position in x-direction (m)
+    y     = position in y-direction (m)
+    psi   = yaw angle               (rad)
+    p     = roll velocity           (rad/s)
+    phi   = roll angle              (rad)
+    delta = actual rudder angle     (rad)
+    n     = actual shaft velocity   (rpm)
+
+    The input vector is:
+
+    ui      = [ delta_c n_c ]'  where
+
+    delta_c = commanded rudder angle (rad)
+    n_c     = commanded shaft speed (rpm)
+
+    Reference:  Son og Nomoto (1982). On the Coupled Motion of Steering and
+                Rolling of a High Speed Container Ship, Naval Architect of
+                Ocean Engineering 20:73-83. From J.S.N.A., Japan, Vol. 150, 1981.
+
+    Original author: Trygve Lauvdal
+    Date:      1994-05-12
+    Revisions:
+      2001-07-18 : Added output U, changed order of x-vector.
+      2001-07-20 : Changed my = 0.000238 to my = 0.007049.
+      2022-07-22 : Corrected the equation for up = u * (...
+      2024-04-19 : Added compatibility to GNU Octave.
     """
     return _container(_states(x, 10), ui)
 
@@ -310,6 +385,39 @@ def Lcontainer(x: ArrayLike, ui: ArrayLike, U0: float = 7.0) -> tuple[Array, flo
     """Linearized container ship at speed ``U0``, ``ui = delta_c``.
 
     x = [u, v, r, x, y, psi, p, phi, delta]. Return ``(xdot, U)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/Lcontainer.m``:
+
+    [xdot,U] = Lcontainer(x,ui,U0) returns the speed U in m/s (optionally) and the
+    time derivative of the state vector: x = [ u v r x y psi p phi delta ]' using the
+    the LINEARIZED model corresponding to the nonlinear model 'container.m'.
+
+      u:     surge velocity (m/s)
+      v:     sway velocity m/s)
+      r:     yaw velocity (rad/s)
+      x:     position in x-direction(m)
+      y:     position in y-direction (m)
+      psi:   yaw angle (rad)
+      p:     roll velocity (rad/s)
+      phi:   roll angle (rad)
+      delta: actual rudder angle (rad)
+
+    The inputs are:
+
+      U0: service speed (optionally). Default speed U0 = 7 m/s
+      ui: commanded rudder angle (rad)
+
+    Reference:
+      Son og Nomoto (1982). On the Coupled Motion of Steering and Rolling
+          of a High Speed Container Ship, Naval Architect of Ocean
+          Engineering 20:73-83. From J.S.N.A., Japan, Vol. 150, 1981.
+
+    Original author: Thor I. Fossen
+    Date:      2001-07-23
+    Revisions:
+      2024-04-19 : Added compatibility to GNU Octave.
     """
     x = _states(x, 9)
     delta_c = np.ravel(ui)[0]
@@ -370,6 +478,49 @@ def tanker(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
     ``ui = [delta_c, n_c, h]`` with n_c in rpm and water depth h >= 18.5 m.
     Return ``(xdot, U)``. A shaft speed that makes the rudder flow speed
     imaginary gives NaN (MATLAB returns complex numbers there).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/tanker.m``:
+
+    [xdot,U] = tanker(x,ui) returns the speed U in m/s (optionally) and the
+    time derivative of the state vector: x = [ u v r x y psi delta n ]'  for
+    a the Esso 190,000-dwt tanker L = 304.8 m (Berlekom and Goddard 1972,
+    Appendix A) where
+
+      u:     surge velocity, must be positive (m/s) - design speed u = 8.23 m/s
+      v:     sway velocity (m/s)
+      r:     yaw velocity (rad/s)
+      x:     position in x-direction (m)
+      y:     position in y-direction (m)
+      psi:   yaw angle (rad)
+      delta: actual rudder angle (rad)
+      n:     actual shaft velocity (rpm)  - nominal propeller speed is 80 rpm
+
+    The input vector is
+
+      ui = [ delta_c  n_c h ]'  where
+
+      delta_c: commanded rudder angle (rad)
+      n_c:     commanded shaft velocity (rpm)
+      h:       water depth, must be larger than draft (m) - draft is 18.46 m
+
+    The optional steering structure gives the normalized yaw inertia M66,
+    the straight-ahead gain K_delta for -delta, and the rudder angle limit.
+    Evaluate it at the desired controller design speed and shaft rpm.
+
+    Reference:
+      W. B. Van Berlekom and T. A. and Goddard (1972). Maneuvering of Large
+        Tankers, Transaction of SNAME, 80:264-298
+
+    Original author: Trygve Lauvdal
+    Date:      1994-05-12
+    Revisions:
+      2001-07-20 : Added speed output U, changed order of x-vector.
+      2005-05-02 : Changed the incorrect expression
+                   c = sqrt(cun^2*u*n + cnn^2*n^2) to
+                   c = sqrt(cun*u*n + cnn*n^2)
+      2024-04-19 : Added compatibility to GNU Octave.
     """
     return _tanker(x, ui)[:2]
 
@@ -509,7 +660,63 @@ def clarke83(
     xg: float,
     T_surge: float | None = None,
 ) -> tuple[Array, Array]:
-    """Linear (M, N) matrices in surge, sway and yaw by Clarke et al. (1983)."""
+    """Linear (M, N) matrices in surge, sway and yaw by Clarke et al. (1983).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/clarke83.m``:
+
+    [M,N] = clarke83(U,L,B,T,Cb,R66,xg,T_surge) computes the system matrices
+    of a linear maneuvering model based on Clarke et al. (1983). The
+    hydrodynamic derivatives are based on multiple  linear regression from two
+    sets of model tests. The first data set (Yv, Yr, Nv, Nr) is obtained from
+    rotating arm model experiments, while the second data set
+    (Yvdot, Yrdot, Nvdot, Nrdot, Yv, Yr, Nv, Nr) was obtained from a PMM model.
+    Added mass in surge is approximated by Söding's formula:
+
+      Xudot = -addedMassSurge(m,L)
+
+    The time constant in surge is optionally with default value T_surge = L
+    such that:
+
+      Xu = -(m - Xudot) / T_surge
+
+    Outputs: 3x3 model matrices M and N in surge, sway and yaw
+         .
+       M nu + N(U) nu = tau,     where N(U) = C(U) + D
+
+    corresponding to the linear maneuvering model
+
+     (m - Xudot) udot - Xu u                            = (1-t) T
+     (m - Yvdot) vdot + (m - Yrdot)  rdot - Yv v - Yr r = Yd delta
+     (m - Yvdot) vdot + (Iz - Nrdot) rdot - Nv v - Nr r = Nd delta
+
+    Note that the coefficients Yv, Yr, Nv and Nr in the N(U) matrix includes
+    linear damping D and the linearized Coriolis and centripetal matrix C(U).
+
+    Inputs:
+
+     U:   speed (m/s)
+     L:   length (m)
+     B:   beam (m)
+     T:   draft (m)
+     Cb:  block coefficient (-), Cb = V / (L*B*T) where V is the displaced volume
+     R66: radius of gyration in yaw (smaller vessels R66 ≈ 0.25L, tankers R66 ≈ 0.27L)
+     xg:  x-coordinate of the CG
+     T_surge: (optionally) time constant in surge (default: T_surge = L)
+
+    Reference:
+      D. Clarke, P. Gedling, and G. Hine (1983). The application of manoeuvring
+      criteria in hull design using linear theory. Transactions of the Royal
+      Institution of Naval Architects, Vol. 125, pp. 45-68.
+
+    Original author: Thor I. Fossen
+    Date:      22 Oct 2020
+    Revisions:
+      2021-06-14 : Removed the C matrix and introduced N(U).
+      2021-12-17 : Xudot is computed by Xudot = -addedMassSurge(m,L).
+      2024-04-19 : Added compatibility to GNU Octave.
+    """
     rho = mssConstants().rho_water
     m = rho * Cb * L * B * T
     Iz = m * R66**2 + m * xg**2
@@ -550,7 +757,40 @@ def _linear_interp(x: float, xp: list, fp: list) -> float:
 def frigate(
     r: float, U: float, delta: float, delta_c: float, d_r: float = 0.0
 ) -> tuple[float, float, float]:
-    """Nonlinear Norrbin model of a frigate. Return ``(psi_dot, r_dot, delta_dot)``."""
+    """Nonlinear Norrbin model of a frigate. Return ``(psi_dot, r_dot, delta_dot)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/frigate.m``:
+
+    [rdot] = frigate(r,U,delta,delta_c,d_r) returns the yaw acceleration,
+    yaw rate and rudder angle of the Norrbin (1963) nonlinear autopilot model
+
+                     psi_dot = r                     - yaw kinematics
+     T r_dot + n3 r^3 + n1 r = K delta + d_r         - Norrbin (1963) model
+                   dot_delta = f(delta, delta_c)     - rudder dynamics
+
+    for a frigate (Length 100 m). The ship is controlled by controllable
+    pitch propeller and a rudder with rudder dynamics. The model parameters
+    K, Tm and n3 are speed dependent, while n = 1 (course stable ship).
+    The parameters are interpolated for varying speeds U.
+
+    Inputs:
+      r:       Yaw rate (rad/s)
+      U:       Speed (m/s)
+      delta :  Rudder angle (rad)
+      delta_c: Commanded rudder angle (rad)
+      d_r:     (OPTIONAL) Yaw moment disturbance (Nm)
+
+    Reference:
+      J. Van Amerongen (1982). Adaptive Steering of Ships - A Model Reference
+      Approach to Improved Maneuvering and Economical Course Keeping.
+      PhD thesis. Delft University of Technology, Netherlands.
+
+    Original author: Thor I. Fossen
+    Date:       2020-06-20
+    Revisions:
+    """
     if not 5 <= U <= 12:
         raise ValueError("U should be between 5-12 m/s")
     speed = [6, 9, 12]
@@ -567,7 +807,40 @@ def frigate(
 def zeefakkel(
     r: float, U: float, delta: float, delta_c: float, d_r: float = 0.0
 ) -> tuple[float, float, float]:
-    """Norrbin model of ms Zeefakkel. Return ``(psi_dot, r_dot, delta_dot)``."""
+    """Norrbin model of ms Zeefakkel. Return ``(psi_dot, r_dot, delta_dot)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/zeefakkel.m``:
+
+    [rdot] = zeefakkel(r,U,delta,delta_c,d_r) returns the yaw acceleration,
+    yaw rate, and rudder angle of the Norrbin (1963) nonlinear autopilot model
+
+                     psi_dot = r                     Yaw kinematics
+     T r_dot + n3 r^3 + n1 r = K delta + d_r         Norrbin (1963) model
+                   dot_delta = f(delta, delta_c)     Rudder dynamics
+
+    for the recreational craft Zeefakkel (length 45 m and beam 8 m). The craft
+    is controlled by controllable pitch propeller and a rudder with rudder
+    dynamics. The model parameters K, T and, n3 are speed dependent, while n = 1
+    (course stable ship). The parameters are interpolated for varying speeds U.
+
+    Inputs:
+      r:       yaw rate                  (rad/s)
+      U:       speed                     (m/s)
+      delta:   rudder angle              (rad)
+      delta_c: commanded rudder angle    (rad)
+      d_r:     yaw moment disturbance    (optional)
+
+    Reference:
+      J. Van Amerongen (1982). Adaptive Steering of Ships - A Model
+      Reference Approach to Improved Maneuvering and Economical Course
+      Keeping. PhD thesis. Delft University of Technology, Netherlands.
+
+    Original author: Thor I. Fossen
+    Date:       2020-06-19
+    Revisions:
+    """
     if not 1 <= U <= 7:
         raise ValueError("U should be between 1-7 m/s")
     speed = [2, 2.6, 3.6, 4, 5, 6.2]
@@ -583,7 +856,45 @@ def zeefakkel(
 def northernClipper(
     x: ArrayLike | None = None, tau: ArrayLike | None = None
 ) -> tuple[Array, float, Array, Array]:
-    """Supply vessel model, x = [x, y, psi, u, v, r]. Return ``(xdot, U, M, D)``."""
+    """Supply vessel model, x = [x, y, psi, u, v, r]. Return ``(xdot, U, M, D)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/northernClipper.m``:
+
+    northernClipper is a linear 3-DOF model for stationkeeping and
+    low-speed maneuvering (U < 3 m/s). Its coefficients originate from
+    full-scale trials of Northern Clipper. The model uses a length of
+    76.2 m and a mass of 6000 tonnes to dimensionalize the coefficients.
+
+    [xdot, U, M, D] = northernClipper(x, tau) returns the state derivative
+    xdot = A * x + B * tau, speed U = sqrt(u^2 + v^2), and optional
+    3x3 mass and damping matrices M and D for control design.
+    The state is x = [x y psi u v r]' with components:
+
+      u:   surge velocity                    (m/s)
+      v:   sway velocity                     (m/s)
+      r:   yaw velocity                      (rad/s)
+      x    position in the x-direction       (m)
+      y:   position in the y-direction       (m)
+      psi: yaw angle                         (rad)
+
+    The control forces and moment are given by tau = [X, Y, N]'.
+
+    Example usage:
+      [~,~,M,D] = northernClipper()      % Return the mass and damping matrices
+      [xdot,U] = northernClipper(x,tau)  % Return the state derivative and speed
+      xdot = northernClipper(x,tau)      % Return the state derivative
+
+    Reference:
+      T. I. Fossen, S. I. Sagatun and A. J. Sørensen (1996). Identification
+      of Dynamically Positioned Ships. Journal of Control Engineering
+      Practice CEP-4(3):369-376
+
+    Original author: Thor I. Fossen
+    Date:       2026-08-12
+    Revisions:
+    """
     x = np.zeros(6) if x is None else _states(x, 6)
     tau = np.zeros(3) if tau is None else _states(tau, 3, "u")
     L = 76.2
@@ -610,6 +921,52 @@ def navalvessel(x: ArrayLike, tau: ArrayLike) -> tuple[Array, float]:
     """Multipurpose naval vessel, x = [u, v, p, r, phi, psi].
 
     ``tau = [X, Y, K, N]``. Return ``(xdot, U)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/navalvessel.m``:
+
+    Nonlinear maneuvering model in surge, sway, roll and yaw for a multipurpose
+    naval vessel. The surge equation is decoupled except a centripetal term.
+
+      [xdot,U] = navalvessel(x, tau)
+
+    Inputs:
+      x = [u v p r phi psi]'
+      tau = [Xe Ye Ke Ne]'
+
+    where
+      u     : Surge velocity          (m/s)
+      v     : Sway velocity           (m/s)
+      p     : Roll velocity           (rad/s)
+      r     : Yaw velocity            (rad/s)
+      phi   : Roll angle              (rad)
+      psi   : Yaw angle               (rad)
+
+      Xe is the surge external force (e.g. rudder and fin forces)
+      Ye is the sway external force
+      Ke is the sway external force
+      Ne is the sway external force
+
+    Reference:
+      M. Blanke and A. Christensen (1993). Rudder-roll damping autopilot
+      robustness to sway-yaw-roll couplings. 10th Ship Control
+      Systems Symposium, Ottawa, Canada.
+
+    Notes:
+      1 - The model does not include rudder Machinery.
+      2 - The parameters of the model should be defined
+          in the structures h and const before using the function.
+
+    Original author: Tristan Perez
+    Revisions:
+      - Original model from A. G. Jensen and M.S.Chislett (Danish Maritime
+        Institute) 1983-1989.
+        - Adapted for Matlab by Mogens Blanke and Antonio Tiano 1996
+      - Modified for Matlab 5.3 implementation by Mogens Blanke 1997
+      - Revised by Mogens Blanke and Tristan Perez, 2001
+      - This version is further modified by Tristan Perez to match the data
+        of the vessel design of ADI-Limited Australia.
     """
     x = _states(x, 6)
     tau = _states(tau, 4, "tau")
@@ -702,7 +1059,57 @@ def navalvessel(x: ArrayLike, tau: ArrayLike) -> tuple[Array, float]:
 
 
 class osv:
-    """Offshore supply vessel with two tunnel and two azimuth thrusters."""
+    """Offshore supply vessel with two tunnel and two azimuth thrusters.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/osv.m``:
+
+    osv evaluates the nonlinear 6-DOF model of the 82.8 m offshore supply vessel
+    in supply.mat.
+    The body-fixed origin (CO) is midships on the design waterline. The state,
+    speed, returned mass matrix, and thruster lever arms refer to CO.
+
+    The hull equations are evaluated at CG, the reference of the Capytaine
+    data. computeManeuveringModel forms the equivalent added mass MA = A_eq
+    and total linear damping D = B_eq + Bv using the selected power-based frequency
+    parameter and the damping inputs stored in supply.mat.
+
+    Inputs:
+      x       [u v w p q r north east down phi theta psi]' at CO.
+              Down is measured from the upright hydrostatic equilibrium.
+      ui      [n1 n2 n3 n4 alpha1 alpha2]' for two bow tunnel thrusters and
+              two stern azimuth thrusters (RPM and rad).
+      Vc      Optional horizontal ocean-current speed in NED (m/s).
+      betaVc  Optional NED azimuth towards which the current flows (rad).
+      omega_powerBased  Optional power-based weighting parameter (rad/s, default 1).
+
+    Outputs:
+      xdot       State derivative at CO.
+      U          Horizontal speed at CO (m/s).
+      M          6x6 system inertia matrix about CO.
+      thrusters  Thrust limits, rated speeds, and horizontal lever arms.
+      vessel     Hydrodynamic model and RAO data at CG.
+
+    Call osv() to display vessel data or [~,~,M,thrusters] = osv() to get
+    the inertia and actuator data for DP control and allocation. Use
+    osv([], [], [], [], omega_powerBased) to query the model at a specified frequency.
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date:      2024-03-25
+    Revisions:
+      2024-04-22: Enhanced compatibility with GNU Octave.
+      2024-06-07: Added M as an optional output argument.
+      2026-11-02: Use oceanCurrents with the full attitude and evaluate the
+                  added-mass Coriolis matrix at the relative velocity.
+      2026-12-04: Use supply.mat and power-based hydrodynamics. Evaluate the
+                  hull equations at CG and reference the state to the waterline.
+                  Rate each bow tunnel thruster at 400 kN.
+    """
 
     def __init__(self) -> None:
         self.vessel = None

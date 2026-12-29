@@ -127,6 +127,43 @@ def SIMquatMEKF(
         IMU test signal:
         1: motion with constant biases
         2: another motion, with slowly varying (Gauss-Markov) biases
+
+    MATLAB documentation
+    --------------------
+    From ``INS/SIMquatMEKF.m``:
+
+    This script simulates the Multiplicative Extended Kalman Filter (MEKF) for
+    quaternion attitude estimation (Markley and Crassidis, 2014). The MEKF uses
+    high-rate inertial measurements from a 9-DOF inertial measurement unit
+    (IMU). The MEKF can be called either as a corrector (with new measurements)
+    or as a predictor (without new measurements). The corrector runs at the
+    slowest IMU sensor rate (typically, f_slow is 50 to 100 Hz for a commercial IMU
+    magnetometer), while the predictor runs at the high-rate IMU measurement
+    frequency (typically, f_fast is 500 to 2000 Hz). It is also possible to use a
+    scalar compass measurement (magnetic compass, gyrocompass, GNSS compass, etc.)
+    instead of the 3-axis magnetometer measurements.
+
+    Dependencies:
+      quatMEKF.m  - MEKF using reference vectors
+      magneticField.m - Magnetic field vectors for different cities
+
+    See also: SIMquatObserver.m (nonlinear quaternion-based observer)
+
+    References:
+      Crassidis, J. L., F. L. Markley and Y. Cheng (2007). Survey of Nonlinear
+          Attitude Estimation Methods. Journal of Guidance, Control and Dynamics
+          30(1), 12-28.
+
+      Markley, F. L. and J. L. Crassidis (2014). Fundamentals of Spacecraft
+          Attitude Determination and Control, Volume 33 of Space Technology
+          Library. Springer-Verlag, New York.
+
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and
+          Motion Control. 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2025-11-05
+    Revisions:
     """
     Qd = np.diag([1, 1, 1, 0.1, 0.1, 0.1])
     state = {"P": np.diag([np.deg2rad(20) ** 2] * 3 + [0.5**2] * 3)}
@@ -167,6 +204,47 @@ def SIMquatObserver(
         IMU test signal:
         1: motion with constant biases
         2: another motion, with slowly varying (Gauss-Markov) biases
+
+    MATLAB documentation
+    --------------------
+    From ``INS/SIMquatObserver.m``:
+
+    This script simulates the nonlinear quaternion-based attitude observer of
+    Mahony et al. (2008) using the vector-cross product representation of Grip
+    et al. (2013) with attitude-rate sensor (ARS) bias estimation. The observer
+    uses high-rate inertial measurements from a 9-DOF inertial measurement unit
+    (IMU). The observer can be called either as a corrector (with new measurements)
+    or as a predictor (without new measurements). The corrector runs at the
+    slowest IMU sensor rate (typically, f_slow is 50 to 100 Hz for a commercial IMU
+    magnetometer), while the observer runs at the high-rate IMU measurement
+    frequency (typically, f_fast is 500 to 2000 Hz). It is also possible to use a
+    scalar compass measurement (magnetic compass, gyrocompass, GNSS compass, etc.)
+    instead of the 3-axis magnetometer measurements.
+
+    See also: SIMquatMEKF.m (MEKF for attitude estimation)
+
+    Dependencies:
+      quatObserver.m  - Nonlinear attitude observer using reference vectors
+      magneticField.m - Magnetic field vectors for different cities
+
+    References:
+      H. F. Grip, T. I. Fossen, T. A. Johansen, and A. Saberi (2013).
+         Nonlinear Observer for GNSS-Aided Inertial Navigation with
+         Quaternion-Based Attitude Estimation. American Control Conference,
+         Washington DC, USA, IEEE Xplore, pp. 272-279.
+         doi.org/10.1109/ACC.2013.6579849
+
+     R. Mahony, T. Hamel and J.-M. Pflimlin (2008). Nonlinear Complementary
+         Filters on the Special Orthogonal Group. IEEE Transactions on Automatic
+         Control 53(5).
+
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+         Motion Control. 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2024-08-20
+    Revisions:
+      2025-06-17 Modified to accept compass measurements.
     """
     k1, k2 = (1000, 500) if headingFlag == 1 else (1500, 50)
     Ki = 0.3 * np.eye(3)
@@ -190,6 +268,32 @@ def SIMaidedINSheave(T_final: float = 200, *, rng: RandomSource | None = None) -
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``INS/SIMaidedINSheave.m``:
+
+    This script simulates an Inertial Navigation System (INS) aided by pressure
+    measurements:
+
+      p = p_0 + rho * g * z
+
+    using the Error-State Kalman Filter (ESKF). The pressure measurement frequency
+    f_pos (typically 10 to 100 Hz) can be chosen smaller or equal to the sampling
+    frequency f_s (typically 1000 Hz), which is equal to the Inertial Measurement
+    Unit (IMU) measurement frequency.
+
+    Dependencies:
+      ins_heave.m     - Feedback ESKF for INS aided by pressure measurements.
+      magneticField.m - Magnetic field vectors for different cities.
+
+    References:
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and Motion
+       Control, 3rd edition, John Wiley & Sons. Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2024-11-02
+    Revisions:
     """
     rng = np.random.default_rng() if rng is None else rng
     h, h_pos = 1 / 1000, 1 / 10
@@ -264,6 +368,53 @@ def SIMaidedINSeuler(
     aidingMethod
         position: aided by position measurements
         position_velocity: aided by position and velocity measurements
+
+    MATLAB documentation
+    --------------------
+    From ``INS/SIMaidedINSeuler.m``:
+
+    This function simulates two error-state Kalman filter (ESKF) architectures
+    for an inertial navigation system (INS):
+
+      1. A 15-state ESKF in which attitude and ARS bias are estimated using
+         IMU, compass, position, and optionally velocity measurements.
+
+      2. A 9-state ESKF in which attitude is supplied by an external
+         attitude and heading reference system (AHRS). The ESKF estimates
+         position, velocity, and accelerometer bias using position and
+         optionally velocity measurements.
+
+    Attitude is parameterized using Euler angles (Fossen, 2027, Chapter 14).
+
+    The aiding frequency f_slow can be selected independently of the high-rate
+    IMU frequency f_fast, subject to f_slow <= f_fast.
+
+    Dependencies:
+      ins_euler.m
+          Feedback ESKF for an INS aided by compass and position  measurements.
+          Velocity aiding is optional.
+
+      ins_ahrs.m
+          Feedback ESKF for an INS aided by an external AHRS and position
+          measurements. Velocity aiding is optional.
+
+      insSignal.m
+          INS signal generator.
+
+      magneticField.m
+          Magnetic-field reference vectors and latitude for selected cities.
+
+    References:
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+      Motion Control, 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2021-04-26
+    Revisions:
+      2024-08-20: Using the updated insSignal.m generator.
+      2024-11-02: Improved logic for slow position data.
+      2026-07-14: Added support for both the 15-state compass-aided ESKF
+                  and the 9-state AHRS-assisted ESKF.
     """
     if attitudeMethod not in ("compass", "ahrs"):
         raise ValueError("attitudeMethod must be 'compass' or 'ahrs'")
@@ -372,6 +523,44 @@ def SIMaidedINSquat(
         and pitch angles (hovering, station keeping).
     pseudoFlag
         Aid with a pseudo measurement of the mean sea level.
+
+    MATLAB documentation
+    --------------------
+    From ``INS/SIMaidedINSquat.m``:
+
+    This script simulates an Inertial Navigation System (INS) aided by position
+    measurements using the Error-State Kalman Filter (ESKF). The attitude is
+    parametrized using unit quaternions and the error states are represented
+    by Gibbs vector in a Multiplicative Extended Kalman Filter (MEKF) (Fossen, 2027).
+
+    The ESKF uses high-rate inertial measurements from a 9-DOF inertial measurement
+    unit (IMU). The ESKF can be called either as a corrector (with new measurements)
+    or as a predictor (without new measurements). The high-rate IMU frequency is
+    equal to the sampling frequency f_fast (typically 1000 Hz). Additionally, the
+    magnetometer or compass can operate at a slower rate (typically 100 Hz). The
+    position measurement frequency f_slow (typically 5 Hz) must be smaller or equal
+    to the sampling frequency f_fast.
+
+    Dependencies:
+      ins_mekf_psi.m  - Feedback ESKF for INS aided by position measurements
+                        y_pos and compass measurements y_psi. The velocity
+                        aiding signal y_vel is optionally.
+      ins_mekf.m      - Feedback ESKF for INS aided by position measurements
+                        y_pos and magnetometer measurements y_mag. The velocity
+                        aiding signal y_vel is optionally.
+      magneticField.m - Magnetic field vectors for different cities.
+
+    References:
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and Motion
+       Control, 3rd edition, John Wiley & Sons. Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2024-04-26
+    Revisions:
+      2024-08-20 : Using the updated insSignal.m generator
+      2024-09-09 : New logic for slow position and magnetometer/compass measurements
+      2025-11-11 : Added application modes and pseudo-measurement for average
+                   sea level
     """
     if attitudeFlag not in (1, 2):
         raise ValueError("attitudeFlag must be 1 or 2")
