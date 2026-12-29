@@ -117,21 +117,21 @@ help(SIMremus100)
 
 ### Run a first demo
 
-To check the installation, run the demo of attitude kinematics. It takes a few
-seconds and opens one figure, which compares Euler angles with unit quaternions:
+To check the installation, simulate the REMUS 100 AUV in waves and ocean
+currents. The run takes about a minute and opens 10 figures:
 
 ```bash
-msspy KinDemo
+msspy SIMremus100
 ```
 
-Without a screen, save the figure as `out/kin_fig1.png` instead:
+Without a screen, save them instead, as `out/remus100_fig1.png` and so on:
 
 ```bash
-msspy KinDemo --basename out/kin --no-display
+msspy SIMremus100 --basename out/remus100 --no-display
 ```
 
-The [demos](#demos), [simulations](#simulations) and [examples](#examples) are
-run in the same way.
+The other [simulations](#simulations), the [examples](#examples) and the
+[demos](#demos) are run in the same way.
 
 ## MSSpy library
 
