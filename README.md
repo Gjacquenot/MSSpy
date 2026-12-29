@@ -90,13 +90,13 @@ help(SIMremus100)
 
 | Package | Content |
 |---|---|
-| `msspy.craft` | models of the vehicles (`auv.py`, `ship.py`, ...), their simulations (`auv_sim.py`, `ship_sim.py`, ...) and the command line |
-| `msspy.library` | kinematics, rigid-body and added-mass modeling, numerical integration, filters, waves, wind and ocean currents, maneuvering |
-| `msspy.gnc` | guidance, control, reference models, paths, control allocation |
-| `msspy.ins` | inertial navigation and attitude estimation |
-| `msspy.hydro` | hydrodynamic data of vessels and state-space models |
-| `msspy.fdi` | identification of radiation models from frequency-domain data |
-| `msspy.plotting` | the figures of the simulations, examples and demos |
+| [`msspy.craft`](msspy/craft) | models of the vehicles ([`msspy.craft.auv`](msspy/craft/auv.py), [`msspy.craft.ship`](msspy/craft/ship.py), ...), their simulations ([`msspy.craft.auv_sim`](msspy/craft/auv_sim.py), [`msspy.craft.ship_sim`](msspy/craft/ship_sim.py), ...) and the command line |
+| [`msspy.library`](msspy/library) | kinematics, rigid-body and added-mass modeling, numerical integration, filters, waves, wind and ocean currents, maneuvering |
+| [`msspy.gnc`](msspy/gnc) | guidance, control, reference models, paths, control allocation |
+| [`msspy.ins`](msspy/ins) | inertial navigation and attitude estimation |
+| [`msspy.hydro`](msspy/hydro) | hydrodynamic data of vessels and state-space models |
+| [`msspy.fdi`](msspy/fdi) | identification of radiation models from frequency-domain data |
+| [`msspy.plotting`](msspy/plotting) | the figures of the simulations, examples and demos |
 
 To create a simulation, take a vehicle model, which returns the time derivative
 of its state, and integrate it. Here the REMUS 100 AUV turns for a minute with
@@ -136,16 +136,16 @@ chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 
 | Module | Functions |
 |---|---|
-| `craft.ship_data` | `dataCaptPlaush`, `dataContainer`, `dataPretoria`, `dataSpirit`, `forceRAO_navalvessel` |
-| `hydro.wamit_config` | `config_parameters("fpso")`, `("semisub")`, `("tanker")` |
-| `gnc.nomoto` | `nomoto` |
-| `library.wave_response` | `waveresponse345` |
+| [`msspy.craft.ship_data`](msspy/craft/ship_data.py) | `dataCaptPlaush`, `dataContainer`, `dataPretoria`, `dataSpirit`, `forceRAO_navalvessel` |
+| [`msspy.hydro.wamit_config`](msspy/hydro/wamit_config.py) | `config_parameters("fpso")`, `("semisub")`, `("tanker")` |
+| [`msspy.gnc.nomoto`](msspy/gnc/nomoto.py) | `nomoto` |
+| [`msspy.library.wave_response`](msspy/library/wave_response.py) | `waveresponse345` |
 
 ## Simulations
 
 Each of the 26 `SIM*` simulations of MSS is a function `SIMname`, in the
-`*_sim.py` module of its kind of vehicle in [`msspy/craft/`](msspy/craft), or in
-[`msspy/ins/sim.py`](msspy/ins/sim.py) for navigation. `msspy SIMname` runs it
+`*_sim.py` module of its kind of vehicle in [`msspy.craft`](msspy/craft), or in
+[`msspy.ins.sim`](msspy/ins/sim.py) for navigation. `msspy SIMname` runs it
 and draws the figures of the MATLAB script with Matplotlib.
 
 ### Run a simulation
@@ -186,7 +186,7 @@ The settings that MATLAB asks for in menus (control law, waves, current, vessel,
 and so on) are the arguments of the function: change them with an option. Where
 a program starts with other values than the function's defaults, to show more
 figures, they are in `SETTINGS` at the end of the module, as in
-[`usv_sim.py`](msspy/craft/usv_sim.py).
+[`msspy.craft.usv_sim`](msspy/craft/usv_sim.py).
 
 ### Choose a simulation
 
@@ -257,14 +257,14 @@ depth = data["x"][:, 8]
 
 | Module | Functions |
 |---|---|
-| `craft.auv_sim` | `SIMdsrv`, `SIMlauvMarie`, `SIMnpsauv`, `SIMremus100` |
-| `craft.rov_sim` | `SIMblueROV2`, `SIMblueROV2Heavy` |
-| `craft.ship_sim` | `SIMclarke83`, `SIMcontainer`, `SIMfrigate`, `SIMmariner`, `SIMnavalvessel`, `SIMnorthernClipper`, `SIMosv`, `SIMsemisub`, `SIMtanker`, `SIMzeefakkel` |
-| `craft.usv_sim` | `SIMotter`, `SIMsurveyUSV` |
-| `craft.uav_sim` | `SIMskywalkerX8` |
-| `craft.snake_sim` | `SIMeelume` |
-| `craft.hydrovessel_sim` | `SIMhydroVessel` |
-| `ins.sim` | `SIMaidedINSeuler`, `SIMaidedINSheave`, `SIMaidedINSquat`, `SIMquatMEKF`, `SIMquatObserver` |
+| [`msspy.craft.auv_sim`](msspy/craft/auv_sim.py) | `SIMdsrv`, `SIMlauvMarie`, `SIMnpsauv`, `SIMremus100` |
+| [`msspy.craft.rov_sim`](msspy/craft/rov_sim.py) | `SIMblueROV2`, `SIMblueROV2Heavy` |
+| [`msspy.craft.ship_sim`](msspy/craft/ship_sim.py) | `SIMclarke83`, `SIMcontainer`, `SIMfrigate`, `SIMmariner`, `SIMnavalvessel`, `SIMnorthernClipper`, `SIMosv`, `SIMsemisub`, `SIMtanker`, `SIMzeefakkel` |
+| [`msspy.craft.usv_sim`](msspy/craft/usv_sim.py) | `SIMotter`, `SIMsurveyUSV` |
+| [`msspy.craft.uav_sim`](msspy/craft/uav_sim.py) | `SIMskywalkerX8` |
+| [`msspy.craft.snake_sim`](msspy/craft/snake_sim.py) | `SIMeelume` |
+| [`msspy.craft.hydrovessel_sim`](msspy/craft/hydrovessel_sim.py) | `SIMhydroVessel` |
+| [`msspy.ins.sim`](msspy/ins/sim.py) | `SIMaidedINSeuler`, `SIMaidedINSheave`, `SIMaidedINSquat`, `SIMquatMEKF`, `SIMquatObserver` |
 
 Where MATLAB uses a toolbox solver, the port uses SciPy: `SIMosv` allocates
 thrust with SLSQP instead of `fmincon`, and `SIMskywalkerX8` trims with least
@@ -272,7 +272,7 @@ squares instead of `fminsearch`.
 
 ### Plot from your own code
 
-Each function `plotSIMname` of `msspy.plotting` takes the dictionary that
+Each function `plotSIMname` of [`msspy.plotting`](msspy/plotting) takes the dictionary that
 `SIMname` returns:
 
 ```python
@@ -297,7 +297,7 @@ the ship images are left out.
 
 Each script `exName.m` of `mssExamples` is a function `exName` that returns what
 the script plots or prints, with angles in radians. Its figures are drawn by
-`plotExName` in `msspy.plotting.examples`:
+`plotExName` in [`msspy.plotting.examples`](msspy/plotting/examples):
 
 ```python
 from msspy.examples.control import exSMC
@@ -331,15 +331,15 @@ angles: `--help` marks these options as required.
 
 | Module | Functions |
 |---|---|
-| `examples.estimation` | `exEKF`, `exEKFparameterEstimation`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
-| `examples.control` | `exFeedback`, `exIntWindup`, `exKT`, `exLQFinHor`, `exLQR`, `exLQtrack`, `exObsCtr`, `exQuadProg`, `exRefMod`, `exSMC`, `exSTA` |
-| `examples.analysis` | `exFFT`, `exLinspec`, `exMDS`, `exMSI`, `exNomoto`, `exRegularWaveEstimation`, `exResonance` |
-| `examples.hydrostatics` | `exAUVHydrostatics`, `exBoxShapedShip`, `exLoadCondition`, `exPlotGM`, `exShipHydrostatics` |
-| `examples.paths` | `exHermiteWaypoints`, `exHybridPath`, `exPathGen`, `exSpline` |
-| `examples.maneuvering` | `exManeuveringModel`, `exPullout`, `exRRD1`, `exRRD2`, `exRRD3`, `exTurnCircle`, `exZigZag` |
-| `examples.vehicle_control` | `exMovingMass`, `exUSVgyrostab`, `exWOPC` |
-| `examples.waves` | `exPlotRAO`, `exWaveForceRAO`, `exWaveMotionRAO` |
-| `examples.forces` | `exWageningen`, `exWindForce` |
+| [`msspy.examples.estimation`](msspy/examples/estimation.py) | `exEKF`, `exEKFparameterEstimation`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
+| [`msspy.examples.control`](msspy/examples/control.py) | `exFeedback`, `exIntWindup`, `exKT`, `exLQFinHor`, `exLQR`, `exLQtrack`, `exObsCtr`, `exQuadProg`, `exRefMod`, `exSMC`, `exSTA` |
+| [`msspy.examples.analysis`](msspy/examples/analysis.py) | `exFFT`, `exLinspec`, `exMDS`, `exMSI`, `exNomoto`, `exRegularWaveEstimation`, `exResonance` |
+| [`msspy.examples.hydrostatics`](msspy/examples/hydrostatics.py) | `exAUVHydrostatics`, `exBoxShapedShip`, `exLoadCondition`, `exPlotGM`, `exShipHydrostatics` |
+| [`msspy.examples.paths`](msspy/examples/paths.py) | `exHermiteWaypoints`, `exHybridPath`, `exPathGen`, `exSpline` |
+| [`msspy.examples.maneuvering`](msspy/examples/maneuvering.py) | `exManeuveringModel`, `exPullout`, `exRRD1`, `exRRD2`, `exRRD3`, `exTurnCircle`, `exZigZag` |
+| [`msspy.examples.vehicle_control`](msspy/examples/vehicle_control.py) | `exMovingMass`, `exUSVgyrostab`, `exWOPC` |
+| [`msspy.examples.waves`](msspy/examples/waves.py) | `exPlotRAO`, `exWaveForceRAO`, `exWaveMotionRAO` |
+| [`msspy.examples.forces`](msspy/examples/forces.py) | `exWageningen`, `exWindForce` |
 
 Where MATLAB asks in a prompt, menu or dialog, the choice is a keyword or
 argument. The long simulations (`exManeuveringModel`, `exUSVgyrostab`, `exWOPC`)
@@ -359,10 +359,10 @@ Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.
 | `Demo_FDIRadMod_WA` | a radiation model identified with the infinite-frequency added mass known | `msspy Demo_FDIRadMod_WA` |
 | `Demo_FDIRadMod_NA` | the same without it, so that the added mass is estimated | `msspy Demo_FDIRadMod_NA` |
 
-The first four are functions of `msspy.demos`, drawn by `plotKinDemo`,
-`plotStabDemo` and `plotWaveDemo` of `msspy.plotting.examples`; `ManDemo` runs
+The first four are functions of [`msspy.demos`](msspy/demos.py), drawn by `plotKinDemo`,
+`plotStabDemo` and `plotWaveDemo` of [`msspy.plotting.examples`](msspy/plotting/examples); `ManDemo` runs
 `exTurnCircle`, `exZigZag` or `exPullout`, whose plot functions draw its results.
-The last two are in `msspy.fdi.demos` and draw nothing: their results are
+The last two are in [`msspy.fdi.demos`](msspy/fdi/demos.py) and draw nothing: their results are
 printed.
 
 ## Differences from MATLAB
@@ -379,7 +379,7 @@ printed.
   [Simulations](#simulations) and [Examples](#examples)). The plots of the
   toolboxes are not ported, and there are no animations.
 - A vessel is a dictionary with the fields of the MATLAB structure.
-  `msspy.hydro.vessels.loadVessel` reads a `.mat` file. The files of the
+  [`msspy.hydro.vessels.loadVessel`](msspy/hydro/vessels.py) reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
   (copies from MSS, MIT license); pass a path to load another one.
 - `computeManeuveringModel` returns a new dictionary and never prompts: where
@@ -431,10 +431,10 @@ own code too. The library itself is not yet clean under `mypy`.
 
 | Path | Content |
 |---|---|
-| `msspy/` | Python package: `library`, `gnc`, `craft`, `ins`, `hydro`, `fdi`, `plotting`, `examples` and `demos.py` |
-| `msspy/craft/*_sim.py` | The simulations, by kind of vehicle; those of navigation are in `msspy/ins/sim.py` |
-| `msspy/craft/__init__.py` | The command line of the simulations, examples and demos |
-| `msspy/__main__.py` | The entry point of `python -m msspy` |
+| [`msspy/`](msspy) | Python package: [`msspy.library`](msspy/library), [`msspy.gnc`](msspy/gnc), [`msspy.craft`](msspy/craft), [`msspy.ins`](msspy/ins), [`msspy.hydro`](msspy/hydro), [`msspy.fdi`](msspy/fdi), [`msspy.plotting`](msspy/plotting), [`msspy.examples`](msspy/examples) and [`msspy.demos`](msspy/demos.py) |
+| [`msspy/craft/*_sim.py`](msspy/craft) | The simulations, by kind of vehicle; those of navigation are in [`msspy/ins/sim.py`](msspy/ins/sim.py) |
+| [`msspy/craft/__init__.py`](msspy/craft/__init__.py) | The command line of the simulations, examples and demos |
+| [`msspy/__main__.py`](msspy/__main__.py) | The entry point of `python -m msspy` |
 | `upstream/MSS/` | Original MSS, a git submodule pinned to one commit |
 | `porting.toml` | Which upstream files are ported, and at which version |
 | `tests/golden/` | Reference outputs generated by running the originals in GNU Octave |
@@ -448,7 +448,7 @@ own code too. The library itself is not yet clean under `mypy`.
    octave-cli tests/golden/generate.m
    ```
 
-2. Write the Python function under `msspy/`, keeping the upstream name.
+2. Write the Python function under [`msspy/`](msspy), keeping the upstream name.
 3. Add a test comparing it with the generated data.
 4. Add an entry to `porting.toml`.
 
