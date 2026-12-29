@@ -371,6 +371,21 @@ def tanker(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
     Return ``(xdot, U)``. A shaft speed that makes the rudder flow speed
     imaginary gives NaN (MATLAB returns complex numbers there).
     """
+    return _tanker(x, ui)[:2]
+
+
+def tankerSteering(x: ArrayLike, ui: ArrayLike) -> dict:
+    """Steering gains of the tanker, for the design of a heading autopilot.
+
+    ``x`` and ``ui`` are those of ``tanker``, at the design speed and shaft speed.
+    Return ``M66``, the yaw inertia, ``K_delta``, the yaw moment per radian of
+    ``-delta`` when steering straight ahead, and ``delta_max`` (rad). This is
+    the third output of the MATLAB function.
+    """
+    return _tanker(x, ui)[2]
+
+
+def _tanker(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float, dict]:
     x = _states(x, 8)
     ui = _states(ui, 3, "u")
     L = 304.8
@@ -463,11 +478,17 @@ def tanker(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
     m11 = m11 - Xudotz * z
     m22 = m22 - Yvdotz * z
     m33 = m33 - Nrdotz * z
+    M66 = L**2 * m33
+    steering = {
+        "M66": M66,
+        "K_delta": -Nccd * (cun * u * n + cnn * n**2),
+        "delta_max": np.deg2rad(10),
+    }
     xdot = np.array(
         [
             gX / m11,
             gY / m22,
-            gLN / (L**2 * m33),
+            gLN / M66,
             np.cos(psi) * u - np.sin(psi) * v,
             np.sin(psi) * u + np.cos(psi) * v,
             r,
@@ -475,7 +496,7 @@ def tanker(x: ArrayLike, ui: ArrayLike) -> tuple[Array, float]:
             n_dot,
         ]
     )
-    return xdot, U
+    return xdot, U, steering
 
 
 def clarke83(

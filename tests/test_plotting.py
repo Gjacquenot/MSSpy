@@ -300,7 +300,9 @@ CASES = {
     ),
     "tanker": (
         "tanker",
-        lambda: {"time": t} | fields(syn(N, 10, 1), x=8, U=1, psi_d=1),
+        lambda: (
+            {"time": t} | fields(syn(N, 12, 1), x=8, U=1, psi_ref=1, delta_c=1, n_c=1)
+        ),
     ),
     "semisub": (
         "semisub",

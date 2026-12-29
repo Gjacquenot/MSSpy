@@ -18,7 +18,7 @@ from scipy.optimize import minimize
 
 from .._simulation import RandomSource, records, time_vector
 from ..gnc.allocation import allocPseudoinverse
-from ..gnc.control import PIDnonlinearMIMO
+from ..gnc.control import PIDnonlinearMIMO, headingAutopilot
 from ..gnc.guidance import LOSchi, Waypoints
 from ..gnc.navigation import EKF_5states
 from ..gnc.reference_models import LOSobserver, refModel
@@ -40,6 +40,7 @@ from .ship import (
     northernClipper,
     osv,
     tanker,
+    tankerSteering,
     zeefakkel,
 )
 
@@ -436,9 +437,11 @@ def SIMnorthernClipper(
 
 
 def SIMtanker(T_final: float = 2000) -> dict:
-    """PD heading control of the tanker in water of 100 m depth.
+    """PID heading control of the tanker in water of 100 m depth.
 
-    Fields: ``time``, ``x`` (see ``tanker``), ``U`` and ``psi_d``.
+    The heading setpoint steps from 0 to 5 degrees at 600 s. Fields: ``time``,
+    ``x`` (see ``tanker``), ``U``, the setpoint ``psi_ref``, and the rudder and
+    shaft speed commands ``delta_c`` and ``n_c``.
 
     Parameters
     ----------
@@ -448,26 +451,37 @@ def SIMtanker(T_final: float = 2000) -> dict:
     h = 0.1
     water_depth = 100
     psi_ref = np.deg2rad(5)
-    wn = 0.02
-    Kp, Td = 10, 10
+    turn_time = 600
+    n_c = 70  # shaft speed command (rpm)
+    wn, zeta = 0.07, 0.9  # PID
+    wn_d, r_max = 0.02, np.deg2rad(0.2)  # reference model
+    U_design, n_design = 7.1, 70
+
+    # steering gains when going straight ahead at the design speed
+    x_design = [U_design, 0, 0, 0, 0, 0, 0, n_design]
+    steering = tankerSteering(x_design, [0, n_design, water_depth])
+    tauN_max = steering["K_delta"] * steering["delta_max"]
 
     x = np.array([7.0, 0, 0, 0, 0, 0, 0, 60])
-    xf_psi_d = 0.0
-    data = records(time_vector(T_final, h), x=8, U=1, psi_d=1)
+    controller = headingAutopilot()
+    data = records(time_vector(T_final, h), x=8, U=1, psi_ref=1, delta_c=1, n_c=1)
     for i, t in enumerate(data["time"]):
         r, psi = x[2], x[5]
-        psi_d = 0.0
-        if t > 600:
-            xf_psi_d, psi_d = lowPassFilter(xf_psi_d, psi_ref, wn, h)
-        delta_c = -Kp * (ssa(psi - psi_d) + Td * r)
-        n_c = 70
-        xdot, U = tanker(x, [-delta_c, n_c, water_depth])
+        psi_ref_i = psi_ref if t >= turn_time else 0.0
+        tauN = controller(
+            psi, r, psi_ref_i, r_max, steering["M66"], wn, zeta, h, wn_d, tauN_max
+        )
+        # the rudder angle is opposite to the positive yaw command
+        delta_c = sat(-tauN / steering["K_delta"], steering["delta_max"])
+        ui = [delta_c, n_c, water_depth]
 
         data["x"][i] = x
-        data["U"][i] = U
-        data["psi_d"][i] = psi_d
+        data["U"][i] = np.hypot(x[0], x[1])
+        data["psi_ref"][i] = psi_ref_i
+        data["delta_c"][i] = delta_c
+        data["n_c"][i] = n_c
 
-        x = euler2(xdot, x, h)
+        x = rk4(lambda x, u: tanker(x, u)[0], h, x, ui)
     return data
 
 
@@ -490,29 +504,23 @@ def SIMsemisub(T_final: float = 200, *, rng: RandomSource | None = None) -> dict
     nu_c = np.array([-1.0, -0.2, 0, 0, 0, 0])
     psi_d = np.deg2rad(10)
     eta_ref = np.array([0, 0, psi_d])
-    wn, zeta, T_f = 0.2, 1.0, 5
+    wn = np.diag([0.20, 0.20, 0.25])  # surge, sway and yaw
+    zeta = np.diag([1.0, 1.0, 0.75])
+    T_f = 12
 
     eta = np.array([0, 0, 0, np.deg2rad(10), np.deg2rad(5), 0])
     nu = np.zeros(6)
 
-    H, Hinv = Hmtrx(r_bG), Hmtrx(-r_bG)
-    M = H.T @ model.M @ H  # for the DP tuning
-    Minv_CG = invQR(model.M)
-
-    r_nG_equilibrium = Rzyx(0, 0, eta[5]) @ r_bG
-    R = Rzyx(*eta[3:6])
-    eta_CG = eta.copy()
-    eta_CG[:3] = eta[:3] + (R @ r_bG - r_nG_equilibrium)
-    nu_CG = H @ nu
+    # from the CG to the origin: nu_CG = H nu, and linearized eta_CG = H eta
+    H = Hmtrx(r_bG)
+    M = H.T @ model.M @ H
+    D = H.T @ model.D @ H
+    G = H.T @ model.G @ H
+    Minv = invQR(M)
 
     controller = PIDnonlinearMIMO()
     data = records(time_vector(T_final, h), eta=6, nu=6)
     for i, t in enumerate(data["time"]):
-        nu = Hinv @ nu_CG
-        R = Rzyx(*eta_CG[3:6])
-        eta = eta_CG.copy()
-        eta[:3] = eta_CG[:3] + (r_nG_equilibrium - R @ r_bG)
-
         eta[0] += 0.01 * rng.standard_normal()
         eta[1] += 0.01 * rng.standard_normal()
         eta[5] += 0.0001 * rng.standard_normal()
@@ -524,15 +532,10 @@ def SIMsemisub(T_final: float = 200, *, rng: RandomSource | None = None) -> dict
         data["eta"][i] = eta
         data["nu"][i] = nu
 
-        R = Rzyx(*eta[3:6])
-        eta_CG = eta.copy()
-        eta_CG[:3] = eta[:3] + (R @ r_bG - r_nG_equilibrium)
-        tau_thr_CG = Hinv.T @ tau_thr
-        nudot_CG = Minv_CG @ (tau_thr_CG - model.D @ (nu_CG - nu_c) - model.G @ eta_CG)
-
+        nudot = Minv @ (tau_thr - D @ (nu - nu_c) - G @ eta)
         J = eulerang(*eta[3:6])[0]
-        nu_CG = nu_CG + h * nudot_CG
-        eta_CG = eta_CG + h * J @ nu_CG
+        nu = nu + h * nudot
+        eta = eta + h * J @ nu
     data["psi_d"] = psi_d
     return data
 

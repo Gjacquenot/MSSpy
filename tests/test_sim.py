@@ -37,7 +37,7 @@ CASES = {
         {},
         [["psi", "r", "delta", "delta_c", "psi_d", "r_d"]],
     ),
-    "tanker": (ship_sim.SIMtanker, {}, [["x", "U", "psi_d"]]),
+    "tanker": (ship_sim.SIMtanker, {}, [["x", "U", "psi_ref", "delta_c", "n_c"]]),
 }
 
 NOISY_CASES = {

@@ -320,7 +320,7 @@ blob = "e8fe09cb33d7dbda7ee92771462b1ecb1817b1db"
 [[port]]
 source = "GNC/headingAutopilot.m"
 target = "msspy/gnc/control.py"
-blob = "4d618fc92d7a6a334483a7a67b11cd14f8b82d77"
+blob = "b3f521a2d3908712f330e591bdb91e60c7d743b0"
 
 [[port]]
 source = "GNC/integralSMCheading.m"
@@ -520,7 +520,7 @@ blob = "d00ff061ee586e648da59b48f00f0e64780888b2"
 [[port]]
 source = "CRAFT/SHIP/models/tanker.m"
 target = "msspy/craft/ship.py"
-blob = "6ae40ec9995da1ac7ed8d931bd45e4efcc08223e"
+blob = "fdaabb3f0d17dce8bea2f5baab7dff2b8567ef8e"
 
 [[port]]
 source = "CRAFT/SHIP/models/clarke83.m"
@@ -550,7 +550,7 @@ blob = "d2d45bb7125b31284ac4181d46b2a3b5b25f7662"
 [[port]]
 source = "CRAFT/SHIP/models/semisubModels/rig.m"
 target = "msspy/craft/semisub.py"
-blob = "5c733f02e1e1074158495bb5f4095b7c57f00c16"
+blob = "72d8ca237de0f6ab1994c96b9bdb397d4a127578"
 
 [[port]]
 source = "CRAFT/SHIP/models/semisubModels/data_rig.m"
@@ -870,12 +870,12 @@ blob = "9e78d5d2edab24ff11e74f1010388e71d56dec2c"
 [[port]]
 source = "CRAFT/SHIP/SIMsemisub.m"
 target = "msspy/craft/ship_sim.py"
-blob = "89bd3eeeb77826d1501d7342c21ec40290498734"
+blob = "c2ed8dfcb214c7dcb4f76e7822dd77b0e62703b1"
 
 [[port]]
 source = "CRAFT/SHIP/SIMtanker.m"
 target = "msspy/craft/ship_sim.py"
-blob = "3ec39d18b4742babeb2cd163972443f842d038b1"
+blob = "a21253cb92383cbb142ef4a7f5ae2a8b5e6f3772"
 
 [[port]]
 source = "CRAFT/SHIP/SIMzeefakkel.m"
