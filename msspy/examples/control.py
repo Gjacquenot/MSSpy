@@ -6,7 +6,7 @@ from scipy.linalg import solve_continuous_are
 from scipy.optimize import least_squares
 from scipy.signal import cont2discrete
 
-from .._simulation import records, time_vector
+from .._simulation import RandomSource, records, time_vector
 from ..craft.ship import mariner, zeefakkel
 from ..gnc.control import lqtracker
 from ..gnc.utils import sat
@@ -17,11 +17,13 @@ from ..library.numerical_methods import euler2
 Array = NDArray[np.float64]
 
 
-def _generator(rng):
+def _generator(rng: RandomSource | None) -> RandomSource:
     return np.random.default_rng(1) if rng is None else rng
 
 
-def exFeedback(N: int = 500, r: float = 0.5, *, rng=None) -> dict:
+def exFeedback(
+    N: int = 500, r: float = 0.5, *, rng: RandomSource | None = None
+) -> dict:
     """State feedback with a feedforward gain.
 
     Fields: ``time``, ``x``, ``u`` and the reference ``r``.
@@ -40,7 +42,9 @@ def exFeedback(N: int = 500, r: float = 0.5, *, rng=None) -> dict:
     return data
 
 
-def exIntWindup(T_final: float = 200, t_switch: float = 100, *, rng=None) -> dict:
+def exIntWindup(
+    T_final: float = 200, t_switch: float = 100, *, rng: RandomSource | None = None
+) -> dict:
     """PI control with saturation, without and with anti-windup.
 
     Fields: ``time``, and state, integral state and input ``x1``, ``z1``, ``u1``
@@ -182,13 +186,13 @@ def exObsCtr() -> dict:
     Aa = np.block([[Z, C], [np.zeros((9, 3)), A]])
     Ba = np.vstack((Z, B))
 
-    def ctrb(A, B):
+    def ctrb(A: Array, B: Array) -> Array:
         blocks = [B]
         for _ in range(A.shape[0] - 1):
             blocks.append(A @ blocks[-1])
         return np.hstack(blocks)
 
-    def rank(X):
+    def rank(X: Array) -> int:
         return int(np.linalg.matrix_rank(X))
 
     return {
@@ -402,7 +406,7 @@ def exKT(N: int = 2000, delta_R: float = np.deg2rad(5)) -> dict:
 
     step = np.rad2deg(delta_R)  # fitted in degrees, as upstream
 
-    def model(p):
+    def model(p: Array) -> Array:
         return p[1] * (1 - np.exp(-time * p[0])) * step
 
     fit = least_squares(

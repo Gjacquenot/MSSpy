@@ -1,6 +1,9 @@
+from collections.abc import Mapping, Sequence
+
 import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, load
+from numpy.typing import NDArray
 
 from msspy import demos
 from msspy.examples import (
@@ -15,10 +18,12 @@ from msspy.examples import (
     waves,
 )
 
+Array = NDArray[np.float64]
+
 CASES = load("ex_case")
 
 
-def thin(value, every):
+def thin(value: Array, every: int) -> Array:
     """Thin a series along time as ex_case does."""
     value = np.asarray(value)
     if value.ndim == 1:
@@ -28,20 +33,20 @@ def thin(value, every):
     return value[:, ::every]
 
 
-def columns(data, *names):
+def columns(data: Mapping, *names: Sequence[str]) -> Array:
     return np.column_stack(
         [np.broadcast_to(data[n], data["time"].shape) for n in names]
     )
 
 
-def run_passive_autopilot(sensor_option):
+def run_passive_autopilot(sensor_option: int) -> dict:
     d = estimation.exPassiveWavefilterAutopilot(sensor_option, rng=FakeRng())
     names = ("psi", "r", "delta", "delta_c", "psi_w", "y")
     names += ("psi_w_hat", "psi_hat", "r_hat", "b_hat", "bias_true", "y_r")
     return {"simdata": columns(d, *names)}
 
 
-def run_autopilot():
+def run_autopilot() -> dict:
     d = estimation.exKalmanWavefilterAutopilot(rng=FakeRng())
     names = ("psi", "r", "delta", "delta_c", "psi_w", "y")
     names += ("psi_w_hat", "psi_hat", "r_hat", "b_hat")
@@ -49,20 +54,20 @@ def run_autopilot():
     return {"simdata": columns(d, *names, "b"), "b_true": d["b_true"]}
 
 
-def run_dp():
+def run_dp() -> dict:
     d = estimation.exPassiveWavefilterDP(200, rng=FakeRng())
     names = ("eta", "nu", "eta_w", "y", "eta_hat", "nu_hat", "eta_w_hat")
     names += ("b_hat", "tau", "tau_command", "eta_command")
     return {"simdata": np.hstack([d[n] for n in names])}
 
 
-def run_passive_observer():
+def run_passive_observer() -> dict:
     d = estimation.exPassiveObs()
     H = np.vstack((d["H"], d["wave"]))
     return {"re": H.real, "im": H.imag, "K1": d["K1"], "K3": d["K3"]}
 
 
-def run_otter():
+def run_otter() -> dict:
     d = estimation.exOtterEKF(15)
     return {
         "simdata": np.hstack((d["x"], d["x_prd"], d["n"])),
@@ -71,13 +76,13 @@ def run_otter():
     }
 
 
-def run_quest():
+def run_quest() -> dict:
     d = estimation.exQuest()
     angles = {n: np.rad2deg(d[n]) for n in ("phi_quest", "theta_quest", "psi_quest")}
     return d | angles
 
 
-def run_lq():
+def run_lq() -> dict:
     d = control.exLQFinHor()
     return {
         "X": d["x"].T,
@@ -87,40 +92,40 @@ def run_lq():
     }
 
 
-def run_smc():
+def run_smc() -> dict:
     d = control.exSMC(N=2400)
     names = ("time", "psi", "r", "delta", "delta_c")
     return {"simdata": np.column_stack([*(d[n] for n in names), d["xd"]])}
 
 
-def run_sta():
+def run_sta() -> dict:
     d = control.exSTA(N=12000)
     names = ("time", "psi", "r", "delta", "delta_c")
     parts = [*(d[n] for n in names), d["xd"], d["alpha"], d["beta"], d["v"]]
     return {"simdata": np.column_stack(parts)}
 
 
-def run_kt():
+def run_kt() -> dict:
     d = control.exKT()
     # the script prints the gain in (deg/s)/deg, which equals 1/s
     return {"rdata": np.rad2deg(d["r"]), "K": d["K"], "T": d["T"]}
 
 
-def run_mds():
+def run_mds() -> dict:
     d = analysis.exMDS()
     return {"y1": d["y1"], "y2": d["y2"]}
 
 
-def run_fft():
+def run_fft() -> dict:
     return analysis.exFFT(5000, rng=FakeRng())
 
 
-def run_msi():
+def run_msi() -> dict:
     d = analysis.exMSI()
     return {"msi_all": d["msi"], "iso_a_z": d["iso_a_z"], "iso_w_e": d["iso_w_e"]}
 
 
-def run_nomoto():
+def run_nomoto() -> dict:
     d = analysis.exNomoto()
     out = {}
     for ship, key in enumerate("ab"):
@@ -131,23 +136,23 @@ def run_nomoto():
     return out
 
 
-def run_kf():
+def run_kf() -> dict:
     d = estimation.exKF(rng=FakeRng())
     return d | {"X_hat": d["P_hat"]}
 
 
-def run_observability():
+def run_observability() -> dict:
     d = control.exObsCtr()
     return d | {"n_aug": d["n_ctrb_integral"]}
 
 
-def run_plot_gm():
+def run_plot_gm() -> dict:
     d = hydrostatics.exPlotGM()
     names = ("zn", "BG", "GM_T", "BM_T", "zB", "zG")
     return {f"{n}_values": d[n] for n in names}
 
 
-def run_wind():
+def run_wind() -> dict:
     d = forces.exWindForce()
     first, second = d["blendermann94"], d["isherwood72"]
     names = ("CX", "CY", "CK", "CN")
@@ -159,12 +164,12 @@ def run_wind():
     }
 
 
-def run_hermite():
+def run_hermite() -> dict:
     d = paths.exHermiteWaypoints(plotStep=100)
     return d | {"x_path": d["x_path"][::10], "y_path": d["y_path"][::10]}
 
 
-def run_hybrid_path():
+def run_hybrid_path() -> dict:
     d = paths.exHybridPath()
     return {
         "pd_s": d["pd_s"],
@@ -176,12 +181,12 @@ def run_hybrid_path():
     }
 
 
-def run_path_gen():
+def run_path_gen() -> dict:
     d = paths.exPathGen()
     return d | {"X": d["x"], "DX": d["Dxth"], "Y": d["y"], "DDY": d["DDyth"]}
 
 
-def run_plot_rao():
+def run_plot_rao() -> dict:
     d = waves.exPlotRAO()
     motion = d["motionRAO"]["amp"].copy()
     motion[3:] = np.rad2deg(motion[3:])
@@ -195,7 +200,7 @@ def run_plot_rao():
     }
 
 
-def run_wave_force(edits):
+def run_wave_force(edits: str) -> dict:
     if "AUV_FUNCTION" in edits:
         args, every = ("AUV_FUNCTION", "Modified PM", True, 1, 1.2, np.pi / 6, 5), 5
     else:
@@ -205,25 +210,25 @@ def run_wave_force(edits):
     return d | {n: d[n][::every] for n in ("tau_wave1", "waveElevation")}
 
 
-def run_wave_motion():
+def run_wave_motion() -> dict:
     d = waves.exWaveMotionRAO(T_final=20, rng=FakeRng())
     names = ("eta_WF", "nu_WF", "nudot_WF", "waveElevation")
     return d | {n: d[n][::25] for n in names}
 
 
-def run_pullout():
+def run_pullout() -> dict:
     d = maneuvering.exPullout()
     values = (*d["mariner"], *d["tanker"])
     return dict(zip(("t1", "a1", "b1", "t", "r1", "r2"), values, strict=True))
 
 
-def run_turn_circle():
+def run_turn_circle() -> dict:
     d = maneuvering.exTurnCircle()
     first = {f"{n}1": v for n, v in d["mariner"]._asdict().items()}
     return first | d["container"]._asdict()
 
 
-def run_zigzag():
+def run_zigzag() -> dict:
     d = maneuvering.exZigZag(300, 40)
     out = {}
     for suffix, ship in (("1", "mariner"), ("2", "container")):
@@ -239,7 +244,7 @@ def run_zigzag():
     }
 
 
-def run_rrd2():
+def run_rrd2() -> dict:
     d = maneuvering.exRRD2(rng=FakeRng())
     return {
         "t": d["t"][::200],
@@ -251,12 +256,12 @@ def run_rrd2():
     }
 
 
-def run_rrd3():
+def run_rrd3() -> dict:
     d = maneuvering.exRRD3()
     return {"t": d["t"], "xout": np.column_stack((d["x"], d["U"]))}
 
 
-def run_maneuvering_model():
+def run_maneuvering_model() -> dict:
     vessels = maneuvering.exManeuveringModel(60, rng=FakeRng)
     out = {}
     for choice, d in vessels.items():
@@ -271,7 +276,7 @@ def run_maneuvering_model():
     return out
 
 
-def run_gyrostab():
+def run_gyrostab() -> dict:
     d = vehicle_control.exUSVgyrostab(4, 2, rng=FakeRng())
     on, off = d["gyroOn"], d["gyroOff"]
     return {
@@ -284,7 +289,7 @@ def run_gyrostab():
     }
 
 
-def run_wopc(edits):
+def run_wopc(edits: str) -> dict:
     d = vehicle_control.exWOPC(1 if "flag = 1;" in edits else 0, 60)
     return {
         "S": {
@@ -294,7 +299,7 @@ def run_wopc(edits):
     }
 
 
-def run_stab(edits):
+def run_stab(edits: str) -> dict:
     d = demos.StabDemo(int(edits.split("No = ")[2][0]))
     return d | {n: np.rad2deg(d[n]) for n in ("r", "psi", "delta")}
 
@@ -369,12 +374,12 @@ RUNS = {
 TOLERANCE = {"exKT": 1e-6, "exLinspec": 1e-6, "exQuadProg": 1e-7}
 
 
-def ids(case):
+def ids(case: dict) -> str:
     return case["args"][0].split("/")[-1]
 
 
 @pytest.mark.parametrize("case", CASES, ids=ids)
-def test_example_matches_octave(case):
+def test_example_matches_octave(case: dict) -> None:
     name, edits, _, _, names, every = case["args"]
     expected = case["out"][0]
     if name == "exPassiveWavefilterAutopilot":
@@ -396,7 +401,7 @@ def test_example_matches_octave(case):
             assert_matches(actual, expected[key])
 
 
-def test_exRegularWaveEstimation_matches_octave():
+def test_exRegularWaveEstimation_matches_octave() -> None:
     expected = load("exRegularWaveEstimation")[0]["out"][0]
     for result, recorded in zip(
         analysis.exRegularWaveEstimation(), expected, strict=True
@@ -405,7 +410,7 @@ def test_exRegularWaveEstimation_matches_octave():
         assert_matches(result, recorded)
 
 
-def test_example_argument_checks():
+def test_example_argument_checks() -> None:
     with pytest.raises(ValueError, match="GNSS"):
         estimation.exEKF(f_s=1, f_gnss=10)
     with pytest.raises(ValueError, match="multiple"):
@@ -419,12 +424,12 @@ def test_example_argument_checks():
 
 
 @pytest.mark.parametrize("flag", [1, 2])
-def test_exSMC_switching_functions(flag):
+def test_exSMC_switching_functions(flag: int) -> None:
     data = control.exSMC(flag, N=200)
     assert np.isfinite(data["delta_c"]).all()
 
 
-def test_exRRD1_zeros_and_poles_give_the_response():
+def test_exRRD1_zeros_and_poles_give_the_response() -> None:
     data = maneuvering.exRRD1()
     s = 1j * data["w"]
     for name in ("yaw", "roll", "red_yaw", "red_roll"):
@@ -440,14 +445,14 @@ def test_exRRD1_zeros_and_poles_give_the_response():
         )
 
 
-def test_ManDemo_runs_the_chosen_example(monkeypatch):
+def test_ManDemo_runs_the_chosen_example(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(demos, "exZigZag", lambda: "zigzag")
     assert demos.ManDemo(2) == "zigzag"
     with pytest.raises(ValueError, match="demo"):
         demos.ManDemo(4)
 
 
-def test_second_batch_argument_checks():
+def test_second_batch_argument_checks() -> None:
     with pytest.raises(ValueError, match="Heading"):
         waves.exPlotRAO((45.5,))
     with pytest.raises(ValueError, match="vesselChoice"):

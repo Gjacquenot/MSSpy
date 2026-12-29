@@ -292,7 +292,7 @@ def ecef2llh(x: float, y: float, z: float) -> tuple[float, float, float]:
     """Return longitude, latitude and height ``(l, mu, h)`` from ECEF (WGS-84)."""
     e2 = 1 - (_R_POLAR / _R_EQUATOR) ** 2
 
-    def radius(t):
+    def radius(t: float) -> float:
         """Prime vertical radius of curvature for t = tan(mu)."""
         c2 = 1 / (1 + t**2)
         s2 = t**2 / (1 + t**2)

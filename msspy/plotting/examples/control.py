@@ -1,13 +1,18 @@
 """Figures of the control examples, as in ``mssExamples``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
-from .._figures import BLACK, BLUE, RED, figures, legend, panel
+from .._figures import BLACK, BLUE, RED, Figure, figures, legend, panel
 
 _TIME = "Time (s)"
 
 
-def plotExFeedback(data, basename=None, display=True):
+def plotExFeedback(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the state and input of ``exFeedback``."""
     t = data["time"]
     with figures(basename, display) as new:
@@ -21,7 +26,9 @@ def plotExFeedback(data, basename=None, display=True):
     return new.figures
 
 
-def plotExIntWindup(data, basename=None, display=True):
+def plotExIntWindup(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Compare the controllers of ``exIntWindup`` with and without anti-windup."""
     t = data["time"]
     with figures(basename, display) as new:
@@ -35,7 +42,9 @@ def plotExIntWindup(data, basename=None, display=True):
     return new.figures
 
 
-def plotExLQFinHor(data, basename=None, display=True):
+def plotExLQFinHor(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the finite-horizon LQ controller of ``exLQFinHor``."""
     t, h = data["time"], data["h"]
     with figures(basename, display) as new:
@@ -61,7 +70,9 @@ def plotExLQFinHor(data, basename=None, display=True):
     return new.figures
 
 
-def plotExKT(data, basename=None, display=True):
+def plotExKT(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the Nomoto model fitted by ``exKT`` and the residuals."""
     t, r, r_fit = data["time"], data["r"], data["r_fit"]
     delta = f"{np.rad2deg(data['delta_R']):g} deg"
@@ -93,7 +104,9 @@ def plotExKT(data, basename=None, display=True):
     return new.figures
 
 
-def plotExQuadProg(data, basename=None, display=True):
+def plotExQuadProg(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the cubic path of ``exQuadProg``: x(t), y(t), the path and speed."""
     t, x, y = data["t"], data["x"], data["y"]
     with figures(basename, display) as new:
@@ -110,7 +123,9 @@ def plotExQuadProg(data, basename=None, display=True):
     return new.figures
 
 
-def plotExRefMod(data, basename=None, display=True):
+def plotExRefMod(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Compare the reference models of ``exRefMod``."""
     t = data["time"]
     delta, v_max = data["delta"], data["v_max"]
@@ -134,7 +149,7 @@ def plotExRefMod(data, basename=None, display=True):
     return new.figures
 
 
-def _sliding_mode(figure, rows, data):
+def _sliding_mode(figure: Figure, rows: int, data: Mapping) -> None:
     """Yaw angle, yaw rate and rudder angle with what is desired of them."""
     t, xd = data["time"], data["xd"]
     for row, (first, second, labels, title) in enumerate(
@@ -155,14 +170,18 @@ def _sliding_mode(figure, rows, data):
         legend(axes)
 
 
-def plotExSMC(data, basename=None, display=True):
+def plotExSMC(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the sliding-mode controller of ``exSMC``."""
     with figures(basename, display) as new:
         _sliding_mode(new(1, "Sliding-mode control", (9, 8)), 3, data)
     return new.figures
 
 
-def plotExSTA(data, basename=None, display=True):
+def plotExSTA(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the super-twisting controller of ``exSTA``."""
     t = data["time"]
     with figures(basename, display) as new:

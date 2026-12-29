@@ -127,7 +127,7 @@ def waveFreqObserver(
     x = np.asarray(x, dtype=float).ravel()[:3]
     omega_e = max(0.4, np.sqrt(abs(x[2])))  # 0.4 rad/s is the lowest estimate
 
-    def observer(x):
+    def observer(x: Array) -> Array:
         x2_dot = w_f**2 * (y - x[0]) - 2 * w_f * x[1]
         return np.array([x[1], x2_dot, K_f * x[0] * (x2_dot - x[2] * x[0])])
 

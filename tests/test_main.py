@@ -4,6 +4,9 @@ import importlib
 import inspect
 import subprocess
 import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -29,7 +32,9 @@ NO_FIGURES = {
 }
 
 
-def test_every_simulation_example_and_demo_is_listed(capsys):
+def test_every_simulation_example_and_demo_is_listed(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     assert cli.main([]) == 0
     text = capsys.readouterr().out
     for heading in ("Simulations:", "Examples:", "Demos:"):
@@ -43,7 +48,9 @@ def test_every_simulation_example_and_demo_is_listed(capsys):
 
 
 @pytest.mark.parametrize("name", FOUND)
-def test_every_program_has_help_and_its_figures(name, capsys):
+def test_every_program_has_help_and_its_figures(
+    name: str, capsys: pytest.CaptureFixture[str]
+) -> None:
     with pytest.raises(SystemExit) as stop:
         cli.main([name, "--help"])
     assert stop.value.code == 0
@@ -54,12 +61,12 @@ def test_every_program_has_help_and_its_figures(name, capsys):
         assert (craft.plot_function(name, {}) is None) == (name in NO_FIGURES)
 
 
-def function_of(name):
+def function_of(name: str) -> Callable[..., Any]:
     """The function that a program calls."""
     return FOUND[name][2].args[0]
 
 
-def keywords_of(name, *argv):
+def keywords_of(name: str, *argv: str) -> dict:
     """The arguments with which a program calls its function."""
     settings = FOUND[name][2].keywords["settings"]
     args = vars(craft.parser_of(name, function_of(name), settings).parse_args(argv))
@@ -68,13 +75,13 @@ def keywords_of(name, *argv):
 
 
 @pytest.mark.parametrize("name", SIMULATIONS)
-def test_settings_are_arguments_of_the_simulation(name):
+def test_settings_are_arguments_of_the_simulation(name: str) -> None:
     keywords = keywords_of(name)
     assert set(keywords) <= set(inspect.signature(function_of(name)).parameters)
 
 
 @pytest.mark.parametrize("name", SIMULATIONS)
-def test_every_option_of_a_simulation_is_described(name):
+def test_every_option_of_a_simulation_is_described(name: str) -> None:
     function = function_of(name)
     _, entries = craft.docstring_of(function)
     arguments = [a for a in inspect.signature(function).parameters if a != "rng"]
@@ -82,7 +89,7 @@ def test_every_option_of_a_simulation_is_described(name):
     assert all(entries.values())
 
 
-def test_help_describes_the_options(capsys):
+def test_help_describes_the_options(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         cli.main(["SIMremus100", "--help"])
     text = capsys.readouterr().out
@@ -92,7 +99,7 @@ def test_help_describes_the_options(capsys):
     assert "Fields:" in text
 
 
-def test_options_are_passed_to_the_function():
+def test_options_are_passed_to_the_function() -> None:
     keywords = keywords_of(
         "SIMremus100",
         *["--T-final", "2", "--ControlFlag", "1", "--beta-wave", "0.5"],
@@ -107,7 +114,7 @@ def test_options_are_passed_to_the_function():
     assert "KinematicsFlag" not in keywords  # the default of the function
 
 
-def test_settings_of_the_command_line():
+def test_settings_of_the_command_line() -> None:
     assert keywords_of("SIMfrigate") == {}
     assert keywords_of("SIMotter")["wavesEnabled"] is True
     assert keywords_of("SIMotter", "--no-wavesEnabled")["wavesEnabled"] is False
@@ -123,7 +130,9 @@ def test_settings_of_the_command_line():
     assert keywords_of("exPlotRAO", "--headings", "0", "90") == {"headings": [0, 90]}
 
 
-def test_hydrovessel_takes_the_name_of_a_vessel(monkeypatch):
+def test_hydrovessel_takes_the_name_of_a_vessel(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     module = importlib.import_module("msspy.craft.hydrovessel_sim")
     calls = []
     monkeypatch.setattr(module, "SIMhydroVessel", lambda cfg, rng: calls.append(cfg))
@@ -132,7 +141,9 @@ def test_hydrovessel_takes_the_name_of_a_vessel(monkeypatch):
     assert calls[0]["simulation"]["T_final"] == 3
 
 
-def test_run_without_figures_prints_the_output(capsys):
+def test_run_without_figures_prints_the_output(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     assert cli.main(["exAUVHydrostatics", "--phi", "0.1", "--theta", "0.2"]) == 0
     assert capsys.readouterr().out
     # a simulation without display or files needs no figures either
@@ -151,7 +162,12 @@ def test_run_without_figures_prints_the_output(capsys):
         (["StabDemo", "--maneuver", "1", "--N", "100"], [1]),
     ],
 )
-def test_figures_are_saved(argv, figures, tmp_path, capsys):
+def test_figures_are_saved(
+    argv: list[str],
+    figures: list[int],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     pytest.importorskip("matplotlib").use("Agg")
     basename = tmp_path / "out" / "figure"
     assert cli.main([*argv, "--basename", str(basename), "--no-display"]) == 0
@@ -161,7 +177,7 @@ def test_figures_are_saved(argv, figures, tmp_path, capsys):
         assert basename.with_name(f"figure_fig{number}.png").is_file()
 
 
-def test_errors(capsys):
+def test_errors(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["SIMfrigat"]) == 2
     assert "SIMfrigate" in capsys.readouterr().err
     assert cli.main(["exWOPC", "--flag", "7"]) == 2
@@ -179,7 +195,9 @@ def test_errors(capsys):
         ("msspy.ins.sim", [], "python -m msspy.ins.sim NAME"),
     ],
 )
-def test_python_m_runs_the_command_line(module, argv, expected):
+def test_python_m_runs_the_command_line(
+    module: str, argv: list[str], expected: str
+) -> None:
     result = subprocess.run(
         [sys.executable, "-m", module, *argv],
         capture_output=True,
@@ -190,7 +208,7 @@ def test_python_m_runs_the_command_line(module, argv, expected):
     assert not result.stderr
 
 
-def test_a_module_lists_its_simulations(capsys):
+def test_a_module_lists_its_simulations(capsys: pytest.CaptureFixture[str]) -> None:
     name = "msspy.craft.auv_sim"
     importlib.import_module(name)
     assert craft.run_module(name, []) == 0

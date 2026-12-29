@@ -5,6 +5,7 @@ from numpy.typing import NDArray
 from scipy.optimize import least_squares
 from scipy.signal import cont2discrete, lfilter, step
 
+from .._simulation import RandomSource
 from ..hydro.maneuvering import computeManeuveringModel
 from ..hydro.vessels import loadVessel
 from ..library.kinematics import Hmtrx
@@ -15,7 +16,7 @@ from ..library.wave_spectra import encounter, waveSpectrum
 Array = NDArray[np.float64]
 
 
-def exFFT(N: int = 30 * 60 * 500, *, rng=None) -> dict:
+def exFFT(N: int = 30 * 60 * 500, *, rng: RandomSource | None = None) -> dict:
     """Spectra of a wave-like signal and a sinusoid sampled at 500 Hz.
 
     Fields: ``time``, the signals ``x1``, ``x2``, the frequencies ``w`` and the
@@ -58,7 +59,7 @@ def exLinspec(Hs: float = 10, wo: float = 0.8) -> dict:
     """
     w = 0.01 * np.arange(301)
 
-    def Slin(lam, sigma):
+    def Slin(lam: float, sigma: float) -> Array:
         return (
             4
             * (lam * wo * sigma) ** 2
@@ -166,7 +167,7 @@ def exResonance() -> dict:
 
     wr = 0.01 * np.arange(251)
 
-    def amplitude(z, wn):
+    def amplitude(z: float, wn: float) -> Array:
         w = wn * wr
         return wn**2 / np.sqrt(w**2 * (2 * z * wn) ** 2 + (wn**2 - w**2) ** 2)
 

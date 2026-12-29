@@ -29,7 +29,9 @@ def _n_limits() -> tuple[float, float]:
     return -np.sqrt(0.5 * 13.6 * g / _k_neg), np.sqrt(0.5 * 24.4 * g / _k_pos)
 
 
-def _arguments(x, n, r_bP) -> tuple[Array, Array, Array]:
+def _arguments(
+    x: ArrayLike | None, n: ArrayLike | None, r_bP: ArrayLike
+) -> tuple[Array, Array, Array]:
     x = np.zeros(12) if x is None else np.asarray(x, dtype=float).ravel()
     n = np.zeros(2) if n is None else np.asarray(n, dtype=float).ravel()
     if x.size != 12:
@@ -189,7 +191,7 @@ def otter_legacy(
 class otter:
     """Otter USV with hydrodynamic data computed by Capytaine."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.matrices = None
         self._current = oceanCurrents()
 

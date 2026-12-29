@@ -5,7 +5,8 @@ velocity measurement that is not given is not used. As upstream, velocity can
 only be given together with position.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -25,7 +26,7 @@ def _column(value: ArrayLike) -> Array:
     return np.array(value, dtype=float).ravel()
 
 
-def _check_aiding(y_pos, y_vel) -> None:
+def _check_aiding(y_pos: ArrayLike | None, y_vel: ArrayLike | None) -> None:
     if y_vel is not None and y_pos is None:
         raise ValueError("y_vel can only be used together with y_pos")
 
@@ -188,7 +189,7 @@ class ins_heave:
     ``mu`` of the first call. Create a new object to change them.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.model = None
 
     def __call__(
@@ -236,7 +237,19 @@ class ins_heave:
 
 
 def _mekf(
-    x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, f_imu, w_imu, y_pos, y_vel, attitude
+    x_ins: ArrayLike,
+    P_prd: ArrayLike,
+    mu: float,
+    h: float,
+    Qd: ArrayLike,
+    Rd: Mapping,
+    T_acc: float,
+    T_ars: float,
+    f_imu: ArrayLike,
+    w_imu: ArrayLike,
+    y_pos: ArrayLike | None,
+    y_vel: ArrayLike | None,
+    attitude: Callable[..., Any],
 ) -> tuple[Array, Array]:
     """Common part of the two MEKF filters.
 
@@ -372,7 +385,7 @@ def ins_mekf(
     """
     imu = _column(imu_meas)
 
-    def attitude(Rq, f_gravity):
+    def attitude(Rq: Array, f_gravity: Array) -> list[tuple]:
         if imu.size < 9:
             return []
         v02 = Rq.T @ (_column(m_ref) / np.linalg.norm(m_ref))
@@ -408,7 +421,7 @@ def ins_mekf_psi(
 ) -> tuple[Array, Array]:
     """Quaternion INS with compass heading; see ``ins_mekf``."""
 
-    def attitude(Rq, f_gravity):
+    def attitude(Rq: Array, f_gravity: Array) -> list[tuple]:
         sensors = []
         if y_psi is not None and np.size(y_psi):
             c_psi = np.array([0, Rq[2, 1], Rq[2, 2]]) / (Rq[2, 1] ** 2 + Rq[2, 2] ** 2)

@@ -20,7 +20,7 @@ def _copy(vessel: dict) -> dict:
 class _ROV:
     _file: str
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.vessel = None
         self.w0 = None
         self._current = oceanCurrents()

@@ -1,5 +1,8 @@
 """Natural periods of a floating vessel, MSS ``LIBRARY/modeling/vesselPeriods.m``."""
 
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.interpolate import PchipInterpolator
@@ -50,10 +53,10 @@ def vesselPeriods(
         raise ValueError("method must be 'decoupled' or 'coupled'")
     A_of, B_of = (PchipInterpolator(w, X, axis=2, extrapolate=True) for X in (Aw, Bw))
 
-    def root(function):
+    def root(function: Callable[..., Any]) -> float:
         return brentq(function, w[0], w[-1], xtol=1e-15, rtol=4 * np.finfo(float).eps)
 
-    def mode(om, dof):
+    def mode(om: float, dof: int) -> tuple[float, Array]:
         """Eigenvalue and eigenvector with the largest participation of ``dof``."""
         lam, V = _generalized_eig(C, MRB + A_of(om))
         valid = np.flatnonzero(np.isfinite(lam) & (lam > 1e-9))

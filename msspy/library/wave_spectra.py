@@ -2,11 +2,11 @@
 
 import math
 import warnings
-from collections.abc import Sequence
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from .._simulation import UniformSource
 from .constants import mssConstants
 
 Array = NDArray[np.float64]
@@ -23,7 +23,7 @@ def _jonswap_shape(W: Array, w0: float, peakedness: float) -> Array:
     return peakedness ** np.exp(-((W - w0) ** 2) / (2 * (sigma * w0) ** 2))
 
 
-def waveSpectrum(spectrumType: int, Parameter: Sequence[float], W: ArrayLike) -> Array:
+def waveSpectrum(spectrumType: int, Parameter: ArrayLike, W: ArrayLike) -> Array:
     """Spectrum S(W) of one of the eight upstream types.
 
     1 Bretschneider ``(A, B)``, 2 Pierson-Moskowitz ``(V20,)``, 3 to 5 modified
@@ -36,7 +36,7 @@ def waveSpectrum(spectrumType: int, Parameter: Sequence[float], W: ArrayLike) ->
     if W[0] == 0:
         W[0] = 1e-4
 
-    def two_parameter(A, B):
+    def two_parameter(A: float, B: float) -> Array:
         return A * W**-5 * np.exp(-B / W**4)
 
     if spectrumType == 1:
@@ -167,14 +167,14 @@ def torsetSpectrum(Hs: float, wo: float, W: ArrayLike) -> Array:
 
 def waveDirectionalSpectrum(
     spectrumType: str,
-    Parameters: Sequence[float],
+    Parameters: ArrayLike,
     numFreqIntervals: int,
     omegaMax: float,
     spreadingFlag: bool = False,
     numDirections: int = 16,
     omegaMin: float = 0.0,
     *,
-    rng: np.random.Generator | None = None,
+    rng: UniformSource | None = None,
 ) -> tuple[Array, Array, Array, Array, Array, Array]:
     """Return ``(S_M, Omega, Amp, S, M, mu)`` with jittered frequencies.
 

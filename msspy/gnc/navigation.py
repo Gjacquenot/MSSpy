@@ -15,7 +15,7 @@ class EKF_5states:
     rate. Create a new object to reset it (MATLAB's ``clear``).
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.x_prd = None
         self.P_prd = np.eye(5)
         self.count = 1

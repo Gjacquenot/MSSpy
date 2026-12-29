@@ -3,10 +3,12 @@
 from collections.abc import Mapping
 
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 
 from ..gnc.utils import satlim
 from ..library.kinematics import Rquat, Rzyx, Tquat
+
+Array = NDArray[np.float64]
 
 
 def _flight_parameters() -> dict:
@@ -40,7 +42,7 @@ def skywalkerX8(
     ui: ArrayLike | None = None,
     v_w_n: ArrayLike | None = None,
     P: Mapping | None = None,
-):
+) -> dict | tuple[Array, dict]:
     """Skywalker X8 fixed-wing UAV.
 
     ``x`` is [v_b, omega_b, p_n, q, Omega_p] (14 states), ``ui`` is

@@ -50,10 +50,10 @@ def invfreqs(
     if maxiter is None:
         return b, a
 
-    def response(b, a):
+    def response(b: Array, a: Array) -> NDArray[np.complex128]:
         return (OMb @ b) / (OMa @ a)
 
-    def cost(GC):
+    def cost(GC: NDArray[np.complex128]) -> float:
         e = (GC - g) * wf
         return np.vdot(e, e).real
 

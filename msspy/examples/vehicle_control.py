@@ -1,9 +1,12 @@
 """Moving-mass, gyrostabilizer and position-control examples of ``mssExamples``."""
 
 import warnings
+from collections.abc import Mapping
 
 import numpy as np
+from numpy.typing import NDArray
 
+from .._simulation import RandomSource
 from ..craft.hydrovessel import hydroVessel
 from ..craft.ship import northernClipper
 from ..gnc.control import PIDnonlinearMIMO
@@ -13,6 +16,8 @@ from ..hydro.vessels import loadVessel
 from ..library.kinematics import Rzyx, ssa
 from ..library.numerical_methods import rk4
 from ..library.wave_response import waveForceRAO, waveInitialization
+
+Array = NDArray[np.float64]
 
 
 def exMovingMass(T: float = 120) -> dict:
@@ -78,7 +83,15 @@ def exMovingMass(T: float = 120) -> dict:
     return {name: value[:last] for name, value in series.items()} | {"xmax": xmax}
 
 
-def _hull_with_gyro(x, tauExt, vessel, Vc, betaVc, gyro, gyroEnabled):
+def _hull_with_gyro(
+    x: Array,
+    tauExt: Array,
+    vessel: Mapping,
+    Vc: float,
+    betaVc: float,
+    gyro: Mapping,
+    gyroEnabled: bool,
+) -> tuple[Array, float, float]:
     """State derivative of x = [nu, eta, gimbal angle, gimbal rate]."""
     alpha, v, p = x[12], x[13], x[3]
     c = np.cos(alpha)
@@ -114,7 +127,7 @@ def exUSVgyrostab(
     T_final: float = 120,
     rmsStart: float = 30,
     *,
-    rng: np.random.Generator | None = None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """A survey USV in waves with dynamic positioning, with and without a gyro.
 
@@ -181,7 +194,7 @@ def exUSVgyrostab(
             t[j], waveModel, 0, etaRef[2], environment["beta_wave"]
         )
 
-    def simulate(gyroEnabled):
+    def simulate(gyroEnabled: bool) -> dict:
         pid = PIDnonlinearMIMO()
         x = np.zeros(14)
         x[[6, 7, 11]] = etaRef

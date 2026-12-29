@@ -1,14 +1,20 @@
 """Figure handling and drawing helpers shared by the plot functions."""
 
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
+
+Array = NDArray[np.float64]
 
 try:
     import matplotlib as mpl
     import matplotlib.pyplot as plt
     from cycler import cycler
+    from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 except ImportError as error:
     raise ImportError("Plotting needs Matplotlib: pip install matplotlib") from error
@@ -38,11 +44,11 @@ DPI = 300
 class Figures:
     """The figures of one plot call, by their MATLAB figure number."""
 
-    def __init__(self, display: bool):
+    def __init__(self, display: bool) -> None:
         self.display = display
         self.figures: dict = {}
 
-    def __call__(self, number: int, name: str, size: tuple = (9, 6)):
+    def __call__(self, number: int, name: str, size: tuple = (9, 6)) -> Figure:
         """Return a new figure with the MATLAB number ``number``."""
         options = {"figsize": size, "layout": "constrained"}
         if self.display:
@@ -55,7 +61,7 @@ class Figures:
 
 
 @contextmanager
-def figures(basename: str | Path | None, display: bool):
+def figures(basename: str | Path | None, display: bool) -> Iterator[Figures]:
     """Collect figures, then save them as PNG files and show them.
 
     With ``basename``, figure ``n`` is saved at 300 dpi as
@@ -73,26 +79,43 @@ def figures(basename: str | Path | None, display: bool):
         plt.show()
 
 
-def panel(figure, rows: int, cols: int, index, **labels):
+def panel(
+    figure: Figure, rows: int, cols: int, index: int | tuple[int, int], **labels: Any
+) -> Axes:
     """Add ``subplot(rows, cols, index)`` with the given title and axis labels."""
     axes = figure.add_subplot(rows, cols, index)
     axes.set(**labels)
     return axes
 
 
-def legend(axes, *args, **kwargs):
+def legend(axes: Axes, *args: Any, **kwargs: Any) -> None:
     """Place the legend at the upper right, MATLAB's ``northeast``."""
     axes.legend(*args, loc="upper right", **kwargs)
 
 
-def limit_lines(axes, t, value, color=BLACK, style="-", label=None):
+def limit_lines(
+    axes: Axes,
+    t: Array,
+    value: float | np.integer,
+    color: str = BLACK,
+    style: str = "-",
+    label: str | None = None,
+) -> None:
     """Draw the horizontal lines ``+value`` and ``-value`` over the whole run."""
     ends = [0, t[-1]]
     axes.plot(ends, [value, value], style, color=color, linewidth=1, label=label)
     axes.plot(ends, [-value, -value], style, color=color, linewidth=1)
 
 
-def stack(figure, t, signals, names, *, as_title=True, legends=False):
+def stack(
+    figure: Figure,
+    t: Array,
+    signals: Sequence[Array] | Array,
+    names: Sequence[str],
+    *,
+    as_title: bool = True,
+    legends: bool = False,
+) -> list[Axes]:
     """Draw one signal per row, named in the title, y label or legend."""
     panels = []
     for row, (signal, name) in enumerate(zip(signals, names, strict=True)):
@@ -108,7 +131,9 @@ def stack(figure, t, signals, names, *, as_title=True, legends=False):
     return panels
 
 
-def straight_lines_and_circles(axes, north, east, R_switch):
+def straight_lines_and_circles(
+    axes: Axes, north: Array, east: Array, R_switch: float
+) -> None:
     """Draw the waypoint legs and the switching circles of the waypoints."""
     for i in range(len(north) - 1):
         axes.plot(
@@ -128,7 +153,7 @@ def straight_lines_and_circles(axes, north, east, R_switch):
         )
 
 
-def wave_spectrum(axes, environment):
+def wave_spectrum(axes: Axes, environment: Mapping) -> None:
     """Draw the wave spectrum for 0, 45 and 90 degrees, and the peak frequency."""
     Omega = np.asarray(environment["Omega"])
     S_M = np.asarray(environment["S_M"]).reshape(Omega.size, -1)
@@ -167,7 +192,7 @@ def wave_spectrum(axes, environment):
     )
 
 
-def sea_state(environment) -> str:
+def sea_state(environment: Mapping) -> str:
     """Return the wave direction, height and peak frequency for a title."""
     return (
         rf"$\beta_{{wave}}$ = {np.rad2deg(environment['beta_wave']):g}°, "

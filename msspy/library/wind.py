@@ -112,7 +112,7 @@ def isherwood72(
     wind_side = np.sign(gamma_r) * np.sign(180 - angle)
     angle = np.minimum(angle, 360 - angle)
 
-    def coefficients(table):
+    def coefficients(table: Array) -> list[Array]:
         return [np.interp(angle, table[:, 0], column) for column in table[:, 1:].T]
 
     A0, A1, A2, A3, A4, A5, A6 = coefficients(_CX)

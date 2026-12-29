@@ -14,6 +14,7 @@ from typing import NamedTuple
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from .._simulation import UniformSource
 from .constants import mssConstants
 from .wave_spectra import waveDirectionalSpectrum, waveSpectrum
 
@@ -244,7 +245,7 @@ def waveInitialization(
     environment: Mapping,
     raoType: str = "force",
     *,
-    rng: np.random.Generator | None = None,
+    rng: UniformSource | None = None,
 ) -> tuple[dict, WaveModel]:
     """Return ``(environment, waveModel)`` for the RAOs of ``vessel``.
 
@@ -495,7 +496,7 @@ def waveresponse345(
     B44 = 2 * zeta4 * w4 * M44
     M = np.sin(beta) * np.sqrt(B44 * rho * g**2 / w_e)  # roll moment amplitude
 
-    def oscillator(natural, damping):
+    def oscillator(natural: float, damping: float) -> tuple[float, float]:
         Z = np.sqrt(
             (2 * natural * damping) ** 2 + (1 / w_e**2) * (natural**2 - w_e**2) ** 2
         )

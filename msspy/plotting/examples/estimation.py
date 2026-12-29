@@ -1,22 +1,32 @@
 """Figures of the estimation examples, as in ``mssExamples``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
+from numpy.typing import NDArray
 
 from .._figures import (
     BLACK,
     BLUE,
     GREEN,
     RED,
+    Figure,
+    Figures,
     figures,
     legend,
     panel,
 )
 
+Array = NDArray[np.float64]
+
 _TIME = "Time (s)"
 _SILVER = "#b3b3b3"  # MATLAB's [0.7 0.7 0.7]
 
 
-def plotExEKF(data, basename=None, display=True):
+def plotExEKF(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``exEKF``: position and velocity with their estimates.
 
     With ``basename``, figure ``n`` is saved at 300 dpi as
@@ -40,7 +50,9 @@ def plotExEKF(data, basename=None, display=True):
     return new.figures
 
 
-def plotExEKFparamterEstimation(data, basename=None, display=True):
+def plotExEKFparamterEstimation(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the states and the estimated parameter of the EKF."""
     t, x, x_hat, a = data["time"], data["x"], data["x_hat"], data["a"]
     with figures(basename, display) as new:
@@ -72,7 +84,9 @@ def plotExEKFparamterEstimation(data, basename=None, display=True):
     return new.figures
 
 
-def plotExKF(data, basename=None, display=True):
+def plotExKF(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the yaw angle and yaw rate of ``exKF`` with their estimates."""
     t, x, x_hat = data["time"], data["x"], data["x_hat"]
     t_m, y_m = data["t_m"], data["y_m"]
@@ -90,7 +104,9 @@ def plotExKF(data, basename=None, display=True):
     return new.figures
 
 
-def plotExINSwaveFilter(data, basename=None, display=True):
+def plotExINSwaveFilter(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Compare the notch filters of ``exINSwaveFilter``, with and without LP."""
     t = data["time"]
     with figures(basename, display) as new:
@@ -115,7 +131,9 @@ def plotExINSwaveFilter(data, basename=None, display=True):
     return new.figures
 
 
-def plotExWaveFreqObserver(data, basename=None, display=True):
+def plotExWaveFreqObserver(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the estimated wave encounter frequency of ``exWaveFreqObserver``."""
     t = data["time"]
     with figures(basename, display) as new:
@@ -139,7 +157,7 @@ def plotExWaveFreqObserver(data, basename=None, display=True):
     return new.figures
 
 
-def _heading_filter(new, data, title, bias_label):
+def _heading_filter(new: Figures, data: Mapping, title: str, bias_label: str) -> dict:
     """Figures 1 and 2 of the two autopilots with wave filtering."""
     t = data["time"]
     names = ("psi", "r", "delta", "delta_c", "psi_w", "y")
@@ -184,7 +202,9 @@ def _heading_filter(new, data, title, bias_label):
     return deg
 
 
-def plotExKalmanWavefilterAutopilot(data, basename=None, display=True):
+def plotExKalmanWavefilterAutopilot(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the autopilot with Kalman wave filtering."""
     with figures(basename, display) as new:
         title = "Discrete-time Kalman wave filtering and PID control"
@@ -192,7 +212,9 @@ def plotExKalmanWavefilterAutopilot(data, basename=None, display=True):
     return new.figures
 
 
-def plotExPassiveWavefilterAutopilot(data, basename=None, display=True):
+def plotExPassiveWavefilterAutopilot(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the autopilot with passive wave filtering.
 
     Figure 3 shows the yaw rate if it is measured (``sensor_option`` 2).
@@ -230,7 +252,7 @@ def plotExPassiveWavefilterAutopilot(data, basename=None, display=True):
     return new.figures
 
 
-def _scaled(values, scale):
+def _scaled(values: Array, scale: float) -> Array:
     """Degrees for the third column (heading), and ``scale`` for the others."""
     values = np.array(values, dtype=float)
     values[:, :2] *= scale
@@ -238,7 +260,9 @@ def _scaled(values, scale):
     return values
 
 
-def plotExPassiveWavefilterDP(data, basename=None, display=True):
+def plotExPassiveWavefilterDP(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the dynamic positioning of ``exPassiveWavefilterDP``.
 
     Positions, wave-frequency motion, velocities, loads and estimated
@@ -338,7 +362,9 @@ def plotExPassiveWavefilterDP(data, basename=None, display=True):
     return new.figures
 
 
-def plotExPassiveObs(data, basename=None, display=True):
+def plotExPassiveObs(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Bode plot of the observer transfer functions and the wave spectrum."""
     w = data["w"]
     with figures(basename, display) as new:
@@ -353,7 +379,9 @@ def plotExPassiveObs(data, basename=None, display=True):
     return new.figures
 
 
-def plotExOtterEKF(data, basename=None, display=True):
+def plotExOtterEKF(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the Otter propellers, states and estimates of ``exOtterEKF``.
 
     Figure 1 has the propeller speeds, figure 2 the velocities, positions and

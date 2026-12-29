@@ -1,11 +1,16 @@
 """Figures of the analysis examples, as in ``mssExamples``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
-from .._figures import BLACK, BLUE, RED, figures, legend, panel
+from .._figures import BLACK, BLUE, RED, Figure, figures, legend, panel
 
 
-def plotExFFT(data, basename=None, display=True):
+def plotExFFT(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the spectra of ``exFFT``, normalised to their peak in figure 1."""
     M = 600  # number of frequencies shown
     w, P1 = data["w"][:M], data["P1"][:, :M]
@@ -34,7 +39,9 @@ def plotExFFT(data, basename=None, display=True):
     return new.figures
 
 
-def plotExLinspec(data, basename=None, display=True):
+def plotExLinspec(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the three wave spectra of ``exLinspec`` and their linear fits.
 
     All three panels are drawn; in MATLAB the ``clf`` inside ``waveSpectrum``
@@ -63,7 +70,9 @@ def plotExLinspec(data, basename=None, display=True):
     return new.figures
 
 
-def plotExMDS(data, basename=None, display=True):
+def plotExMDS(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the step responses of the mass-damper-spring systems of ``exMDS``."""
     with figures(basename, display) as new:
         figure = new(1, "Mass-damper-spring", (9, 7))
@@ -76,7 +85,9 @@ def plotExMDS(data, basename=None, display=True):
     return new.figures
 
 
-def plotExMSI(data, basename=None, display=True):
+def plotExMSI(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the motion sickness incidence of ``exMSI`` (O'Hanlon and ISO 2631)."""
     hours = ("30 MIN", "1 HR", "2 HRS", "4 HRS", "8 HRS")
     with figures(basename, display) as new:
@@ -111,7 +122,9 @@ def plotExMSI(data, basename=None, display=True):
     return new.figures
 
 
-def plotExNomoto(data, basename=None, display=True):
+def plotExNomoto(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Bode plots of the first- and second-order Nomoto models of ``exNomoto``."""
     w = data["w"]
     with figures(basename, display) as new:
@@ -134,7 +147,9 @@ def plotExNomoto(data, basename=None, display=True):
     return new.figures
 
 
-def plotExResonance(data, basename=None, display=True):
+def plotExResonance(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the resonance amplitudes in heave, roll and pitch of ``exResonance``."""
     wr, zeta, omega = data["wr"], data["zeta"], data["omega_n"]
     with figures(basename, display) as new:

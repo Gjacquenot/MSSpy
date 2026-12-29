@@ -14,25 +14,25 @@ STATELESS = {
 }
 
 
-def arguments(values):
+def arguments(values: list) -> list:
     # MATLAB's empty matrix is an argument that the filter ignores or does not use
     return [None if isinstance(v, list) and not v else v for v in values]
 
 
 @pytest.mark.parametrize("name", STATELESS)
-def test_ins_matches_octave(name):
+def test_ins_matches_octave(name: str) -> None:
     for case in load(name):
         assert_outputs(STATELESS[name](*arguments(case["args"])), case["out"])
 
 
-def test_ins_heave_matches_octave():
+def test_ins_heave_matches_octave() -> None:
     for sequence in load("ins_heave"):
         heave = filters.ins_heave()
         for step in sequence:
             assert_outputs(heave(*step["args"]), step["out"])
 
 
-def test_quatMEKF_matches_octave():
+def test_quatMEKF_matches_octave() -> None:
     for case in load("mekf_run"):
         quat, b_ars, P_prd, params, imus = case["args"]
         history = []
@@ -42,7 +42,7 @@ def test_quatMEKF_matches_octave():
         assert_outputs((np.array(history), P_prd), case["out"])
 
 
-def test_quatObserver_matches_octave():
+def test_quatObserver_matches_octave() -> None:
     for case in load("observer_run"):
         quat, b_ars, params, imus = case["args"]
         history = []
@@ -52,7 +52,7 @@ def test_quatObserver_matches_octave():
         assert_matches(np.array(history), case["out"][0])
 
 
-def test_magneticField_matches_octave():
+def test_magneticField_matches_octave() -> None:
     for case in load("magneticField"):
         *numbers, name = attitude.magneticField(*case["args"])
         for actual, expected in zip(numbers, case["out"][:3], strict=True):
@@ -60,7 +60,7 @@ def test_magneticField_matches_octave():
         assert name == case["out"][3]
 
 
-def test_insSignal_matches_octave():
+def test_insSignal_matches_octave() -> None:
     for case in load("signal_run"):
         signalNo, n = case["args"]
         rng = FakeRng()
@@ -77,7 +77,7 @@ def test_insSignal_matches_octave():
             assert_matches(np.array(actual), expected)
 
 
-def test_insSignal_without_rng_and_errors():
+def test_insSignal_without_rng_and_errors() -> None:
     x, f_imu, w_imu, m_imu = signals.insSignal(
         np.zeros(15), 0.1, 0, 1.1, [1.0, 2.0, 3.0]
     )
@@ -86,7 +86,7 @@ def test_insSignal_without_rng_and_errors():
         signals.insSignal(np.zeros(15), 0.1, 0, 1.1, [1, 2, 3], 3)
 
 
-def test_attitude_argument_checks():
+def test_attitude_argument_checks() -> None:
     with pytest.raises(ValueError, match="6, 7 or 9"):
         attitude.quatMEKF(
             [1, 0, 0, 0], [0, 0, 0], np.eye(6), 0.1, None, None, 1, None, [0] * 8
@@ -107,7 +107,7 @@ def test_attitude_argument_checks():
     np.testing.assert_allclose(quat, [1, 0, 0, 0])
 
 
-def test_velocity_needs_position():
+def test_velocity_needs_position() -> None:
     with pytest.raises(ValueError, match="y_pos"):
         filters.ins_ahrs(
             np.zeros(9),
@@ -123,7 +123,7 @@ def test_velocity_needs_position():
         )
 
 
-def test_mekf_keeps_Rd_unchanged():
+def test_mekf_keeps_Rd_unchanged() -> None:
     case = load("ins_mekf")[1]
     Rd = dict(case["args"][5])
     filters.ins_mekf(*arguments(case["args"]))

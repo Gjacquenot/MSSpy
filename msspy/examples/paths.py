@@ -1,5 +1,7 @@
 """Path-generation examples of ``mssExamples``."""
 
+from collections.abc import Sequence
+
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 
@@ -83,7 +85,7 @@ def _pva(th: float, kind: str) -> np.ndarray:
     return np.array(rows[kind], dtype=float)
 
 
-def _cubic_path(waypoints, start: float, final: float) -> np.ndarray:
+def _cubic_path(waypoints: Sequence[float], start: float, final: float) -> np.ndarray:
     """Coefficients of four cubics with continuous velocity and acceleration."""
     x1, x2, x3, x4, x5 = waypoints
     y = [start, x1, x2, x2, 0, 0, x3, x3, 0, 0, x4, x4, 0, 0, x5, final]

@@ -3,6 +3,7 @@
 Sample indices are 0-based. Upstream plotting options are not ported.
 """
 
+from collections.abc import Sequence
 from typing import NamedTuple
 
 import numpy as np
@@ -21,7 +22,7 @@ class PiecewisePolynomial:
     the breaks are extrapolated from the end intervals.
     """
 
-    def __init__(self, breaks: ArrayLike, coefs: ArrayLike):
+    def __init__(self, breaks: ArrayLike, coefs: ArrayLike) -> None:
         self.breaks = np.asarray(breaks, dtype=float)
         self.coefs = np.asarray(coefs, dtype=float)
 
@@ -116,7 +117,7 @@ class ALOSpsiHermite:
     Create a new object to reset the estimate (MATLAB's ``clear``).
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.beta_hat = 0.0
 
     def __call__(
@@ -282,7 +283,7 @@ def getPathSignals(path: HybridPath, s: float) -> tuple[Array, list[Array]]:
     return pd, pd_der
 
 
-def _with_midpoint(x_vector, y_vector):
+def _with_midpoint(x_vector: ArrayLike, y_vector: ArrayLike) -> tuple[Array, Array]:
     x = np.asarray(x_vector, dtype=float).ravel()
     y = np.asarray(y_vector, dtype=float).ravel()
     if x.size != y.size:
@@ -295,7 +296,7 @@ def _with_midpoint(x_vector, y_vector):
     return x, y
 
 
-def _path_length(a: Array, b: Array, intervals) -> float:
+def _path_length(a: Array, b: Array, intervals: Sequence[tuple[float, float]]) -> float:
     length = 0.0
     for (start, end), ax, ay in zip(intervals, a, b, strict=True):
         th = np.linspace(start, end, 100)
@@ -339,13 +340,13 @@ def order3(
     x, y = _with_midpoint(x_vector, y_vector)
     N = x.size - 1
 
-    def position(t):
+    def position(t: float) -> list[float]:
         return [t**3, t**2, t, 1]
 
-    def velocity(t):
+    def velocity(t: float) -> list[float]:
         return [3 * t**2, 2 * t, 1, 0]
 
-    def acceleration(t):
+    def acceleration(t: float) -> list[float]:
         return [6 * t, 2, 0, 0]
 
     end_condition = velocity if mode == 1 else acceleration
@@ -408,7 +409,7 @@ def order5(
         dtype=float,
     )
 
-    def coefficients(p, d):
+    def coefficients(p: Array, d: Array) -> Array:
         rhs = np.array([p[:-1], p[1:], d[:-1], d[1:], np.zeros(N), np.zeros(N)])
         return np.linalg.solve(A, rhs).T
 

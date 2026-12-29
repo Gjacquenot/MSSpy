@@ -44,7 +44,7 @@ def EditAB(
     if not A.size == B.size == W.size:
         raise ValueError("A, B and W must have the same length")
 
-    def closest(value):  # the last of equally close samples
+    def closest(value: float) -> int:  # the last of equally close samples
         distance = np.abs(value - W)
         return int(np.flatnonzero(distance == distance.min())[-1])
 
@@ -144,7 +144,7 @@ def FDIRadMod(
     known = opt["AinfFlag"] != 0
     data = B + 1j * W * (A - Ainf) if known else B / (1j * W) + A
 
-    def identify(n):
+    def identify(n: int) -> tuple[tuple, float]:
         if known:
             return ident_retardation_FD(W, data, n, MethOpt), Ainf
         num, den = ident_retardation_FDna(W, data, n, MethOpt)
@@ -152,11 +152,11 @@ def FDIRadMod(
         P = np.concatenate((num - den * estimate, [0.0]))
         return (np.concatenate(([0.0], P[2 : n + 2])), den), estimate
 
-    def is_poor(Krad, added_mass):
+    def is_poor(Krad: tuple[Array, Array], added_mass: float) -> bool:
         response = np.polyval(Krad[0], 1j * W) / np.polyval(Krad[1], 1j * W)
         r2B = _r_squared(B, response.real)
         r2A = _r_squared(A, response.imag / W + added_mass)
-        return r2B < R2_THRESHOLD and r2A < R2_THRESHOLD
+        return bool(r2B < R2_THRESHOLD and r2A < R2_THRESHOLD)
 
     n = 2
     Krad, _ = identify(n)

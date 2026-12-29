@@ -1,13 +1,32 @@
 """Figures of the wave examples, as in ``mssExamples``."""
 
-import numpy as np
+from collections.abc import Mapping, Sequence
+from pathlib import Path
 
-from .._figures import BLACK, BLUE, GREEN, RED, figures, legend, panel, sea_state
+import numpy as np
+from numpy.typing import NDArray
+
+from .._figures import (
+    BLACK,
+    BLUE,
+    GREEN,
+    RED,
+    Axes,
+    Figure,
+    figures,
+    legend,
+    panel,
+    sea_state,
+)
+
+Array = NDArray[np.float64]
 
 _DOF = ("Surge", "Sway", "Heave", "Roll", "Pitch", "Yaw")
 
 
-def plotExPlotRAO(data, basename=None, display=True):
+def plotExPlotRAO(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the motion (figures 1, 2) and force RAOs (3, 4) of ``exPlotRAO``."""
     headings = np.rad2deg(data["headings"])
     with figures(basename, display) as new:
@@ -52,7 +71,7 @@ def plotExPlotRAO(data, basename=None, display=True):
     return new.figures
 
 
-def _spectrum(axes, data, directions):
+def _spectrum(axes: Axes, data: Mapping, directions: list[tuple] | None) -> None:
     """Draw the spectrum, for three directions when the waves are spread."""
     Omega, S_M, w0 = data["Omega"], data["S_M"], data["w0"]
     if data["spreadingFlag"]:
@@ -82,7 +101,7 @@ def _spectrum(axes, data, directions):
     )
 
 
-def _directions(data, labels):
+def _directions(data: Mapping, labels: Sequence[str] | None) -> list[tuple]:
     """The three directions that MATLAB draws, with their styles."""
     n = len(data["mu"])
     indices = (n // 2 - 1, n // 4 - 1, n - 1)
@@ -92,7 +111,7 @@ def _directions(data, labels):
                     strict=True))  # fmt: skip
 
 
-def _components(figure, t, values, labels):
+def _components(figure: Figure, t: Array, values: Array, labels: Sequence[str]) -> None:
     """One row per degree of freedom."""
     for dof, label in enumerate(labels):
         axes = panel(figure, len(labels), 1, dof + 1)
@@ -101,7 +120,9 @@ def _components(figure, t, values, labels):
     axes.set_xlabel("Time (s)")
 
 
-def plotExWaveForceRAO(data, basename=None, display=True):
+def plotExWaveForceRAO(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the spectrum, elevation and wave forces of ``exWaveForceRAO``."""
     t = data["t"]
     with figures(basename, display) as new:
@@ -127,7 +148,9 @@ def plotExWaveForceRAO(data, basename=None, display=True):
     return new.figures
 
 
-def plotExWaveMotionRAO(data, basename=None, display=True):
+def plotExWaveMotionRAO(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the spectrum and wave-frequency motion of ``exWaveMotionRAO``."""
     t = data["t"]
     sea = (

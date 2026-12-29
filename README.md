@@ -417,6 +417,10 @@ ruff check --fix
 ruff format
 ```
 
+Every function has type hints, and `ruff check` fails on one that lacks them. The
+package is marked as typed (`py.typed`), so type checkers read the hints in your
+own code too. The library itself is not yet clean under `mypy`.
+
 ### Layout
 
 | Path | Content |

@@ -1,6 +1,8 @@
 import hashlib
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -15,17 +17,17 @@ from msspy.library import wave_response
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _cases(name):
+def _cases(name: str) -> list:
     return [pytest.param(c, id=f"{name}-{i}") for i, c in enumerate(load(name))]
 
 
-def _given(args):
+def _given(args: list) -> list:
     """Drop MATLAB [] arguments, which mean "use the default"."""
     return [a for a in args if not (isinstance(a, list) and not a)]
 
 
 @pytest.mark.parametrize("case", _cases("maneuvering_model"))
-def test_computeManeuveringModel(case):
+def test_computeManeuveringModel(case: dict) -> None:
     file, *args = case["args"]
     original = vessels.loadVessel(file)
     keys = set(original), set(original["powerBased"])
@@ -39,27 +41,27 @@ def test_computeManeuveringModel(case):
 
 
 @pytest.mark.parametrize("case", _cases("lauv_case"))
-def test_lauvMarie(case):
+def test_lauvMarie(case: dict) -> None:
     model = auv.lauvMarie()
     xdot, vessel = model(*_given(case["args"]))
     assert_outputs((xdot, vessel["D"]), case["out"])
 
 
 @pytest.mark.parametrize("case", _cases("rov_case"))
-def test_rov(case):
+def test_rov(case: dict) -> None:
     name, *args = case["args"]
     xdot, vessel, B = getattr(rov, name)()(*args)
     assert_outputs((xdot, vessel["D"], B), case["out"])
 
 
 @pytest.mark.parametrize("case", _cases("osv_case"))
-def test_osv(case):
+def test_osv(case: dict) -> None:
     args = _given(case["args"])
     xdot, U, M, thrusters, vessel = ship.osv()(*args)
     assert_outputs((xdot, U, M, thrusters, vessel["D"]), case["out"])
 
 
-def test_otter():
+def test_otter() -> None:
     model = usv.otter()
     for step in load("otter")[0]:
         result, expected = model(*step["args"]), step["out"]
@@ -67,7 +69,7 @@ def test_otter():
         assert_outputs([*result[:3], *result[4:]], [*expected[:3], *expected[4:]])
 
 
-def test_otter_without_arguments():
+def test_otter_without_arguments() -> None:
     xdot, *_, B_prop, n_min, n_max = usv.otter()()
     assert xdot.shape == (12,) and B_prop.shape == (2, 2) and n_min < 0 < n_max
 
@@ -81,7 +83,9 @@ def test_otter_without_arguments():
         (ship.osv, ()),
     ],
 )
-def test_cached_data_follows_the_frequency(model, arguments):
+def test_cached_data_follows_the_frequency(
+    model: Callable[..., Any], arguments: tuple
+) -> None:
     """A reused object gives the same result as a new one after a change."""
     x = np.zeros(12)
     x[0] = 0.5
@@ -93,7 +97,7 @@ def test_cached_data_follows_the_frequency(model, arguments):
     np.testing.assert_allclose(again, model()(x, second, **{frequency: 2.0})[0])
 
 
-def _variant(file, variant):
+def _variant(file: str, variant: str) -> dict:
     vessel = vessels.loadVessel(file)
     if vessel["main"]["name"] == "supply":
         vessel = computeManeuveringModel(vessel, 1.0)
@@ -111,7 +115,7 @@ def _variant(file, variant):
 
 
 @pytest.mark.parametrize("case", _cases("hydro_case"))
-def test_hydroVessel(case):
+def test_hydroVessel(case: dict) -> None:
     file, variant, x, tau, Vc, betaVc = case["args"]
     xdot = hydroVessel(x, tau, _variant(file, variant), Vc, betaVc)
     assert_outputs(xdot, case["out"])
@@ -119,7 +123,7 @@ def test_hydroVessel(case):
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
 @pytest.mark.parametrize("case", _cases("vessel_waves"))
-def test_wave_loads_on_vessel_data(case):
+def test_wave_loads_on_vessel_data(case: dict) -> None:
     file, raoType = case["args"]
     environment = {
         "Hs": 2.5,
@@ -143,7 +147,7 @@ def test_wave_loads_on_vessel_data(case):
             assert_matches(actual, value)
 
 
-def test_bundled_data_files_are_those_of_upstream():
+def test_bundled_data_files_are_those_of_upstream() -> None:
     """The copies must have the git blob hashes recorded in porting.toml."""
     ports = tomllib.loads((ROOT / "porting.toml").read_text())["port"]
     blobs = {
@@ -157,7 +161,9 @@ def test_bundled_data_files_are_those_of_upstream():
         assert digest == blobs[file.name], file.name
 
 
-def test_resolveHydroVesselFile(tmp_path, monkeypatch):
+def test_resolveHydroVesselFile(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     bundled = vessels.DATA / "supply.mat"
     assert vessels.resolveHydroVesselFile("supply.mat") == bundled
     assert vessels.resolveHydroVesselFile(bundled) == bundled
@@ -168,7 +174,7 @@ def test_resolveHydroVesselFile(tmp_path, monkeypatch):
         vessels.resolveHydroVesselFile("missing.mat")
 
 
-def _surface():
+def _surface() -> dict:
     return vessels.loadVessel("supply.mat")
 
 
@@ -187,12 +193,12 @@ def _surface():
         lambda: usv.otter()(np.zeros(6)),
     ],
 )
-def test_invalid_input(call):
+def test_invalid_input(call: Callable[[], object]) -> None:
     with pytest.raises(ValueError):
         call()
 
 
-def test_legacy_damping_percentages():
+def test_legacy_damping_percentages() -> None:
     vessel = _surface()
     vessel["powerBased"] = {"kappa_126": [0.1, 0.2, 0.3]}
     with pytest.warns(UserWarning, match="kappa_126"):

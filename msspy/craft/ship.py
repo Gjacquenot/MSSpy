@@ -24,13 +24,13 @@ def _states(x: ArrayLike, n: int, name: str = "x") -> Array:
     return x
 
 
-def _rudder(delta_c: float, delta: float, delta_max: float, rate_max: float):
+def _rudder(delta_c: float, delta: float, delta_max: float, rate_max: float) -> float:
     """Saturated rudder rate; the limits are in degrees."""
     delta_c = sat(delta_c, np.deg2rad(delta_max))
     return sat(delta_c - delta, np.deg2rad(rate_max))
 
 
-def mariner(x: ArrayLike, ui: float, U0: float = 7.7175) -> tuple[Array, float]:
+def mariner(x: ArrayLike, ui: ArrayLike, U0: float = 7.7175) -> tuple[Array, float]:
     """Mariner class vessel, x = [u, v, r, x, y, psi, delta]. Return ``(xdot, U)``."""
     x = _states(x, 7)
     ui = _states(ui, 1, "u")[0]
@@ -306,7 +306,7 @@ def _container(
     return xdot, U
 
 
-def Lcontainer(x: ArrayLike, ui: float, U0: float = 7.0) -> tuple[Array, float]:
+def Lcontainer(x: ArrayLike, ui: ArrayLike, U0: float = 7.0) -> tuple[Array, float]:
     """Linearized container ship at speed ``U0``, ``ui = delta_c``.
 
     x = [u, v, r, x, y, psi, p, phi, delta]. Return ``(xdot, U)``.
@@ -683,7 +683,7 @@ def navalvessel(x: ArrayLike, tau: ArrayLike) -> tuple[Array, float]:
 class osv:
     """Offshore supply vessel with two tunnel and two azimuth thrusters."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.vessel = None
         self._current = oceanCurrents()
 

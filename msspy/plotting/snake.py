@@ -1,16 +1,21 @@
 """Plots of the Eelume simulation, as in MSS ``CRAFT/SNAKE/SIMeelume.m``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
 from ..craft.snake import eelume
 from ..library.kinematics import q2euler
-from ._figures import figures, legend, panel
+from ._figures import Figure, figures, legend, panel
 
 _VELOCITIES = ("Surge (m/s)", "Sway (m/s)", "Heave (m/s)")
 _VELOCITIES += ("Roll rate (deg/s)", "Pitch rate (deg/s)", "Yaw rate (deg/s)")
 
 
-def plotSIMeelume(data, basename=None, display=True):
+def plotSIMeelume(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the base motion, trajectory, orientation and joints of the robot."""
     t, state = data["time"], data["state"]
     kc = eelume()

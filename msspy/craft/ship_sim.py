@@ -9,10 +9,14 @@ The measurement noise is drawn from ``rng``; pass a generator for repeatable
 results.
 """
 
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
+from numpy.typing import NDArray
 from scipy.optimize import minimize
 
-from .._simulation import records, time_vector
+from .._simulation import RandomSource, records, time_vector
 from ..gnc.allocation import allocPseudoinverse
 from ..gnc.control import PIDnonlinearMIMO
 from ..gnc.guidance import LOSchi, Waypoints
@@ -38,6 +42,8 @@ from .ship import (
     tanker,
     zeefakkel,
 )
+
+Array = NDArray[np.float64]
 
 
 def SIMclarke83(T_final: float = 140) -> dict:
@@ -103,7 +109,13 @@ def SIMcontainer(T_final: float = 600) -> dict:
 
 
 def _nomoto_autopilot(
-    model, T_final: float, U: float, T: float, K: float, setpoints: tuple, euler: bool
+    model: Callable[..., Any],
+    T_final: float,
+    U: float,
+    T: float,
+    K: float,
+    setpoints: tuple,
+    euler: bool,
 ) -> dict:
     """PID heading autopilot with reference model, for a Nomoto ship model."""
     h = 0.05
@@ -188,7 +200,9 @@ def SIMzeefakkel(T_final: float = 500) -> dict:
     return _nomoto_autopilot(zeefakkel, T_final, 6, 31.0, 0.5, (-100, 60), False)
 
 
-def SIMmariner(T_final: float = 3000, ControlFlag: int = 1, *, rng=None) -> dict:
+def SIMmariner(
+    T_final: float = 3000, ControlFlag: int = 1, *, rng: RandomSource | None = None
+) -> dict:
     """Heading autopilot or LOS path following of the Mariner ship.
 
     Fields: ``time``, ``x`` (see ``mariner``), ``psi_d``, ``r_d``, ``chi_d``,
@@ -314,7 +328,7 @@ def SIMmariner(T_final: float = 3000, ControlFlag: int = 1, *, rng=None) -> dict
     return data
 
 
-def SIMnavalvessel(T_final: float = 600, *, rng=None) -> dict:
+def SIMnavalvessel(T_final: float = 600, *, rng: RandomSource | None = None) -> dict:
     """PD heading control of the naval vessel, with a 20 degree setpoint.
 
     Fields: ``time``, ``x`` (see ``navalvessel``), ``tauN``, ``U``,
@@ -353,7 +367,9 @@ def SIMnavalvessel(T_final: float = 600, *, rng=None) -> dict:
     return data
 
 
-def SIMnorthernClipper(T_final: float = 500, *, rng=None) -> dict:
+def SIMnorthernClipper(
+    T_final: float = 500, *, rng: RandomSource | None = None
+) -> dict:
     """Dynamic positioning of the Northern Clipper with six thrusters.
 
     Fields: ``time``, ``nu = [u, v, r]``, ``eta = [x, y, psi]``, ``n`` and
@@ -455,7 +471,7 @@ def SIMtanker(T_final: float = 2000) -> dict:
     return data
 
 
-def SIMsemisub(T_final: float = 200, *, rng=None) -> dict:
+def SIMsemisub(T_final: float = 200, *, rng: RandomSource | None = None) -> dict:
     """Dynamic positioning of the semisubmersible in an ocean current.
 
     Fields: ``time``, ``eta`` and ``nu`` (measured, at the coordinate origin in
@@ -521,7 +537,16 @@ def SIMsemisub(T_final: float = 200, *, rng=None) -> dict:
     return data
 
 
-def _optimalAlloc(tau, lb, ub, previous, l_x, l_y, K_thr, h) -> np.ndarray:
+def _optimalAlloc(
+    tau: Array,
+    lb: Array,
+    ub: Array,
+    previous: Array,
+    l_x: Array,
+    l_y: Array,
+    K_thr: Array,
+    h: float,
+) -> np.ndarray:
     """Allocate ``tau`` to the azimuth angles and squared propeller speeds.
 
     Return ``[alpha; u]`` minimizing Fossen's (2027, Section 15.1.4) cost within
@@ -537,11 +562,11 @@ def _optimalAlloc(tau, lb, ub, previous, l_x, l_y, K_thr, h) -> np.ndarray:
     tau_scale = np.array([force_max, force_max, np.hypot(l_x, l_y) @ thrust_max])
     tau_scaled = tau / tau_scale
 
-    def tau_thr(q):
+    def tau_thr(q: Array) -> Array:
         T_thr = thrConfig(["T", "T", q[0], q[1]], l_x, l_y)
         return (T_thr @ (K_thr @ q[2:6])) / tau_scale
 
-    def cost(x):
+    def cost(x: Array) -> float:
         delta = x[:6] - previous
         return (
             np.sum(x[2:6] ** 2)
@@ -572,7 +597,9 @@ def _optimalAlloc(tau, lb, ub, previous, l_x, l_y, K_thr, h) -> np.ndarray:
     return previous
 
 
-def SIMosv(T_final: float = 180, ALLOC: int = 1, *, rng=None) -> dict:
+def SIMosv(
+    T_final: float = 180, ALLOC: int = 1, *, rng: RandomSource | None = None
+) -> dict:
     """Dynamic positioning of the offshore supply vessel with four thrusters.
 
     The waves add wave-frequency motion to the low-frequency

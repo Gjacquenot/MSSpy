@@ -1,6 +1,10 @@
 """Plots of the ship and rig simulations, as in the MSS ``SIM*.m`` scripts."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
+from numpy.typing import NDArray
 
 from ..library.kinematics import ssa
 from ._figures import (
@@ -9,6 +13,8 @@ from ._figures import (
     BLUE,
     ORANGE,
     RED,
+    Axes,
+    Figure,
     figures,
     legend,
     limit_lines,
@@ -16,8 +22,10 @@ from ._figures import (
     straight_lines_and_circles,
 )
 
+Array = NDArray[np.float64]
 
-def _ship_track(figure, north, east):
+
+def _ship_track(figure: Figure, north: Array, east: Array) -> None:
     """North-East path, with a marker where MATLAB animates a ship."""
     if len(north) > 200:  # the downsampling of animateShip
         step = int(np.floor(len(north) / 200 + 0.5))
@@ -36,7 +44,9 @@ def _ship_track(figure, north, east):
     axes.set_aspect("equal", adjustable="datalim")
 
 
-def plotSIMclarke83(data, basename=None, display=True):
+def plotSIMclarke83(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``SIMclarke83``: path, speed and yaw angle.
 
     With ``basename``, figure ``n`` is saved at 300 dpi as
@@ -57,7 +67,9 @@ def plotSIMclarke83(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMcontainer(data, basename=None, display=True):
+def plotSIMcontainer(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Compare the nonlinear and linear container ship of ``SIMcontainer``."""
     t, x1, x2 = data["time"], data["x1"], data["x2"]
     names = ("Nonlinear model", "Linear model")
@@ -85,7 +97,9 @@ def plotSIMcontainer(data, basename=None, display=True):
     return new.figures
 
 
-def _heading_autopilot(data, basename, display, name):
+def _heading_autopilot(
+    data: Mapping, basename: str | Path | None, display: bool, name: str
+) -> dict[int, Figure]:
     """Yaw rate, yaw angle and rudder angle of a Nomoto model autopilot."""
     t = data["time"]
     with figures(basename, display) as new:
@@ -108,17 +122,23 @@ def _heading_autopilot(data, basename, display, name):
     return new.figures
 
 
-def plotSIMfrigate(data, basename=None, display=True):
+def plotSIMfrigate(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the heading autopilot of ``SIMfrigate``."""
     return _heading_autopilot(data, basename, display, "Frigate")
 
 
-def plotSIMzeefakkel(data, basename=None, display=True):
+def plotSIMzeefakkel(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the heading autopilot of ``SIMzeefakkel``."""
     return _heading_autopilot(data, basename, display, "Zeefakkel")
 
 
-def plotSIMmariner(data, basename=None, display=True):
+def plotSIMmariner(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the path and the autopilot of ``SIMmariner``."""
     t, x, U0 = data["time"], data["x"], data["U0"]
     u, v = x[:, 0], x[:, 1]
@@ -182,7 +202,9 @@ def plotSIMmariner(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMnavalvessel(data, basename=None, display=True):
+def plotSIMnavalvessel(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the path, speed and heading control of ``SIMnavalvessel``."""
     t, x = data["time"], data["x"]
     with figures(basename, display) as new:
@@ -209,7 +231,9 @@ def plotSIMnavalvessel(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMnorthernClipper(data, basename=None, display=True):
+def plotSIMnorthernClipper(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the dynamic positioning of ``SIMnorthernClipper``."""
     t, nu, eta = data["time"], data["nu"], data["eta"]
     n, n_c, n_max = data["n"], data["n_c"], data["n_max"]
@@ -246,7 +270,9 @@ def plotSIMnorthernClipper(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMtanker(data, basename=None, display=True):
+def plotSIMtanker(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the path, motion and control inputs of ``SIMtanker``."""
     t, x = data["time"], data["x"]
     with figures(basename, display) as new:
@@ -275,7 +301,9 @@ def plotSIMtanker(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMsemisub(data, basename=None, display=True):
+def plotSIMsemisub(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the positions and Euler angles of ``SIMsemisub``."""
     t, eta = data["time"], data["eta"]
     with figures(basename, display) as new:
@@ -312,7 +340,9 @@ def plotSIMsemisub(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMosv(data, basename=None, display=True):
+def plotSIMosv(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the dynamic positioning of ``SIMosv``.
 
     Solid lines are the total motion, dashed lines the low-frequency motion.
@@ -321,7 +351,7 @@ def plotSIMosv(data, basename=None, display=True):
     eta_total, nu_total = data["eta_total"], data["nu_total"]
     n_max, az_max = data["n_max"], np.rad2deg(data["az_max"])
 
-    def motion(axes, lf, total):
+    def motion(axes: Axes, lf: Array, total: Array) -> None:
         axes.plot(t, total, color=BLUE, label="LF + WF")
         axes.plot(t, lf, "--", color=ORANGE, label="LF")
 
