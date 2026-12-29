@@ -48,6 +48,49 @@ def skywalkerX8(
     ``x`` is [v_b, omega_b, p_n, q, Omega_p] (14 states), ``ui`` is
     [elevator, aileron, throttle] and ``v_w_n`` the NED wind velocity. Return
     ``(xdot, air)``. As upstream, ``skywalkerX8()`` returns the parameters.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/UAV/models/skywalkerX8.m``:
+
+    skywalkerX8 Nonlinear 6-DOF model of the Skywalker X8 flying wing.
+
+      P = skywalkerX8() returns the flight-test model parameters.
+      [xdot, air] = skywalkerX8(x, ui, v_w_n, P) evaluates the dynamics.
+
+      x = [u v w p q r xn yn zn eta eps1 eps2 eps3 Omega_p]'
+      The first six states are BODY velocities and angular rates. Attitude
+      uses a scalar-first quaternion rotating BODY vectors into NED. The
+      position [xn yn zn]' is in NED (m), and Omega_p is the propeller speed
+      (rad/s).
+
+      ui = [delta_e delta_a delta_t]' contains the effective elevator and
+      aileron angles (rad) and the applied throttle fraction [0,1]. For
+      right and left elevon angles, delta_e = (right + left)/2 and
+      delta_a = (left - right)/2. Servos and command delays can be modeled
+      upstream of these inputs.
+
+      v_w_n is the wind velocity in NED (m/s, default zero).
+      P is optional. The air output gives NED ground velocity, airspeed,
+      angle of attack, sideslip, and propeller thrust and torque.
+
+      The model is intended for flight near the identified envelope.
+
+    References
+      Løw-Hansen, B., Hann, R., Gryte, K., Johansen, T. A. and Deiler, C. (2025).
+        Modeling and identification of a small fixed-wing UAV using
+        estimated aerodynamic angles. CEAS Aeronautical Journal, 16, 501-523.
+        https://doi.org/10.1007/s13272-025-00816-3
+        The model uses the airframe, propulsion, and aerodynamic data in
+        Tables 1 and 6-8, available under https://creativecommons.org/licenses/by/4.0/.
+
+      Gryte, K., Hann, R., Alam, M., Roháč, J., Johansen, T. A. and
+        Fossen, T. I. (2018). Aerodynamic modeling of the Skywalker X8
+        fixed-wing unmanned aerial vehicle. 2018 International Conference on
+        Unmanned Aircraft Systems (ICUAS), Dallas, TX, USA, pp. 826-835.
+        https://doi.org/10.1109/ICUAS.2018.8453370
+
+    See also SIMskywalkerX8.
     """
     if x is None:
         return _flight_parameters()

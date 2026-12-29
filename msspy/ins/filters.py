@@ -51,7 +51,67 @@ def ins_ahrs(
     y_pos: ArrayLike | None = None,
     y_vel: ArrayLike | None = None,
 ) -> tuple[Array, Array]:
-    """INS with Euler angles from an AHRS, x = [p, v, b_acc]."""
+    """INS with Euler angles from an AHRS, x = [p, v, b_acc].
+
+    MATLAB documentation
+    --------------------
+    From ``INS/functions/ins_ahrs.m``:
+
+    The function implements an error-state (indirect) feedback Kalman filter
+    (ESKF) specifically for Inertial Navigation Systems (INS) that are
+    augmented by an attitude heading reference systems (AHRS) and aided by
+    positional data. Attitude is parameterized using the 3-parameter Euler
+    angle representation, which is singular for theta = +- 90 deg.
+
+    Usage scenarios are detailed in SIMaidedINSeuler, demonstrating the
+    implementation of the Kalman filter loop using the corrector-predictor
+    representation:
+
+      - With new slow position measurements:
+          [x_ins,P_prd] = ins_ahrs(...
+              x_ins, P_prd, mu, h, Qd, Rd, f_imu, y_ahrs, y_pos)
+          [x_ins,P_prd] = ins_ahrs(...
+              x_ins, P_prd, mu, h, Qd, Rd, f_imu, y_ahrs, y_pos, y_vel)
+
+      - Without new position measurements (no aiding):
+          [x_ins,P_prd] = ins_ahrs(x_ins,P_prd,mu,h,Qd,Rd,f_imu,y_ahrs)
+
+    This function models the INS errors in a 9-dimensional state space,
+    including position, velocity, biases, and attitude errors:
+
+      delta_x[k+1] = f(delta_x[k], u[k], w[k])
+        delta_y[k] = h(delta_x[k], u[k]) + varepsilon[k]
+
+    Inputs:
+      x_ins[k] : INS state vector at step k, includes position, velocity, and
+                 accelerometer biases.
+      P_prd[k] : 9x9 covariance matrix of the prediction step.
+      mu       : Latitude in radians, used to calculate Earth's gravity vector.
+      h        : Sampling time in seconds.
+      Qd, Rd   : Process and measurement noise covariance matrices for the ESKF.
+      T_acc    : Acceleration bias time constant in seconds.
+      f_imu[k] : Specific force measurements from the IMU.
+      w_imu[k] : Angular rate measurements from the IMU.
+      y_ahrs[k]: Attitude measurements (roll, pitch, yaw) from the AHRS.
+      y_pos[k] : Slow position measurements aids the filter.
+      y_vel[k] : (Optionally) Slow velocity measurements aids the filter.
+
+    Outputs:
+      x_ins[k+1] : Updated INS state vector after propagation.
+      P_prd[k+1] : Updated prediction covariance matrix after propagation.
+
+    References:
+      T. I. Fossen (2027). "Handbook of Marine Craft Hydrodynamics and Motion
+      Control," 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2020-03-21
+    Revisions:
+      2026-06-14: Formulate the observer as 9-state estimator.
+      2026-11-06: The nominal bias decays with the time constant of the error
+                  model, b[k+1] = exp(-h/T) * b[k]; it was held between
+                  corrections.
+    """
     _check_aiding(y_pos, y_vel)
     x_ins, P_prd = _column(x_ins), np.array(P_prd, dtype=float)
     p, v, b_acc = x_ins[:3], x_ins[3:6], x_ins[6:9]
@@ -98,6 +158,87 @@ def ins_euler(
 
     ``imu_meas`` is [f_imu, w_imu] and ``y_psi`` the compass heading. As
     upstream, the heading is only used together with a position measurement.
+
+    MATLAB documentation
+    --------------------
+    From ``INS/functions/ins_euler.m``:
+
+    The function implements an error-state (indirect) feedback Kalman filter
+    (ESKF) for an Inertial Navigation System (INS) aided by compass and
+    position measurements. Velocity aiding is optional.
+
+    Attitude is parameterized using the three-parameter Euler-angle
+    representation, which is singular for theta = +/- 90 deg. To avoid this
+    singularity, use quaternions; see ins_mekf or ins_mekf_psi.
+
+    Usage scenarios are detailed in SIMaidedINSeuler demonstrating the
+    corrector-predictor implementation:
+
+      - With new position measurements:
+          [x_ins,P_prd] = ins_euler( ...
+              x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, ...
+              imu_meas, y_psi, y_pos)
+
+      - With new position and velocity measurements:
+          [x_ins,P_prd] = ins_euler( ...
+              x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, ...
+              imu_meas, y_psi, y_pos, y_vel)
+
+      - Without new position or velocity measurements:
+          [x_ins,P_prd] = ins_euler( ...
+              x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, ...
+              imu_meas, y_psi)
+
+    The 15-dimensional error-state vector is
+
+      delta_x = [delta_p; delta_v; delta_b_acc;
+                 delta_theta; delta_b_ars]
+
+    with discrete-time model
+
+      delta_x[k+1] = f(delta_x[k], u[k], w[k])
+        delta_y[k] = h(delta_x[k], u[k]) + varepsilon[k].
+
+    Inputs:
+      x_ins[k]    : 15-element INS state vector containing position, velocity,
+                    accelerometer bias, Euler angles, and ARS bias.
+      P_prd[k]    : 15x15 predicted error covariance matrix.
+      mu          : Latitude in radians, used to calculate the gravity vector.
+      h           : Sampling time in seconds.
+      Qd          : Process-noise covariance matrix.
+      Rd          : Measurement-noise covariance matrix.
+      T_acc       : Acceleration bias time constant in seconds.
+      T_ars       : Angular rate bias time constant in seconds.
+      imu_meas[k] : Six-element vector containing [f_imu; w_imu].
+                    [fx, fy, fz, wx, wy, wz]. More specific, f_imu[k] is a 3x1
+                     vector representing the IMU specific force measurements and
+                     w_imu[k] is a 3x1 vector representing the IMU angular rate
+                     measurements. The IMU axes are assumed to be oriented
+                     forward-starboard-down.
+      y_psi[k]    : Compass heading measurement.
+      y_pos[k]    : Position measurement expressed in NED.
+      y_vel[k]    : Optional velocity measurement expressed in NED.
+
+    Outputs:
+      x_ins[k+1]  : Updated and propagated INS state vector.
+      P_prd[k+1]  : Predicted error covariance matrix.
+
+    References:
+      T. I. Fossen (2027). "Handbook of Marine Craft Hydrodynamics and Motion
+      Control," 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2021-01-14
+    Revisions:
+      2021-12-21: Improved numerical accuracy by replacing Euler's method
+                  with constant-acceleration INS PVA propagation.
+      2024-07-10: Improved numerical accuracy by replacing Euler's method
+                  with RK4 in the INS attitude dynamics.
+      2026-07-15: Added consistent additive Euler-angle error dynamics and
+                  reference-vector measurement Jacobian.
+      2026-11-06: The nominal bias decays with the time constant of the error
+                  model, b[k+1] = exp(-h/T) * b[k]; it was held between
+                  corrections.
     """
     _check_aiding(y_pos, y_vel)
     x_ins, P_prd = _column(x_ins), np.array(P_prd, dtype=float)
@@ -187,6 +328,58 @@ class ins_heave:
 
     As upstream, the model matrices are computed from the ``h``, ``T_acc`` and
     ``mu`` of the first call. Create a new object to change them.
+
+    MATLAB documentation
+    --------------------
+    From ``INS/functions/ins_heave.m``:
+
+    The function implements an error-state (indirect) feedback Kalman filter
+    (ESKF) in heave. The Inertial Navigation System (INS) is aided by pressure
+    measurements:
+
+      p = p_0 + rho * g * z
+
+    Usage scenarios are detailed in SIMaidedINSheave, demonstrating
+    the implementation of the Kalman filter loop using the corrector-predictor
+    representation:
+
+      - With a new pressure measurement:
+          [x_ins,P_prd] = ins_heave( ...
+              x_ins, P_prd, h, Qd, Rd, T_acc, mu, rho, f_imu, phi, theta, p_0, p)
+
+      - Without a new pressure measurement:
+          [x_ins,P_prd] = ins_heave( ...
+              x_ins, P_prd, h, Qd, Rd, T_acc, mu, rho, f_imu, phi, theta)
+
+    This function models the INS errors in heave, including the down position,
+    down velocity, and acceleration bias errors:
+
+      delta_x[k+1] = f(delta_x[k], u[k], w[k])
+        delta_y[k] = h(delta_x[k], u[k]) + varepsilon[k]
+
+    Inputs:
+      x_ins[k]   : 3x1 INS state vector at step k, includes down position, down
+                   velocity, and accelerometer biases
+      P_prd[k]   : 3x3 covariance matrix of the prediction step.
+      h          : Sampling time in seconds
+      Qd, Rd     : Process and measurement noise covariance matrices
+      T_acc      : Acceleration bias time constant in seconds.
+      mu         : Latitude in radians, used to calculate the gravity vector
+      rho        : Water density in kg/m^3
+      f_imu[k]   : 3 x 1 IMU acceleration in the body frame
+      phi[k]     : Roll angle from AHRS in radians
+      theta[k]   : Pitch angle from AHRS in radians
+      p_0        : Air pressure at the surface in Pa
+      p[k]       : Measured pressure in Pa (aiding measurement)
+
+    Outputs:
+      x_ins[k+1] : Updated and propagated 3x1 INS state vector.
+      P_prd[k+1] : Predicted 3x3 error covariance matrix.
+
+    Revisions:
+      2026-11-06: The nominal bias decays with the time constant of the error
+                  model, b[k+1] = exp(-h/T_acc) * b[k]; it was held between
+                  corrections.
     """
 
     def __init__(self) -> None:
@@ -382,6 +575,86 @@ def ins_mekf(
     dictionary with the fields of the MATLAB structure: ``applicationFlag``,
     ``pseudoFlag`` and the covariances. It is not changed. With ``pseudoFlag``,
     ``Qd`` is 13x13: the last element is the depth integrator noise.
+
+    MATLAB documentation
+    --------------------
+    From ``INS/functions/ins_mekf.m``:
+
+    The function implements an error-state (indirect) feedback Kalman filter
+    (ESKF) specifically for Inertial Navigation Systems (INS) that are aided
+    by magnetometer and positional data. Attitude is parameterized using the
+    4-parameter unit quaternion representation and the Gibbs vector in the
+    Multiplicative Error State Kalman Filter (MEKF) formulation, thus avoiding
+    gimbal lock.
+
+    Usage scenarios are detailed in SIMaidedINSquat.m demonstrating the
+    implementation of the Kalman filter loop using the corrector-predictor
+    representation:
+
+      - With new slow position measurements:
+         [x_ins,P_prd] = ins_mekf(...
+            x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, imu_meas, m_ref, y_pos)
+         [x_ins,P_prd] = ins_mekf(...
+            x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, imu_meas, m_ref, y_pos, y_vel)
+
+      - Without new position measurements (no aiding):
+         [x_ins,P_prd] = ins_mekf(...
+            x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, imu_meas, m_ref)
+
+    This function models the INS errors in a 15-dimensional state space,
+    including position, velocity, biases, and attitude errors:
+
+      delta_x[k+1] = f(delta_x[k], u[k], w[k])
+        delta_y[k] = h(delta_x[k], u[k]) + varepsilon[k]
+
+    Inputs:
+      x_ins[k] : INS state vector at step k, includes position, velocity,
+                 accelerometer biases, attitude (quaternion), and gyro biases.
+                 The 17th nominal INS state is the optional sea-level integral.
+      P_prd[k] : 15x15 prediction covariance (16x16 with sea-level aiding).
+      mu       : Latitude in radians, used to calculate Earth's gravity vector.
+      h        : Sampling time in seconds.
+      Qd, Rd   : Process and measurement noise covariance matrices for the
+                 Kalman filter. With Rd.pseudoFlag enabled, Qd is 13x13 and
+                 its last entry on the diagonal is the variance of the
+                 per-step integral disturbance. Rd.pseudoMeasSeaLevel is
+                 the measurement variance of the zero integral observation.
+      T_acc    : Acceleration bias time constant in seconds.
+      T_ars    : Angular rate bias time constant in seconds.
+     imu_meas[k] = [f_imu', w_imu', m_imu'] is 1x9 vector with components
+                  [fx, fy, fz, wx, wy, wz, mx, my, mz]. More specific,
+                  f_imu[k] is a 3x1 vector representing the IMU specific force
+                  measurements, w_imu[k] is a 3x1 vector representing the IMU
+                  angular velocity measurements, and m_imu[k] is a 3x1 vector
+                  representing the IMU magnetic field measurements. The IMU
+                  axes are assumed to be oriented forward-starboard-down.
+      m_ref    : Magnetometer NED reference vector
+                 (m_ref = Rzyx'*m_imu can be computed for phi = theta = psi = 0)
+      y_pos[k] : Slow position measurement aiding the filter.
+      y_vel[k] : Optional slow velocity measurement aiding the filter.
+      y_vel[k] : (Optionally) Slow velocity measurements aids the filter.
+
+    Outputs:
+      x_ins[k+1] - Updated INS state vector after propagation.
+      P_prd[k+1] - Updated prediction covariance matrix after propagation.
+
+    References:
+      T. I. Fossen (2027). "Handbook of Marine Craft Hydrodynamics and Motion
+      Control," 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2020-04-26
+    Revisions:
+      2020-11-29 : Bug fix - removed magnetometer projection algorithms.
+      2021-12-13 : Improved numerical accuracy by replacing Euler's method
+                   with exact discretization in the INS state propagation.
+      2024-09-09 : Redesign for slower magnetometer measurements
+      2025-11-19 : Add new aiding methods/measurements options
+      2026-11-06: The nominal bias decays with the time constant of the error
+                  model, b[k+1] = exp(-h/T) * b[k]; it was held between
+                  corrections.
+      2026-11-12: Propagate the sea-level integral and its covariance with
+                  the down-position error coupled to the integral error.
     """
     imu = _column(imu_meas)
 
@@ -419,7 +692,83 @@ def ins_mekf_psi(
     y_pos: ArrayLike | None = None,
     y_vel: ArrayLike | None = None,
 ) -> tuple[Array, Array]:
-    """Quaternion INS with compass heading; see ``ins_mekf``."""
+    """Quaternion INS with compass heading; see ``ins_mekf``.
+
+    MATLAB documentation
+    --------------------
+    From ``INS/functions/ins_mekf_psi.m``:
+
+    The function implements an error-state (indirect) feedback Kalman filter
+    (ESKF) specifically for Inertial Navigation Systems (INS) that are
+    aided by compass and positional data. Attitude is parameterized using the
+    4-parameter unit quaternion representation and the Gibbs vector in the
+    Multiplicative Error State Kalman Filter (MEKF) formulation, thus avoiding
+    gimbal lock.
+
+    Usage scenarios are detailed in SIMaidedINSquat.m demonstrating the
+    implementation of the Kalman filter loop using the corrector-predictor
+    representation:
+
+      - With new slow position measurements:
+          [x_ins,P_prd] = ins_mekf_psi(...
+             x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, f_imu, w_imu, y_psi, y_pos)
+          [x_ins,P_prd] = ins_mekf_psi(...
+             x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, f_imu, w_imu, y_psi, y_pos,
+             y_vel)
+
+      - % Without new position measurements:
+          [x_ins,P_prd] = ins_mekf_psi(...
+             x_ins, P_prd, mu, h, Qd, Rd, T_acc, T_ars, f_imu, w_imu, y_psi)
+
+    This function models the INS errors in a 15-dimensional state space,
+    including position, velocity, biases, and attitude errors:
+
+      delta_x[k+1] = f(delta_x[k], u[k], w[k])
+        delta_y[k] = h(delta_x[k], u[k]) + varepsilon[k]
+
+    Inputs:
+      x_ins[k] : INS state vector at step k, includes position, velocity,
+                 accelerometer biases, attitude (quaternion), and gyro biases.
+                 The 17th nominal INS state is the optional sea-level integral.
+      P_prd[k] : 15x15 prediction covariance (16x16 with sea-level aiding).
+      mu       : Latitude in radians, used to calculate Earth's gravity vector.
+      h        : Sampling time in seconds.
+      Qd, Rd   : Process and measurement noise covariance matrices for the
+                 Kalman filter. With Rd.pseudoFlag enabled, Qd is 13x13 and
+                 its last entry on the diagonal is the variance of the
+                 per-step integral disturbance. Rd.pseudoMeasSeaLevel is
+                 the measurement variance of the zero integral observation.
+      T_acc    : Acceleration bias time constant in seconds.
+      T_ars    : Angular rate bias time constant in seconds.
+      f_imu[k] : High-rate IMU specific force measurements.
+      w_imu[k] : High-rate IMU angular rate measurements.
+      y_psi[k] : Compass measurement (yaw angle).
+      y_pos[k] : Slow position measurements aids the filter.
+      y_vel[k] : (Optionally) Slow velocity measurements aids the filter.
+
+    Outputs:
+      x_ins[k+1] - Updated INS state vector after propagation.
+      P_prd[k+1] - Updated prediction covariance matrix after propagation.
+
+    References:
+      T. I. Fossen (2027). "Handbook of Marine Craft Hydrodynamics and Motion
+      Control," 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date: 2020-04-26
+    Revisions:
+      2021-12-21: Improved numerical accuracy by replacing Euler's method
+                  with exact discretization in the INS state propagation.
+      2022-08-30: Use atan2 instead of atan to avoid jumps in the formula:
+                  eps_psi = ssa( y_psi - atan2(u_y, u_x) );
+      2024-09-09 : Redesign for slower compass measurements
+      2025-11-19 : Add new aiding methods/measurements options
+      2026-11-06: The nominal bias decays with the time constant of the error
+                  model, b[k+1] = exp(-h/T) * b[k]; it was held between
+                  corrections.
+      2026-11-12: Propagate the sea-level integral and its covariance with
+                  the down-position error coupled to the integral error.
+    """
 
     def attitude(Rq: Array, f_gravity: Array) -> list[tuple]:
         sensors = []

@@ -73,6 +73,37 @@ def hydroVesselConfig(matFile: str | Path, useGenericDefaults: bool = False) -> 
     It holds the simulation, environment, controller and damping settings. Set
     ``useGenericDefaults`` for a vessel file without a preset. Edit the returned
     dictionary to change a setting.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/hydroVesselConfig.m``:
+
+    cfg = hydroVesselConfig(matFile,useGenericDefaults) returns default
+    simulation, environment, controller, and damping parameters for the file
+    matFile. Common defaults are defined first and vessel-specific values are
+    applied afterwards. Damping inputs are loaded from vessel.powerBased in
+    the MAT-file for both Capytaine and WAMIT vessels.
+
+    Input:
+      matFile: Vessel data filename, for example 'supply.mat'
+      useGenericDefaults: Optional logical flag for a custom MAT-file. When
+                         true, generic defaults are used instead
+                         of a named vessel preset.
+
+    Output:
+      cfg: Configuration structure used by SIMhydroVessel
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-04
+    Revisions:
+      2026-10-04 Made heading autopilot the default except for the supply
+                 vessel and semisubmersible, which use DP control.
+      2026-10-05 Use vessel.powerBased as the default source for Capytaine
+                 linear damping inputs; retain commented per-vessel overrides.
+      2026-10-07 Added generic editable defaults for custom vessel MAT-files.
+      2026-10-09 Use initial JONSWAP parameters within the recommended range.
+      2026-10-28 Read JSON-backed damping, including nonlinear multipliers,
+                 from the MAT-file for both Capytaine and WAMIT vessels.
     """
     if useGenericDefaults not in (0, 1):
         raise ValueError("useGenericDefaults must be a logical scalar")

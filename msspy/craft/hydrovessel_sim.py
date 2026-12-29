@@ -41,6 +41,32 @@ def SIMhydroVessel(
 
     Fields: ``time``, ``eta``, ``nu``, ``tau``, ``tau_wave1``, ``tau_wave2`` and
     ``waveElevation``, and the ``environment`` and ``vessel`` used.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SIMhydroVessel.m``:
+
+    The function simulates a selected WAMIT or Capytaine vessel model using
+    power-based constant hydrodynamic matrices, 1st-order force RAOs, and
+    second-order mean wave-drift coefficients. The
+    control system can be chosen as a nonlinear MIMO PID controller for DP or a
+    heading autopilot for transit. Vessel-specific defaults are defined by
+    hydroVesselConfig.m and can be edited in the setup window between runs.
+    waveForceRAO accumulates signed encounter phase during changes in speed
+    and heading, consistent with Fossen (2027), Chapter 10.
+    Preliminary simulations use the hydrodynamic reference as their CO:
+    CG for MSS-Capytaine and the waterline for WAMIT.
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-04
+    Revisions:
+      2026-10-26: Accumulate signed encounter phase in waveForceRAO during
+                  maneuvering, consistent with Chapter 10.
+      2026-11-14: Add second-order mean wave-drift loads.
     """
     if not isinstance(cfg, Mapping):
         cfg = hydroVesselConfig(cfg)

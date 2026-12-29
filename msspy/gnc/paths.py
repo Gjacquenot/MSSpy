@@ -56,7 +56,55 @@ class HermitePath(NamedTuple):
 
 
 def hermiteSpline(wpt: Waypoints, Umax: float, h: float) -> HermitePath:
-    """Cubic Hermite path through the waypoints, sampled for speed ``Umax``."""
+    """Cubic Hermite path through the waypoints, sampled for speed ``Umax``.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/hermiteSpline.m``:
+
+    hermiteSpline computes paths and path tangents using Hermite spline
+    interpolation with chord-length parameterization. Interior tangents bisect
+    the incoming and outgoing segment directions, giving a shared nonzero
+    derivative through corners, including axis-aligned right-angle turns.
+    Endpoint tangents follow the first and last segments. Consecutive duplicate
+    waypoints and exact direction reversals are not supported.
+    The function calculates a path through the waypoints, estimating the
+    number of intervals (moving horizon) needed
+    to find the crosstrack error for a vehicle moving at speed Umax. It
+    provides the path variables, the x and y coordinates along the path,
+    their derivatives, and the angle of the path tangent relative to North.
+
+    Inputs:
+      wpt    - A struct containing fields `pos.x` and `pos.y` that are vectors
+               of x and y coordinates of waypoints.
+      Umax   - Maximum speed along the path (m/s).
+      h      - Sampling interval for calculating path intervals (s).
+
+    Outputs:
+      w_path  - A vector of path parameter values.
+      x_path  - X coordinates evaluated along the path (North).
+      y_path  - Y coordinates evaluated along the path (East).
+      dx_path - Derivatives of x coordinates along the path.
+      dy_path - Derivatives of y coordinates along the path.
+      pi_h    - Path tangent angles along the path relative to North (radians).
+      pp_x    - Piecewise polynomial for x coordinates.
+      pp_y    - Piecewise polynomial for y coordinates.
+      N_forward - Number of intervals corresponding to a horizon of 1 second,
+                  calculated based on maximum speed and path interval length.
+      kappa   - Curvature along the path.
+
+    Example:
+      wpt.pos.x = [0, 100, 200];
+      wpt.pos.y = [0, 50, 100];
+      [w_path, x_path, y_path, dx_path, dy_path, pi_h, pp_x, pp_y, N_forward] =
+          hermiteSpline(wpt, 5, 0.1);
+
+    Original author: Thor I. Fossen
+    Date:      2024-04-21
+    Revisions:
+      2024-06-22 Replaced pchip with makima.
+      2026-10-18 Replaced coordinate-wise MAKIMA with shared Hermite tangents.
+    """
     for name, value in (("Umax", Umax), ("h", h)):
         if not (np.isfinite(value) and value > 0):
             raise ValueError(f"{name} must be a positive, finite scalar")
@@ -115,6 +163,73 @@ class ALOSpsiHermite:
     """Adaptive LOS guidance along a sampled Hermite path.
 
     Create a new object to reset the estimate (MATLAB's ``clear``).
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/ALOSpsiHermite.m``:
+
+    ALOSpsiHermite computes the line-of-sight (LOS) angle for path
+    following in a cubic Hermite spline path through a 2xn table of waypoints.
+    This function determines the desired course angle (chi_ref) or yaw angle
+    (psi_ref) using LOS guidance law.
+
+    When gamma_h is omitted as a function argument, the desired course angle,
+    chi_ref, is returned. If gamma_h is provided, the desired yaw angle,
+    psi_ref,is computed based on adaptive LOS guidance.
+
+    Usage:
+      [chi_d, idx_start, y_e] = ALOSpsiHermite(w_path, x_path, y_path,
+         dx_path, dy_path, pi_h, x, y, h, Delta_h, pp_x, pp_y, idx_start,
+         N_horizon)
+
+      [psi_d, idx_start, y_e] = ALOSpsiHermite(w_path, x_path, y_path,
+         dx_path, dy_path, pi_h, x, y, h, Delta_h, pp_x, pp_y, idx_start,
+         N_horizon, gamma_h)
+
+    Inputs:
+      w_path, x_path, y_path - Waypoints and their corresponding Hermite
+                               spline coordinates on the path.
+      dx_path, dy_path       - Derivatives of the x and y coordinates.
+      pi_h                   - Path-tangential angle with respect to
+                               North (rad).
+      x, y                   - Current vehicle position coordinates (m).
+      h                      - Sampling time (s).
+      Delta_h                - Look-ahead distance (m).
+      pp_x, pp_y             - Piecewise polynomial structures for x and y
+                               coordinates.
+      idx_start              - Starting index for the moving horizon.
+      N_horizon              - Number of intervals within the horizon
+                               (typically 1s).
+      gamma_h (optional)     - Positive adaptive gain constant for yaw angle
+                               adjustment.
+
+    Outputs:
+      LOSangle               - Desired course angle chi_d or yaw angle
+                               psi_d (rad).
+      idx_start              - Updated start index of the moving horizon.
+      y_e                    - Cross-track error expressed in the path-
+                               tangential frame (m).
+
+    The function utilizes LOS and ALOS guidance laws:
+      chi_ref[k] = pi_h - atan(y_e[k] / Delta_h)
+      psi_ref[k] = pi_h - beta_hat[k] - atan(y_e[k] / Delta_h)
+      beta_hat[k+1] = beta_hat[k] + h * gamma_h * Delta_h * ...
+                      y_e[k] / sqrt(Delta_h^2 + y_e[k]^2)
+
+    Examples of use include autonomous vehicle path following and dynamic
+    positioning systems in marine and aerial vehicles.
+
+    References:
+      T. I Fossen (2023). An Adaptive Line-of-Sight (ALOS) Guidance Law
+      for Path Following of Aircraft and Marine Craft. IEEE Transactions on
+      Control Systems Technology 31(6),2887-2894.
+      https://doi.org/10.1109/TCST.2023.3259819
+
+    Original author: Thor I. Fossen
+    Date:      2024-04-21
+    Revisions:
+      2026-11-06: y_e is the perpendicular distance to the path tangent at the
+                  nearest sample, not the distance to the nearest sample.
     """
 
     def __init__(self) -> None:
@@ -175,7 +290,83 @@ def projectToPath(
     k_old: int,
     dsFwd: float,
 ) -> PathProjection:
-    """Project (x, y) onto the sampled path, searching near segment ``k_old``."""
+    """Project (x, y) onto the sampled path, searching near segment ``k_old``.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/projectToPath.m``:
+
+    projectToPath computes the orthogonal projection of a vehicle position
+    onto a sampled 2-D path. The path is represented by discrete North-East
+    coordinates and the corresponding path tangent angle at each sample.
+
+    The search is local: only the current segment index k_old and a limited
+    number of forward samples dsFwd are searched. This prevents the
+    projection from jumping to a distant part of the path when the path
+    crosses itself or loops.
+
+    Inputs:
+      w_path   : Path parameter vector (e.g. sample index or arc-length-like
+                 parameter) corresponding to x_path and y_path.
+
+      x_path   : North coordinates of the sampled path points.
+
+      y_path   : East coordinates of the sampled path points.
+
+      x, y     : Vehicle position in North-East coordinates:
+                     x = North position (m)
+                     y = East position  (m)
+
+      pi_h     : Path tangent angle at each sampled path point (rad),
+                 measured relative to North:
+                     pi_h = atan2(dy_path, dx_path)
+
+      k_old    : Previous projection segment index. The search starts near
+                 this segment to ensure continuity of the projection.
+
+      dsFwd    : Number of forward path samples to search when computing the
+                 minimum cross-track distance.
+
+    Output:
+      proj     : Struct containing the local path projection information:
+
+         proj.k
+              Segment index k such that the projection lies on the segment
+              between samples k and k+1.
+
+         proj.mu
+              Local interpolation parameter on the segment:
+                  mu = 0   -> projection at sample k
+                  mu = 1   -> projection at sample k+1
+
+         proj.s
+              Interpolated path parameter at the projected point.
+
+         proj.xp, proj.yp
+              North-East coordinates of the projected point on the path (m).
+
+         proj.pi
+              Path tangent angle at the projected point (rad).
+
+         proj.ex
+              Along-track error (m), positive in the path tangent direction.
+
+         proj.ey
+              Signed cross-track error (m), positive to the left of the path
+              tangent direction.
+
+         proj.dist2
+              Squared Euclidean distance from the vehicle position to the
+              projected point:
+
+                  dist2 = ex^2 + ey^2
+
+    Example:
+      proj = projectToPath(w_path, x_path, y_path, xN, yE, pi_h, k_old, 200);
+
+    Original author: Thor I. Fossen
+    Date:      2026-03-30
+    """
     ps, px, py, ppi = (
         np.asarray(v, dtype=float).ravel() for v in (w_path, x_path, y_path, pi_h)
     )
@@ -229,7 +420,58 @@ class HybridPath(NamedTuple):
 
 
 def hybridPath(WP: ArrayLike, r: int, lambda_: float) -> HybridPath:
-    """Hybrid path of order 2r+1 through the (N+1, 2) waypoint array ``WP``."""
+    """Hybrid path of order 2r+1 through the (N+1, 2) waypoint array ``WP``.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/hybridPath.m``:
+
+    path = hybridPath(WP,r,lambda,PlotFlag)
+
+    Function that generates the coefficients for subpaths between given waypoints.
+    Each subpath is parametrized by t in [0,1), and smoothly connected at the waypoints.
+    This
+    then correspond to a hybrid parametrized path, where Index i identifies the subpath,
+    and
+    the parameter t in [0,1) identifies the location along the subpath. The path and its
+    derivatives up to r = (Order-1)/2 are guaranteed to be continuous at the waypoints.
+
+    Input data:
+       WP         - A matrix of waypoints, with the x-coordinates in the 1st column
+                    and y-coordinates in the 2nd column.
+       r          - Order of derivatives with continuity at the waypoints.
+       lambda     - Constant that tunes the curvature at the intermediate waypoints.
+       PlotHandle - Figure number for plotting the path; Empty: No plot.
+
+    Output data:
+       path       - A Matlab data structure with the following fields:
+                   .NumSubpaths: Number of subpaths.
+                   .Order: Order of polynomials (=2*ord+1).
+                   .WP: x- and y-coordinates of waypoints.
+                   .LinSys: Liner set of equations Ax=b to solve the subpaths:
+                      .A:     Common A matrix for both x- and y-coefficients.
+                      .bx:    Cell structure that contains the b-vector for each subpath
+                      for the x-coordinates.
+                      .by:    Cell structure that contains the b-vector for each subpath
+                      for the y-coordinates.
+                   .coeff: Coefficients for the subpaths:
+                      .a:     Cell structure that contains the a-coefficients for the
+                      x-coordinates.
+                      .b:     Cell structure that contains the b-coefficients for the
+                      y-coordinates.
+                      .a_der: Cell structure that contains the a-coefficients for the
+                      derivatives
+                              for the x-coordinates of the path up to the polynomial
+                              order.
+                      .b_der: Cell structure that contains the b-coefficients for the
+                      derivatives
+                              for the y-coordinates of the path up to the polynomial
+                              order.
+
+       Original author: Roger Skjetne
+       Date created:  2014-02-10  Roger Skjetne.
+       Revised:
+    """
     WP = np.asarray(WP, dtype=float)
     order = 2 * r + 1
     N = WP.shape[0] - 1
@@ -267,7 +509,60 @@ def hybridPath(WP: ArrayLike, r: int, lambda_: float) -> HybridPath:
 
 
 def getPathSignals(path: HybridPath, s: float) -> tuple[Array, list[Array]]:
-    """Return ``(pd, pd_der)``: position and derivatives at path parameter ``s``."""
+    """Return ``(pd, pd_der)``: position and derivatives at path parameter ``s``.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/getPathSignals.m``:
+
+    pathSignals = getPathSignals(path,s) generates the coefficients for
+    subpaths between given waypoints. Each subpath is parametrized by t in
+    [0,1), and smoothly connected at the waypoints. This corresponds to a
+    hybrid parametrized path, where Index i identifies the subpath, and the
+    parameter t in [0,1)identifies the location along the subpath.
+
+    Input data:
+     path         - A Matlab data structure with the following fields:
+                   .NumSubpaths: Number of subpaths.
+                   .Order: Order of polynomials.
+                   .WP: x- and y-coordinates of waypoints.
+                   .LinSys: Liner set of equations Ax=b to solve the subpaths:
+                      .A:     Common A matrix for both x- and y-coefficients.
+                      .bx:    Cell structure that contains the b-vector for
+                              each subpath for the x-coordinates.
+                      .by:    Cell structure that contains the b-vector for
+                              each subpath for the y-coordinates.
+                   .coeff: Coefficients for the subpaths:
+                      .a:     Cell structure that contains the a-coefficients
+                              for the x-coordinates.
+                      .b:     Cell structure that contains the b-coefficients
+                              for the y-coordinates.
+                      .a_der: Cell structure that contains the a-coefficients
+                              for the derivatives
+                              for the x-coordinates of the path.
+                      .b_der: Cell structure that contains the b-coefficients
+                              for the derivatives for the y-coordinates of
+                              the path.
+                  - Scalar path variable in interval [0,N).
+
+    Output data:
+     pathSignals  - A Matlab data structure with the following fields:
+                   .pd:     Location (xd,yd) along the path corresponding to
+                            the value s.
+                   .pd_der: Value of path derivatives at (xd,yd)
+                            corresponding to s. This contains a cell for each
+                            derivative vector up to the polynomial order of
+                            the path basis functions, i.e.,
+                            pathSignals.pd_der{1} contains 1st derivatives,
+                            pathSignals.pd_der{2} the 2nd derivatives, and so on.
+                            Note that the path derivatives are guaranteed to
+                            be continuous at the waypoints only for
+                            derivatives up to r = (Order-1)/2.
+
+       Original author: Roger Skjetne
+       Date created:  2014-02-10  Roger Skjetne
+       Revised:
+    """
     if s < 0:
         s = 0.0
     elif s >= path.NumSubpaths:
@@ -336,6 +631,34 @@ def order3(
 
     The end conditions are velocities when ``mode`` is 1, else accelerations.
     Unlike upstream there is no ``drawmode`` argument.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/order3.m``:
+
+    [table, pathlength] = ORDER3(x_vector,y_vector, drawmode, mode, xstart, xfinal,
+    ystart, yfinal)
+
+    Path generation using cubic polynomials.
+
+    This version uses the cubic spline method to create a third-order polynomial going
+    through
+    all the waypoints. All calculations are made offline, and the coefficients are
+    returned in
+    table-form. The variable is theta, and it is increased with one between each
+    waypoint.
+
+    Usage:
+    [table, pathlength] = order3([0 200 400 700 1000],[0 600 500 400 1200],1,1,0,0,0,0)
+
+    Original author: Jørgen Corneliussen
+    Date:     20 November 2002
+    Revisions: 2026-11-02 : The waypoint inserted for two waypoints is the midpoint
+               (x1+x2)/2 and (y1+y2)/2; it was the half difference (x2-x1)/2, which is
+               the midpoint only when the first waypoint is the origin.
+               2026-11-06 : Solve A*x = y with the backslash operator. In an
+               80-piece test, the maximum knot error decreased from 4.4e-5 m
+               to 3e-9 m.
     """
     x, y = _with_midpoint(x_vector, y_vector)
     N = x.size - 1
@@ -385,6 +708,29 @@ def order5(
 
     ``constraint`` limits the slope changes between legs. Unlike upstream there
     is no ``drawmode`` argument.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/order5.m``:
+
+    [table, pathlength] = ORDER5(drawmode, constraint, x_vector,y_vector)
+    Path generation using 5th order polynomials.
+
+    This version uses a fifth-order polynomial and makes the second
+    derivatives in each waypoint start and end in zero. The calculations are
+    done offline, and the coefficients are returned in table-form.
+
+    Usage:
+    [table, pathlength] = order5(1, 0, [0 200 400 700 1000],[0 600 500 400 1200])
+
+    Original author: Jørgen Corneliussen
+    Date:         20 Nov 2002
+    Revisions: 2026-11-02 : The waypoint inserted for two waypoints is the midpoint
+               (x1+x2)/2 and (y1+y2)/2; it was the half difference (x2-x1)/2, which is
+               the midpoint only when the first waypoint is the origin.
+               2026-11-06 : The constraint limits the size of a derivative and keeps
+               its sign; it replaced the derivative by +3 times the previous one,
+               which reversed the direction at a waypoint where the path turns back.
     """
     x, y = _with_midpoint(x_vector, y_vector)
     N = x.size - 1

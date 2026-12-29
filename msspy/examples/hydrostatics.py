@@ -17,6 +17,23 @@ def exAUVHydrostatics(phi: float, theta: float) -> dict:
     """Restoring forces of a spheroidal AUV at roll ``phi`` and pitch ``theta``.
 
     MATLAB prompts for the two angles.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exAUVHydrostatics.m``:
+
+    exAUVhydrostatics calculates various AUV parameters including dimensions,
+    physical properties, center of gravity (CG), center of buoyancy (CB),
+    moments of inertia, metacentric heights, and the g vector based on
+    Fossen (2027, Chapter 4.1).
+
+    References:
+         T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+              Motion Control. 3rd Edition, Wiley. URL: www.fossen.biz/wiley
+
+    Original author: Thor I. Fossen
+    Date:      2024-07-22
+    Revisions:
     """
     L_auv, D_auv = 1.6, 0.19
     constant = mssConstants()
@@ -38,7 +55,25 @@ def exAUVHydrostatics(phi: float, theta: float) -> dict:
 
 
 def exShipHydrostatics() -> dict:
-    """Metacentric heights and restoring matrix of a ship from its dimensions."""
+    """Metacentric heights and restoring matrix of a ship from its dimensions.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exShipHydrostatics.m``:
+
+    This script calculates various ship parameters including dimensions,
+    physical properties, center of gravity (CG), center of buoyancy (CB),
+    moments of inertia, metacentric heights, and the G matrix based on
+    Fossen (2027, Chapter 4.2).
+
+    References:
+         T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+              Motion Control. 3rd. Edition, Wiley. URL: www.fossen.biz/wiley
+
+    Original author: Thor I. Fossen
+    Date:      2024-07-22
+    Revisions:
+    """
     L, B, T = 92.0, 21.0, 6.0
     rho = mssConstants().rho_water
     Cb = 0.75
@@ -68,7 +103,25 @@ def exShipHydrostatics() -> dict:
 
 
 def exBoxShapedShip() -> dict:
-    """Metacentric height, heave and roll periods of a box-shaped ship."""
+    """Metacentric height, heave and roll periods of a box-shaped ship.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exBoxShapedShip.m``:
+
+    This script computes the transverse metacentric height GM_T, and the
+    heave and roll periods of a box-shaped ship with the coordinate origin (CO)
+    at midships on the centerline using the hydrostatic formulas by Fossen
+    (2027, Chapter 4.2).
+
+    References:
+     T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+         Motion Control. 3rd Edition, Wiley. URL: www.fossen.biz/wiley
+
+    Original author: Thor I. Fossen
+    Date:      2024-07-22
+    Revisions:
+    """
     constant = mssConstants()
     rho, g = constant.rho_water, constant.g
     L, B, T = 80.0, 20.0, 6.0
@@ -87,7 +140,29 @@ def exBoxShapedShip() -> dict:
 
 
 def exLoadCondition(vessel: Mapping | None = None) -> dict:
-    """Natural periods of a vessel and how they vary with draft and GM."""
+    """Natural periods of a vessel and how they vary with draft and GM.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exLoadCondition.m``:
+
+    exLoadCondition plots heave, roll, and pitch periods versus loading parameters.
+    Roll and pitch periods are plotted against GM_T and GM_L, respectively;
+    the heave period is plotted against draft T. The undamped, decoupled
+    estimates use the center of flotation (CF), as in Chapter 4.
+
+    Example calls:
+      exLoadCondition          % Use the bundled supply vessel
+      exLoadCondition(vessel)  % Use an MSS surface-vessel structure
+
+    Original author: Thor I. Fossen
+    Date:      2005-09-26
+    Revisions:
+      2019-04-25: Extended to include heave, roll, and pitch.
+      2026-10-27: Use vesselPeriods; move loadcond to exLoadCondition.
+      2026-10-27: Load the default supply MAT-file from the MATLAB path.
+      2026-12-21: Use undamped natural frequencies and refer coefficients to CF.
+    """
     vessel = loadVessel("supply.mat") if vessel is None else vessel
     main = vessel["main"]
     T, g = main["T"], main["g"]
@@ -137,7 +212,24 @@ def exLoadCondition(vessel: Mapping | None = None) -> dict:
 
 
 def exPlotGM(targetDepth: float = 10) -> dict:
-    """GM of a vessel going from surfaced to submerged."""
+    """GM of a vessel going from surfaced to submerged.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exPlotGM.m``:
+
+    exPlotGM
+    Example script to compute and plot hydrostatic stability parameters (GM, BM)
+    and center of buoyancy zB for an underwater vehicle transitioning from
+    surfaced to fully submerged conditions.
+
+    [GM_T, BM_T, zB] = GM_surfaced2submerged(I_T, nabla, zn, T, zB_surface, ...
+       zB_submerged, zG) computes the transverse stability parameters.
+
+    Original author: Thor I. Fossen
+    Date:      2024-11-08
+    Revisions:
+    """
     L, B, T = 4.0, 2.0, 2.0
     nabla = 0.6 * L * B * T
     I_T = 1 / 12 * B**3 * L

@@ -26,6 +26,19 @@ def exFFT(N: int = 30 * 60 * 500, *, rng: RandomSource | None = None) -> dict:
     Fields: ``time``, the signals ``x1``, ``x2``, the frequencies ``w`` and the
     single-sided spectra ``P1`` (a row per signal), and the Bode magnitude
     ``mag`` of the wave filter at ``wout``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exFFT.m``:
+
+    This script estimates the wave encounter frequency by FFT. Time-domain
+    data are generated using a wave spectrum transfer function. The FFT is
+    used to compute the single-sided spectra for both signals, and the peak
+    frequency of the spectra is estimated.
+
+    Original author: Thor I. Fossen
+    Date:      1 March, 2020
+    Revisions:
     """
     rng = np.random.default_rng(1) if rng is None else rng
     we, fs, Kw, lam = 0.8, 500, 10, 0.1
@@ -60,6 +73,21 @@ def exLinspec(Hs: float = 10, wo: float = 0.8) -> dict:
     Fields: ``w``, and for each name in (PM, JONSWAP, Torsethaugen) the spectrum
     ``S_name``, the linear approximation ``P_name`` and its damping
     ``lambda_name``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exLinspec.m``:
+
+    exLinspec requires the MATLAB Optimization Toolbox.
+    Linear approximation to PM, JONSWAP, and Torsethaugen spectra using
+    nonlinear least-squares (NLS) curve fitting.
+
+    Original author: Thor I. Fossen
+    Date:      2001-08-15
+    Revisions:
+      2008-12-10  Use updated function wavespec.m
+      2021-07-03  Function Slin.m added at the end of the file
+      2024-07-07  Use new function waveSpectrum.m. Removed the global variable
     """
     w = 0.01 * np.arange(301)
 
@@ -95,6 +123,17 @@ def exMDS(wn: float = 1) -> dict:
 
     Fields: ``t1`` and ``y1`` for relative damping ``zeta1`` (a row each), and
     ``t2`` and ``y2`` for ``zeta2``, which ends with the undamped system.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exMDS.m``:
+
+    The script plots the step response of a 2nd-order mass-damper-spring
+    system.
+
+    Original author: Thor I. Fossen
+    Date:      16th June 2001
+    Revisions:
     """
     data = {}
     for key, T_final, zetas in (("1", 20, [0.5, 1.0, 2.0]), ("2", 50, [0.1, 0.0])):
@@ -112,6 +151,17 @@ def exMSI() -> dict:
     Fields: the encounter frequencies ``w_e``, the accelerations ``a_z`` and the
     O'Hanlon-McCauley ``msi`` (a row per acceleration); the durations ``hours``
     with the ISO limits ``iso_a_z`` (a row each) at ``iso_w_e``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exMSI.m``:
+
+    The script plots the ISO 2631-1 (1997) and O'Hanlon and McCauley (1974)
+    Motion Sickness Incidence curves
+
+    Original author: Thor I. Fossen
+    Date:      2001-11-05
+    Revisions:
     """
     w_0 = 0.01 + 0.1 * np.arange(20)
     U, beta = 15, np.deg2rad(180)
@@ -135,6 +185,18 @@ def exNomoto() -> dict:
     The first ship is course stable and the second unstable. Fields: ``w``, and
     with a row per ship the responses ``H1``, ``H2`` (complex) and their
     unwrapped phases ``phase1``, ``phase2``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exNomoto.m``:
+
+    exNomoto uses base MATLAB or GNU Octave; no control toolbox is required.
+    The script generates the Nomoto Bode plots of two MSS ships.
+
+    Original author: Thor I. Fossen
+    Date:     2001-06-19
+    Revisions:
+      2026-11-01 - Direct frequency response with continuous phase branches.
     """
     w = np.logspace(-4, 1, 500)
     s = 1j * w
@@ -157,6 +219,25 @@ def exResonance() -> dict:
     Fields: the frequency ratios ``wr``, the amplitudes ``heave``, ``roll``,
     ``roll_double`` (twice the roll damping) and ``pitch``, and the damping
     ratios ``zeta`` and natural frequencies ``omega_n`` of the three motions.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exResonance.m``:
+
+    The script computes the responses in heave, roll, and pitch for a marine
+    craft exposed to a regular wave. The closed-form solution of a linear
+    mass-damper-spring system with sinusoidal forcing F sin(w_e t) is used.
+    Harmonic oscillator:
+      ..     .
+    m x  + d x + k x = F sin(w_e t),     w_n = sqrt(k/m)
+
+    The results are plotted as changes in amplitudes (1/Zm) for the
+    frequency ratio w_e/w_n where Zm denotes the impedance.
+
+    Original author: Thor I. Fossen
+    Date:      2019-05-01
+    Revisions:
+      2026-10-27: Use vesselPeriods and undamped frequencies; fix heave scaling.
     """
     vessel = computeManeuveringModel(loadVessel("supply.mat"))
     A = vessel["A"] if vessel["A"].ndim == 3 else vessel["A"][..., 0]
@@ -194,6 +275,52 @@ def exRegularWaveEstimation() -> list[dict]:
     Return a dictionary for the supply vessel and one for the Otter, with the
     fields of the MATLAB result: ``F_manual`` and ``F_RAO`` hold the heave
     force and the roll and pitch moments about CF.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exRegularWaveEstimation.m``:
+
+    exRegularWaveEstimation compares manual regular-wave excitation estimates
+    with MSS-Capytaine force RAOs for a supply vessel and the Maritime Robotics
+    Otter USV at 80 kg. Both craft are at zero forward speed in deep water.
+
+    Manual estimates:
+      F3 = rho*g*Awp*A          (heave force in head seas)
+      F4 = rho*g*nabla*GM_T*k*A (roll moment in beam seas)
+      F5 = rho*g*nabla*GM_L*k*A (pitch moment in head seas)
+    where A is wave amplitude, k = omega^2/g and omega = 2*pi/T.
+
+    The MAT-files contain hydrostatic stiffness and force RAOs about the CG.
+    Both are transformed to the center of flotation (CF) before comparison.
+    Awp is recovered from the hydrostatic heave stiffness; the metacentric
+    heights and displacement are read from vessel.main. No force RAOs are
+    needed for the manual estimates. The six complex force RAOs are
+    interpolated before shifting their moments from the CG to the CF.
+
+    The Otter data use the approximate hull geometry included in MSS-Capytaine.
+    This comparison illustrates the estimation methods; it is not a comparison
+    with measured wave loads.
+
+    Usage:
+      exRegularWaveEstimation           % Print the comparison tables
+      results = exRegularWaveEstimation; % Also return the computed values
+
+    results contains the wave conditions, hydrostatic properties and the
+    F_manual and F_RAO vectors, ordered as [F3; F4; F5], in N, Nm and Nm.
+    The supply-vessel case uses A = 1 m and T = 20 s. This represents
+    long-period swell: lambda = g*T^2/(2*pi) is approximately 625 m, about
+    7.5 times the vessel length of 82.8 m. The wave height is 2*A = 2 m.
+    This long-wave case is chosen to illustrate the hydrostatic estimates.
+    The Otter case uses A = 0.1 m and T = 3 s, giving a wavelength of 14.05 m.
+    Change these settings below to examine other waves.
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK, Chapter 4.
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-30
+    Revisions:
     """
     cases = (
         ("Supply vessel (82.8 m)", "supply.mat", 1.0, 20.0),

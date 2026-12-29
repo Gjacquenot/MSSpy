@@ -19,10 +19,36 @@ def _demo(AinfFlag: int) -> dict:
 
 
 def Demo_FDIRadMod_WA() -> dict:
-    """``FDIRadMod`` with the infinite-frequency added mass known."""
+    """``FDIRadMod`` with the infinite-frequency added mass known.
+
+    MATLAB documentation
+    --------------------
+    From ``FDI_TOOLBOX/Demo_FDIRadMod_WA.m``:
+
+    Demo: example use of frequency-domain identification of radiation models
+    of marine structures based on hydrodynamic data including
+    infinite-frequency added mass.
+
+    Created by Tristan Perez (tristan.perez@ntnu.no)
+    Date 2009/9/1, Trondheim, Norway.
+    Revision:
+    """
     return _demo(1)
 
 
 def Demo_FDIRadMod_NA() -> dict:
-    """``FDIRadMod`` without it, so that ``Ainf_hat`` is estimated."""
+    """``FDIRadMod`` without it, so that ``Ainf_hat`` is estimated.
+
+    MATLAB documentation
+    --------------------
+    From ``FDI_TOOLBOX/Demo_FDIRadMod_NA.m``:
+
+    Demo: example use of frequency-domain identification of radiation models
+    of marine structures based on hydrodynamic data without using the
+    infinite-frequency added mass.
+
+    Created by Tristan Perez (tristan.perez@ntnu.no)
+    Date 2009/9/1, Trondheim, Norway.
+    Revision:
+    """
     return _demo(0)

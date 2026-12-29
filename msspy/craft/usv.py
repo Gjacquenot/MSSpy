@@ -102,6 +102,100 @@ def otter_legacy(
     of mass ``mP`` is at ``r_bP``. Return
     ``(xdot, U, M, B_prop, n_min, n_max)``; ``B_prop`` is only given when the
     function is called without ``x``, as upstream.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/USV/models/otter_legacy.m``:
+
+    OTTER_LEGACY First-principles legacy Otter USV model developed in 2019-2026.
+    Replaced by otter.m, the MSS-Capytaine maneuvering and seakeeping model
+    using power-based equivalent added-mass and radiation-damping matrices.
+    SIMotter can apply first-order Capytaine force-RAO wave loads to either
+    model through the selected mass matrix, with loads transformed to CO.
+    This legacy version retains its analytical and empirical hydrodynamic
+    coefficients for backward compatibility and comparison.
+
+    [xdot,U,M,B_prop,n_min,n_max] = otter_legacy(x,n,mP,r_bP,V_c,beta_c) returns the
+    time derivative xdot of the state vector, the speed U in m/s, the 6x6
+    mass matrix M, the 2x2 propeller input matrix B_prop, and the physical
+    propeller shaft-speed limits n_min and n_max.
+
+     x = [ u v w p q r x y z phi theta psi ]'
+
+    for the Maritime Robotics Otter USV, see www.maritimerobotics.com.
+    The length of the USV is L = 2.0 m, while the state vector is defined as:
+
+     u:     Surge velocity          (m/s)
+     v:     Sway velocity           (m/s)
+     w:     Heave velocity          (m/s)
+     p:     Roll velocity           (rad/s)
+     q:     Pitch velocity          (rad/s)
+     r:     Yaw velocity            (rad/s)
+     x:     Position in x direction (m)
+     y:     Position in y direction (m)
+     z:     Position in z direction (m)
+     phi:   Roll angle              (rad)
+     theta: Pitch angle             (rad)
+     psi:   Yaw angle               (rad)
+
+    The other inputs are:
+
+     n = [ n(1) n(2) ]' where
+       n(1): Propeller shaft speed, left (rad/s)
+       n(2): Propeller shaft speed, right (rad/s)
+
+     mP: Payload mass (kg), maximum 45 kg and minimum 0 kg
+     r_bP = [xP, yP, zP]' (m) is the payload position from CO in body axes
+     V_c:     Ocean current speed (m/s)
+     beta_c:  Ocean current direction (rad)
+
+    Position vectors r_bG = [xG, yG, zG]' and r_bP = [xP, yP, zP]' are
+    measured from the body-frame origin CO to CG and P, respectively.
+    The coordinate origin CO is chosen midships on the centerline. The
+    draft is T = 13.4 cm when the payload mP = 0. This corresponds to z = 0.
+    Choosing mP = 25 kg gives T = 19.5 cm and z = 0.04 m in steady state.
+    Adding a non-zero payload mP will change the steady-state z value since
+    the payload is added as an external force g_0 in the code.
+
+    Example usage:
+
+      [~,~,M,B_prop,n_min,n_max] = otter_legacy()
+          Return the 6x6 mass matrix M, the 2x2 input matrix B_prop, and the
+          propeller speed limits n_min and n_max.
+
+      [xdot,U] = otter_legacy(x,n,mP,r_bP,0,0)
+          Return xdot and U, no ocean currents.
+
+      xdot = otter_legacy(x,n,mP,r_bP,0,0)
+          Return xdot, no ocean currents.
+
+      xdot = otter_legacy(x,n,mP,r_bP,V_c,beta_c)
+          Return xdot, 2-D currents.
+
+    M-file Simulators:
+      SIMotter.m : Select the legacy-model checkbox for this implementation.
+
+    Original author: Thor I. Fossen
+    Date:      2019-07-17
+    Revisions:
+      2021-04-25 : Added call to new function crossFlowDrag.m..
+      2021-07-22 : Added a new state for the trim moment.
+      2021-12-17 : New method Xudot = -addedMassSurge(m,L,rho).
+      2023-03-28 : Trim state is replaced by payload mP and r_bP.
+      2023-10-14 : Added ocean current acceleration terms.
+      2024-02-03 : Recalibration of damping terms.
+      2024-02-28 : Corrected the trim condition for eta.
+      2024-06-05 : Added two new output arguments for M and B_prop.
+      2026-04-20 : Correct payload lever arm moment of inertia.
+      2026-06-27 : Added output arguments for propeller speed limits n_min and n_max.
+      2026-10-07 : Corrected KB to use the pontoon waterplane area (E. Krizman)
+      2026-10-09 : Use loaded displacement mass in the surge added-mass estimate.
+      2026-10-14 : Calibrated damping using experimental time-series by blending
+                   linear and quadratic surge damping. For sway, T_sway is changed
+                   from 1.0 to 0.5 seconds to match experimental time responses.
+      2026-11-01 : Use actual attitude for NED kinematics and apply payload
+                   trim only to the restoring-force equilibrium.
+      2026-11-03 : Cross-flow drag summed over both pontoons, as in otter.m.
     """
     at_rest = x is None
     x, n, r_bP = _arguments(x, n, r_bP)
@@ -189,7 +283,138 @@ def otter_legacy(
 
 
 class otter:
-    """Otter USV with hydrodynamic data computed by Capytaine."""
+    r"""Otter USV with hydrodynamic data computed by Capytaine.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/USV/models/otter.m``:
+
+    Unified 6-DOF maneuvering and seakeeping dynamics for the Otter USV.
+    [xdot,U,M,B_prop,n_min,n_max] = otter(x,n,mP,r_bP,V_c,beta_c) returns the
+    time derivative xdot of the state vector, the speed U in m/s, the 6x6
+    mass matrix M, the 2x2 propeller input matrix B_prop, and the physical
+    propeller shaft-speed limits n_min and n_max.
+
+     x = [ u v w p q r x y z phi theta psi ]'
+
+    The model describes the 2.0 m Maritime Robotics Otter USV; see
+    www.maritimerobotics.com. It combines rigid-body and payload dynamics,
+    hydrostatic restoring, propeller thrust, ocean currents, and nonlinear
+    damping with added mass and radiation damping computed by MSS-Capytaine.
+    Nonlinear rigid-body and added-mass Coriolis/centripetal terms are included,
+    with the selected pitch/yaw couplings omitted as documented below. SIMotter
+    completes the unified simulation with first-order Capytaine force-RAO loads.
+
+    Hydrodynamic model:
+      otter_80kg.mat contains frequency-dependent added mass A(omega),
+      potential damping B(omega), and wave RAO data for a 55 kg hull with a
+      nominal 25 kg payload. computeManeuveringModel uses normalized
+      wave-spectrum weighting to obtain constant power-based equivalent
+      matrices A_eq and B_eq. A fixed reference spectrum is used; changing the
+      SIMotter wave inputs does not recompute these cached matrices.
+      Additional viscous damping Bv uses surge, sway and yaw decay time
+      constants and heave, roll and pitch damping-ratio increments.
+
+      The matrices are referenced to the fixed CG stored in the MAT-file.
+      They are transformed once to the body-frame origin CO and cached:
+          MA = H' * A_eq * H
+          D  = H' * (B_eq + Bv) * H
+          G  = H' * C * H
+      D remains constant; D_nonlinear adds velocity-dependent damping at
+      each evaluation. Cross-flow drag is summed separately over both
+      pontoons using local velocities and forces/moments transformed to CO.
+      The strip model treats the pontoons independently and neglects their
+      viscous interaction; lateral reference offsets are [0, +/-y_pont, 0].
+
+      Rigid-body inertia is recomputed for the current payload mass and
+      position. CRB is evaluated at the current angular velocity.
+      Payload gravity shifts the restoring equilibrium; the linear
+      stiffness G, hydrodynamic data, and viscous damping calibration remain
+      based on the nominal 80 kg load condition. Damping increments and nonlinear
+      factors are tuning parameters that require experimental calibration.
+
+    Wave loads:
+      SIMotter applies first-order excitation from vessel.forceRAO to either
+      dynamics model. It transforms forces from the data reference CG to CO
+      and adds M\tau_wave to the acceleration at each RK4 stage. The present
+      function retains its original calling interface and includes equivalent
+      radiation coefficients; external wave excitation is applied by SIMotter.
+
+    otter_legacy.m retains the previous first-principles implementation.
+    The state vector and calling interface are retained for existing callers.
+
+    The state vector is defined as:
+
+     u:     Surge velocity          (m/s)
+     v:     Sway velocity           (m/s)
+     w:     Heave velocity          (m/s)
+     p:     Roll velocity           (rad/s)
+     q:     Pitch velocity          (rad/s)
+     r:     Yaw velocity            (rad/s)
+     x:     Position in x direction (m)
+     y:     Position in y direction (m)
+     z:     Position in z direction (m)
+     phi:   Roll angle              (rad)
+     theta: Pitch angle             (rad)
+     psi:   Yaw angle               (rad)
+
+    The other inputs are:
+
+     n = [ n(1) n(2) ]' where
+       n(1): Propeller shaft speed, left (rad/s)
+       n(2): Propeller shaft speed, right (rad/s)
+
+     mP: Payload mass (kg), maximum 45 kg and minimum 0 kg
+     r_bP = [xP, yP, zP]' (m) is the payload position from CO in body axes
+     V_c:     Horizontal ocean current speed in NED (m/s)
+     beta_c:  Current azimuth in NED, towards which the current flows (rad)
+
+    The current is constant and horizontal in NED. oceanCurrents rotates it
+    into BODY using the full roll, pitch and yaw attitude and computes its
+    BODY derivative consistently with the angular velocity [p q r]'.
+
+    Position vectors r_bG = [xG, yG, zG]' and r_bP = [xP, yP, zP]' are
+    measured from the body-frame origin CO to CG and P, respectively.
+    The coordinate origin CO is chosen midships on the centerline. The
+    nominal draft is T = 13.4 cm for mP = 0 and T = 19.5 cm for mP = 25 kg.
+    The unloaded condition defines z = 0. Payload gravity is included through
+    g_0 and shifts the restoring equilibrium. Kinematics use the actual
+    attitude, while restoring forces use displacement from this equilibrium.
+
+    Example usage:
+
+      [~,~,M,B_prop,n_min,n_max] = otter()
+          Return the 6x6 mass matrix M, the 2x2 input matrix B_prop, and the
+          propeller speed limits n_min and n_max.
+
+      [xdot,U] = otter(x,n,mP,r_bP)
+          Return xdot and U, no ocean currents.
+
+      xdot = otter(x,n,mP,r_bP)
+          Return xdot, no ocean currents.
+
+      xdot = otter(x,n,mP,r_bP,V_c,beta_c)
+          Return xdot, 2-D currents.
+
+    M-file Simulators:
+      SIMotter.m : Heading/path-following simulation with currents and waves.
+      exOtterEKF.m  : Course-control example demonstrating the 5-state EKF for SOG,
+                   COG, and course-rate estimation with a course autopilot.
+
+    References:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+        Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+      Fossen, T. I. (2025). Maneuvering Coefficient Estimation from Frequency-
+        Dependent Added Mass and Damping: A Power-Based Approach.
+        Ocean Engineering, 341, 122494.
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-26
+    Revisions:
+      2026-11-02 : Use oceanCurrents for a constant horizontal NED current,
+                   rotated by the full attitude with a consistent derivative.
+    """
 
     def __init__(self) -> None:
         self.matrices = None
@@ -271,6 +496,30 @@ def surveyUSV(
     ``x = [nu, eta, alpha, v_gimbal]``; ``vessel`` and ``gyro`` are dictionaries
     with the field names of the MATLAB structures. Return
     ``(xdot, tau_cmd, tau_p)``.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/USV/models/surveyUSV.m``:
+
+    surveyUSV  Low-speed 6-DOF survey USV with a single-gimbal gyrostabilizer.
+
+    The equations of motion are evaluated at CG. Position and linear velocity
+    refer to CG, and all moments and model matrices are about CG.
+
+      x          14x1 state [nu; eta; alpha; v_gimbal].
+                 nu = [u v w p q r]' in body-fixed FSD axes.
+                 eta = [north east down phi theta psi]', with down
+                 measured from the hydrostatic equilibrium.
+                 alpha is the gimbal angle (rad) and v_gimbal its rate (rad/s).
+      tau_ext    6x1 external force and moment vector.
+      vessel     surveyUSV.mat data processed by computeManeuveringModel.
+      gyro       Parameters and gains configured in SIMsurveyUSV.
+      tau_cmd    Commanded precession torque (N m).
+      tau_p      Applied precession torque (N m).
+
+    The hull retains all power-based inertia and damping couplings. The MAT
+    file's rigid-body inertia already includes the installed gyro. The gyro
+    adds a body roll moment. The model is valid inside the gimbal travel range.
     """
     x = np.asarray(x, dtype=float).ravel()
     tau_ext = np.array(tau_ext, dtype=float).ravel()

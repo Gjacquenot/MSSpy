@@ -60,6 +60,35 @@ def SIMskywalkerX8(T_final: float = 90) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/UAV/SIMskywalkerX8.m``:
+
+    SIMskywalkerX8 simulates LOS waypoint following in a steady wind.
+
+      SIMskywalkerX8 runs for 90 s and plots the flight histories.
+      data = SIMskywalkerX8(90, false) runs without graphics.
+      Use [] for the default duration. Samples occupy rows in the returned
+      state, input, attitude and air-data histories. Angles are in radians.
+
+      The example trims the nonlinear X8 model at 18 m/s, then follows four
+      waypoints using LOS guidance with bank-angle, altitude and airspeed
+      feedback. LOSobserver smooths the course command at each turn.
+
+    References
+      Løw-Hansen, B., Hann, R., Gryte, K., Johansen, T. A., and Deiler, C. (2025).
+        Modeling and identification of a small fixed-wing UAV using
+        estimated aerodynamic angles. CEAS Aeronautical Journal, 16, 501-523.
+        https://doi.org/10.1007/s13272-025-00816-3
+
+      Gryte, K., Hann, R., Alam, M., Roháč, J., Johansen, T. A., and
+        Fossen, T. I. (2018). Aerodynamic modeling of the Skywalker X8
+        fixed-wing unmanned aerial vehicle. 2018 International Conference on
+        Unmanned Aircraft Systems (ICUAS), Dallas, TX, USA, pp. 826-835.
+        https://doi.org/10.1109/ICUAS.2018.8453370
+
+    See also skywalkerX8, LOSchi, LOSobserver, rk4.
     """
     t = time_vector(T_final, 0.01)
     if t[-1] < T_final:

@@ -13,7 +13,31 @@ Array = NDArray[np.float64]
 
 
 def encounter(chi: float, U: float, Omega: ArrayLike) -> Array:
-    """Encounter frequency for speed ``U`` and encounter angle ``chi``."""
+    """Encounter frequency for speed ``U`` and encounter angle ``chi``.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/encounter.m``:
+
+    Function to transform from wave frequency to encounter frequency
+
+    Usage: Omega_e = encounter(chi, U, Omega)
+
+    Inputs:
+      chi   - Encounter angle [rad], 0 for following seas, pi for head seas
+      U     - Forward speed [m/sec]
+      Omega - Vector of wave frequency values [rad/sec]
+
+    Outputs:
+      Omega_e - Vector of encounter frequency values [rad/sec]
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Created by: Thor I. Fossen
+    Date: 2024-07-09
+    """
     Omega = np.asarray(Omega, dtype=float)
     return Omega - Omega**2 * U * np.cos(chi) / mssConstants().g
 
@@ -29,6 +53,125 @@ def waveSpectrum(spectrumType: int, Parameter: ArrayLike, W: ArrayLike) -> Array
     1 Bretschneider ``(A, B)``, 2 Pierson-Moskowitz ``(V20,)``, 3 to 5 modified
     Pierson-Moskowitz ``(Hs, T)``, 6 JONSWAP ``(V10, fetch)``, 7 JONSWAP
     ``(Hs, w0, gamma)``, 8 Torsethaugen ``(Hs, w0)``.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/waveSpectrum.m``:
+
+    Function computing state-of-the-art wave spectra.
+
+    Usage:
+     S = waveSpectrum(spectrumType, Parameter, W, PlotFlag)
+
+    Inputs:
+     spectrumType - Spectrum type identifier
+     Parameter    - Spectrum parameters
+     W            - Column vector of wave frequencies [rad/s]
+     PlotFlag     - 1 to plot the spectrum, 0 for no plot
+
+    Output:
+     S - Column vector of wave spectrum values [m^2 s]; evaluated at W(k)
+
+    Spectrum Type and Parameters:
+     1. Bretschneider (p1 = A, p2 = B)
+     2. Pierson-Moskowitz (p1 = Vwind20)
+     3. ITTC-Modified Pierson-Moskowitz (p1 = Hs, p2 = T0)
+     4. ITTC-Modified Pierson-Moskowitz (p1 = Hs, p2 = T1)
+     5. ITTC-Modified Pierson-Moskowitz (p1 = Hs, p2 = Tz)
+     6. JONSWAP (p1=Vwind10, p2 = Fetch)
+     7. JONSWAP (p1 = Hs, p2 = w0, p3 = gamma)
+     8. Torsethaugen (p1 = Hs, p2 = w0)
+
+    1. Bretschneider [6]
+      p1 = A
+      p2 = B
+      S(w) = A * w^(-5) * exp(-B / w^4)
+
+    2. Pierson-Moskowitz [5,6]
+      p1 = Vwind20 - Average wind speed 20m above sea level (m/s)
+      A = 8.1 ecp(-3 * g^2)
+      B = 0.74 * (g / Vwind20)^4
+      S(w) = A*w^(-5) * exp(-B / w^4)
+
+    3. ITTC-Modified Pierson-Moskowitz [1]
+      p1 = Hs - Significant wave height (Hs = 4 m0^1/2) (m)
+      p2 = T0 - Modal period      (T0 = 2 pi /w0)       (s)
+      A = 487 * Hs^2 / T0^4;
+      B = 1949 / T0^4;
+      S(w) = A * w^(-5) * exp(-B / w^4)
+
+    4. ITTC-Modified Pierson-Moskowitz [1, 5]
+      p1 = Hs - Significant wave height (Hs = 4 m0^1/2) (m)
+      p2 = T1 - Average wave period (T1 = 2 pi * m0/m1) (s)
+      A = 173 * Hs^2 / T1^4
+      B = 691 / T1^4
+      S(w) = A * w^(-5) * exp(-B / w^4)
+
+    5. ITTC-Modified Pierson-Moskowitz [1, 5]
+      p1 = Hs - Significant wave height (Hs = 4 m0^1/2) (m)
+      p2 = Tz - Average zero-crossing period (T = 2 pi (m0/m1)^1/2) (s)
+      A = 123 * Hs^2 / Tz^4
+      B = 495 / Tz^4
+      S(w) = A * w^(-5) * exp(-B / w^4)
+
+    6. JONSWAP [2]
+      p1 = Vwind10 - Wind speed 10m over sea surface (m/s)
+      p2 = fetch   - Distance to geographical boundary, typically > 1000 (m)
+      xtilde = g * fetch / Vwind10^2
+      f0 = 3.5 * (g/Vwind10) * xtilde^(-0.33)
+      w0 = 2 * pi * f0
+      alpha = 0.076 * xtilde^(-0.22)
+      gamma = 3.3
+      sigma = 0.07  if w < w0, sigma=0.09 otherwise
+      S(w) = S1 * S2
+    where
+      S1 = alpha * g^2 * (W^-5) * exp(-(5/4) * (w0/w)^4)
+      S2 = gamma^(exp(-(w-w0)^2/(2*(sigma*w0)^2)))
+
+    JONSWAP with DNV correction [3]
+      p1 = Hs - Significant wave height (Hs = 4 sqrt(m0)) [m]
+      p2 = w0 - Modal Freq. [rad/sec]
+                Recommended: 1.25 < w0 * sqrt(Hs) < 1.75
+      p3 = gamma - Peakedness factor (Between 1 and 5, usually 3.3)
+                  Set to zero to use DNV formula
+      alpha = (5/16) * Hs^2 * w0^4 / g^2
+      sigma = 0.07  if w < w0, sigma=0.09 otherwise
+      S(w) = S1 * S2
+    where
+       S1 = alpha * g^2 * W^(-5) * exp(-(5/4) * (w0/w)^4)
+       S2 = gamma^(exp( -(w-w0)^2 / (2 * (sigma * w0)^2)) )
+
+    8. Torsethaugen [4]
+    The Torsethaugen spectrum is an empirical two peaked spectrum for swell
+    and developing sea based on experimental data from the North Sea. For
+    small peak frequencies, i.e.  0 < w0 <= 0.6 only one peak in the
+    spectrum appears. Returns the spectral density function S of the
+    Torsethaugen spectrum for the frequencies in the vector  W [rad/s].
+
+       p1 = Hs  - significant wave height (m)
+       p2 = w0  - Modal (peak) frequency (rad/s)
+
+       S = waveSpectrum(8, [Hs, wo], W, PlotFlag) calls the function
+       torsetSpectrum(Hs, wo, W), which computes S.
+
+    References:
+
+    [1] A.R.M.J Lloyd (1998) "Seakeeping: Ship Behaviour in Rough Weather."
+        Published by A.R.M.J Lloyd, Gosport UK.ISBN 0-9532634-01
+    [2] Ochi, M.K. (1998) "Ocean Waves, The stochastic Approach"
+        Cambridge Ocean Technology Series, Vol 6,
+        Cambridge University Press.
+    [3] DNV-RP-C205: Environmental Conditions and Environmental Loads. Recommended
+        Practice, Edition 2025-04, amended 2026-03. DNV, Høvik, Norway.
+    [4] K. Torsethaugen (1996): "Model for a Doubly Peaked Wave Spectra"
+        Sintef report no.: STF22 A96204 prepared for Norsk Hydro.
+    [5] Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+        Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+    [6] Lewis E.V. "Principles of Naval Architecture volume  III
+        Motions in Waves and Controllability." SNAME, 1989.
+
+    Original author: Thor I. Fossen
+    Date: 2024-07-07
     """
     g = mssConstants().g
     Parameter = np.atleast_1d(Parameter)  # MATLAB accepts a scalar for one value
@@ -109,7 +252,46 @@ def _peak(f: Array, period: float, n: float, m: float, peakedness: float) -> Arr
 
 
 def torsetSpectrum(Hs: float, wo: float, W: ArrayLike) -> Array:
-    """Torsethaugen two-peak spectrum with peak frequency ``wo``."""
+    """Torsethaugen two-peak spectrum with peak frequency ``wo``.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/torsetSpectrum.m``:
+
+    The Torsethaugen spectrum is an empirical two peaked spectrum for swell and
+    developing sea based on experimental data from the North Sea. For small peak
+    frequencies, i.e.  0 < wmax <= 0.6 only one peak in the spectrum appears.
+    Returns the spectral density function S of the Torsethaugen spectrum for
+    the frequencies:  0 < w < wmax (rad/s).
+
+    Outputs:
+      S   - Vector of power spectral densities (m^2s)
+
+    Inputs:
+      Hs  - Significant wave height (m) - mean of the ones third highest waves
+      wo  - Peak frequency (rad/s)
+      W     - Vector of frequencies at which to calculate S
+
+    Ref: K.Torsethaugen (1996): "Model for a Doubly Peaked Wave Spectra"
+         Sintef report no.: STF22 A96204 prepared for Norsk Hydro.
+
+         Torsethaugen, K. and Haver, S. (2004). Simplified double peak spectral
+         model for ocean waves. Proc. 14th International Offshore and Polar
+         Engineering Conference (ISOPE), Toulon, France, paper 2004-JSC-193.
+         See the comment following Eq. (29) for the epsilon limits.
+
+    Original author: G. Kleiven, Norsk Hydro
+    Date:       2000-06-15
+    Revisions:
+      2001-07-06,Svein I. Sagatun, Norsk Hydro - minor revisions
+      2001-10-14,Thor I. Fossen - IO compatible with the GNC toolbox
+        2005-03-12 Øyvind Smogeli - Revised to comply with MSS,
+                 added output consistency test
+      2007-10-08 Øyvind Smogeli - Bug fix for scaling of spectrum magnitude
+      2024-07-07 Thor I. Fossen - Code brush up and bug fixes
+      2026-11-02 Enio Krizman - Limit eps_l and eps_u to 1 outside [Tl, Tu],
+                 following Torsethaugen and Haver (2004), after Eq. (29).
+    """
     g = mssConstants().g
     W = np.asarray(W, dtype=float).ravel().copy()
     if W[0] == 0:
@@ -181,6 +363,78 @@ def waveDirectionalSpectrum(
     ``spectrumType`` is "Modified PM", "JONSWAP" or "Torsethaugen", and
     ``Parameters`` is ``[Hs, w0]``, plus gamma for JONSWAP. ``S_M`` and ``Amp``
     are (frequencies, directions) arrays. Pass ``rng`` for repeatable results.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/waveDirectionalSpectrum.m``:
+
+    This function generates a directional wave spectrum
+
+      S_M(Omega, mu) = S(Omega) * M(mu)
+
+    where 'Omega' is the frequency vector and 'mu' is wave direction vector.
+    The wave amplitudes 'Amp' for different spectrum types 'S(Omega)' and
+    directional wave spectrum 'M(mu)' are also computed.
+
+    The optional flag 'spreadingFlag' allows for the propagation of waves in
+    multiple directions around a main propagation direction (mu = 0). When
+    enabled, it spreads the energy over 'numDirections' wave directions
+    within an angle range of [-pi/2, pi/2] from the wind direction, providing
+    a more realistic representation of natural sea states.
+
+    [S_M, Omega, Amp, S, M, mu] = waveDirectionalSpectrum(spectrumType, Parameters, ...
+       numFreqIntervals, omegaMax, spreadingFlag, numDirections, omegaMin)
+
+    INPUTS:
+      spectrumType     - Type of wave spectrum, S(Omega),
+                         ('Modified PM', 'JONSWAP', or 'Torsethaugen')
+      Parameters       - Parameters for the wave spectrum [Hs, w0] or
+                         [Hs, w0, gamma], where
+                            Hs: Significant wave height
+                            w0: Peak frequency
+                            gamma: Peak enhancement factor (only for 'JONSWAP')
+      numFreqIntervals - User-selected number of frequency intervals
+      omegaMax         - Upper frequency bound (rad/s)
+      omegaMin         - Optional lower frequency bound (rad/s), default 0
+      spreadingFlag    - Optional flag for wave spreading (default is false)
+      numDirections    - Number of wave directions (default is 16)
+
+    OUTPUTS:
+
+      S_M              - Matrix of wave spectrum with spreading
+                         (frequencies x directions)
+      Omega            - Random frequency in each interval around the midpoint,
+                         confined to [-deltaOmega/2, deltaOmega/2]
+      Amp              - Wave amplitudes
+      S                - Optional wave spectrum S(Omega), wave elevation
+                         power spectral density function
+      M                - Optional wave directional spectrum, M(mu)
+      mu               - Optional wave directions
+
+    The function generates random frequencies within each interval deltaOmega
+    and calculates the wave spectrum and amplitudes based on the given
+    spectrum type.
+
+    Examples:
+      [S_M, Omega] = waveDirectionalSpectrum('Modified PM', [Hs, w0], 100, 4)
+      [S_M, Omega] = waveDirectionalSpectrum('JONSWAP', [Hs, w0, gamma], 100, 4)
+      [S_M, Omega] = waveDirectionalSpectrum('Torsethaugen', [Hs, w0], 100, 4)
+      [S_M, Omega, Amp] = waveDirectionalSpectrum('Modified PM', [Hs, w0], 100, 4, true)
+      [S_M, Omega, Amp] = waveDirectionalSpectrum('Modified PM', [Hs, w0], 100, 4, true,
+      24)
+      [S_M, Omega, Amp] = waveDirectionalSpectrum('JONSWAP', [Hs, w0, gamma], 100, 4,
+      true, 24, 0.5)
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date:      2024-07-06
+    Revisions:
+      2026-10-07: Corrected the JONSWAP validity-range check (E. Krizman)
+      2026-10-09: Changed the recommended JONSWAP range from an error to a warning.
+      2026-10-27: Support an optional lower frequency bound, omegaMin.
     """
     if numFreqIntervals < 1 or omegaMin < 0 or not omegaMax > omegaMin:
         raise ValueError("Need numFreqIntervals >= 1 and omegaMax > omegaMin >= 0")

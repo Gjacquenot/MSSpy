@@ -33,6 +33,16 @@ def exPullout(h: float = 0.1) -> dict:
     """Pullout tests of the Mariner (stable) and the Esso Osaka (unstable).
 
     Each entry is ``(t, r1, r2)`` with the yaw rates in deg/s.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exPullout.m``:
+
+    The script performs a pullout maneuver for two different ships.
+
+    Original author: Thor I. Fossen
+    Date:     25th July 2001
+    Revisions:
     """
     delta_c = np.deg2rad(20)
     x_tanker = [8.23, 0, 0, 0, 0, 0, 0, 80]
@@ -43,7 +53,19 @@ def exPullout(h: float = 0.1) -> dict:
 
 
 def exTurnCircle(t_final: float = 700, t_rudderexecute: float = 100) -> dict:
-    """Turning circles of the Mariner and the container ship."""
+    """Turning circles of the Mariner and the container ship.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exTurnCircle.m``:
+
+    Generates the turning circle for two different ships.
+
+    Original author: Thor I. Fossen
+    Date:      21 Jul 2001
+    Revisions:
+      11 Jun 2003 - Rudder execute is changed from 15 to 35 deg (IMO regulations)
+    """
     delta_c = -np.deg2rad(35)
     x_container = [8, 0, 0, 0, 0, 0, 0, 0, 0, 70]
     return {
@@ -61,6 +83,18 @@ def exZigZag(t_final: float = 600, t_final_auv: float = 100) -> dict:
     """Zigzag tests of the Mariner (20-20), container (20-10) and Remus 100.
 
     ``delta_c`` holds the rudder commands (rad) of the two ships.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exZigZag.m``:
+
+    Zigzag maneuvers for the Mariner-class cargo vessel, a container ship,
+    and the Remus 100 AUV.
+
+    Original author: Thor I. Fossen
+    Date:      23 Jul 2001
+    Revisions:
+      16 Nov 2023 - Included the Remus 100 AUV
     """
     x_container = [8, 0, 0, 0, 0, 0, 0, 0, 0, 70]
     first, rudder1 = _zigzag_with_rudder(
@@ -147,6 +181,22 @@ def exRRD1(U: float = 7.0) -> dict:
 
     ``yaw`` and ``red_yaw`` include the integration from r to psi. The reduced
     models delete states, as ``modred`` with "del" does.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exRRD1.m``:
+
+    exRRD1: Roll and sway-yaw transfer functions for the Son and Nomoto (1982)
+    container ship.
+
+    References:
+      K. Son og K. Nomoto (1982). On the Coupled Motion of Steering and
+      Rolling of a High Speed Container Ship, Naval Architect of
+      Ocean Engineering 20:73-83. From J.S.N.A., Japan, Vol. 150, 1981.
+
+    Original author: Thor I. Fossen
+    Date:      2001-10-31
+    Revisions:
     """
     A, B = _linear_container(U)
     A4, B4 = A[:4, :4], B[:4]
@@ -168,6 +218,24 @@ def exRRD2(Ns: int = 20000, *, rng: RandomSource | None = None) -> dict:
     """LQ rudder-roll damping of a container ship in waves.
 
     Roll damping is on between the samples 6000 and 15000.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exRRD2.m``:
+
+    exRRD2: Rudder-Roll Damping (RRD) system for the Son and Nomoto (1982)
+    container ship. Calls the function 'RRDcontainer.m' at the end of the
+    file, which includes wave-induced roll disturbances.
+
+    References:
+      K. Son og K. Nomoto (1982). On the Coupled Motion of Steering and
+      Rolling of a High Speed Container Ship, Naval Architect of
+      Ocean Engineering 20:73-83. From J.S.N.A., Japan, Vol. 150, 1981.
+
+    Original author: Thor I. Fossen
+    Date:      2001-10-31
+    Revisions:
+      2021-04-07 - Added function RRDcontainer.m to the end of the file
     """
     rng = np.random.default_rng(1) if rng is None else rng
     h, U0 = 0.05, 7.3
@@ -223,7 +291,24 @@ def exRRD2(Ns: int = 20000, *, rng: RandomSource | None = None) -> dict:
 
 
 def exRRD3(N: int = 10000) -> dict:
-    """Roll response of the container ship to a rudder pulse."""
+    """Roll response of the container ship to a rudder pulse.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exRRD3.m``:
+
+    exRRD3: Inverse response in roll due to right-half-plane zero
+    (non-minimum phase) for the Son and Nomoto (1982) container ship.
+
+    References:
+      K. Son og K. Nomoto (1982). On the Coupled Motion of Steering and
+      Rolling of a High Speed Container Ship, Naval Architect of
+      Ocean Engineering 20:73-83. From J.S.N.A., Japan, Vol. 150, 1981.
+
+    Original author: Thor I. Fossen
+    Date:      2001-10-31
+    Revisions:
+    """
     h = 0.05
     x = np.array([7.3, 0, 0, 0, 0, 0, 0, 0, 0, 70.0])
     U = 7.3
@@ -378,6 +463,52 @@ def exManeuveringModel(
 
     ``rng`` makes the generator of each vessel, so that all three start from the
     same seed as upstream.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exManeuveringModel.m``:
+
+    Compare the Cummins (1962) equation with the equivalent maneuvering model
+    of Fossen (2025) in one response window per vessel. Both models simulate
+    six uncoupled degrees of freedom with the same diagonal viscous damping
+    and the same first-order JONSWAP wave loads computed from force RAOs.
+    The approximation uses constant equivalent added mass and potential
+    damping matrices computed as
+
+      A_eq = ∫ A_U(ω) S_N(ω) dω
+      B_eq = ∫ B_U(ω) S_N(ω) dω
+
+    where
+
+      S(ω)                 : Pierson-Moskowitz spectrum, Fossen (2025), Eq. (7)
+      S_N(ω) = S(ω) / m_0  : Normalized wave spectrum
+      m_0 = ∫ S(ω) dω      : Zero spectral moment
+      A_U(ω) and B_U(ω)    : Added mass and damping matrices at speed U
+
+    The weighted averages are evaluated by trapezoidal integration over the
+    available finite hydrodynamic frequency range. The equivalence in kinetic
+    energy and dissipated power is defined with respect to this weighting.
+
+    Hydrodynamic data are from MSS-Capytaine for the supply vessel, legacy
+    ShipX for the S175 container ship, and WAMIT for the tanker.
+
+    References:
+      Cummins, W. E. (1962). The impulse response function and ship motions.
+        Schiffstechnik, 9(47), 101-109.
+
+      Fossen, T. I. (2025). Maneuvering Coefficient Estimation from Frequency-
+        Dependent Added Mass and Damping: A Power-Based Approach.
+        Ocean Engineering, 341, 122494.
+
+      Hasselmann, K., et al. (1973). Measurements of wind-wave growth and swell
+        decay during the Joint North Sea Wave Project (JONSWAP).
+        Deutsches Hydrographisches Institut, Hamburg.
+
+    Original author: Thor I. Fossen
+    Date:      2025-03-10
+    Revisions:
+      2026-10-28 Keep infinite-frequency limits out of the Cummins integration
+                 grid and use the stored limits separately when available.
     """
     return {
         choice: compareVessel(choice, T_final, rng=None if rng is None else rng())

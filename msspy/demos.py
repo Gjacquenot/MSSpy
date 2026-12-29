@@ -22,6 +22,17 @@ def KinDemo() -> dict:
 
     ``xdata`` holds [q, euler] from the Euler angles and ``qdata`` [q, euler]
     from the quaternion.
+
+    MATLAB documentation
+    --------------------
+    From ``mssDemos/KinDemo.m``:
+
+    KINDEMO   Demonstration of kinematic computations. Comparative study of
+    Euler angles and unit quaternions.
+
+    Original author: Thor I. Fossen
+    Date:      14 Jun 2014
+    Revisions: 07 May 2022 - changed to exact discretization of quaternions
     """
     h, N = 0.05, 200
     euler0 = np.deg2rad([10, 5, 1])
@@ -44,7 +55,24 @@ def KinDemo() -> dict:
 
 
 def ManDemo(demo: int) -> dict:
-    """Run exTurnCircle (1), exZigZag (2) or exPullout (3)."""
+    """Run exTurnCircle (1), exZigZag (2) or exPullout (3).
+
+    MATLAB documentation
+    --------------------
+    From ``mssDemos/ManDemo.m``:
+
+    Maneuvering trials demonstrated by simulating m-file vessel models:
+    Type: >> mssHelp for more information
+
+      1)  Turning circle for the Mariner-class cargo vessel and a container ship
+          (see mariner.m and container.m)
+      2)  Zigzag maneuvers for the Mariner class vessel and a container ship
+          (see mariner.m and container.m)
+      3)  Pullout maneuver for the Mariner-class cargo vessel and the Esso
+          Osaka tanker (see mariner.m and tanker.m)
+
+      0)  Quit
+    """
     demos = {1: exTurnCircle, 2: exZigZag, 3: exPullout}
     if demo not in demos:
         raise ValueError("demo must be 1, 2 or 3")
@@ -57,6 +85,15 @@ def StabDemo(maneuver: int, N: int = 6000) -> dict:
     ``maneuver`` 1 has no control (straight-line stability), 2 and 3 a PD heading
     controller that is critically damped or underdamped (directional stability),
     and 4 a PID controller (positional motion stability).
+
+    MATLAB documentation
+    --------------------
+    From ``mssDemos/StabDemo.m``:
+
+    STABDEMO     Straight-line, directional and positional motion stability
+    Original author: Thor I. Fossen
+    Date:        2001-07-08
+    Revisions:
     """
     if maneuver not in (1, 2, 3, 4):
         raise ValueError("maneuver must be 1, 2, 3 or 4")
@@ -90,7 +127,18 @@ def StabDemo(maneuver: int, N: int = 6000) -> dict:
 
 
 def WaveDemo() -> dict:
-    """Modified Pierson-Moskowitz, JONSWAP and Torsethaugen spectra."""
+    """Modified Pierson-Moskowitz, JONSWAP and Torsethaugen spectra.
+
+    MATLAB documentation
+    --------------------
+    From ``mssDemos/WaveDemo.m``:
+
+    wavedemo: MSS wave spectrum demonstration.
+
+    Original author: Thor I. Fossen
+    Date:       2001-08-14
+    Revisions:
+    """
     Hs, wmax, To = 10, 3.0, 5.0
     wo = 2 * np.pi / To
     w = 0.025 * np.arange(round(wmax / 0.025) + 1)

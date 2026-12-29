@@ -40,7 +40,22 @@ class JointKinematics(NamedTuple):
 
 
 def _eelumeRigidBodyMass(m: float, l: float, r: float, z_g: float) -> Array:
-    """Mass matrix of a cylinder with a rod below it, origin at its start."""
+    """Mass matrix of a cylinder with a rod below it, origin at its start.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/private/eelumeRigidBodyMass.m``:
+
+    M_RB = eelumeRigidBodyMass(m,l,r,z_g) computes the 6x6 rigid body mass matrix of
+    a uniform cylinder with a rod placed at the bottom to put the center of
+    gravity in the prescribed place. The function assumes x_g = 0.5*l and
+    y_g = 0. Furthermore, this function assumes that the reference frame is
+    placed at the end of the cylinder with the x-axis pointing into it.
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:       2024-08-14
+    Revisions:
+    """
     m_r = abs(z_g) / r * m
     m_c = m - m_r
     I_c = m_c * np.diag([0.5 * r**2, 0.25 * r**2 + l**2 / 3, 0.25 * r**2 + l**2 / 3])
@@ -55,6 +70,22 @@ def _eelumeRigidBodyMass(m: float, l: float, r: float, z_g: float) -> Array:
 def _eelumeAddedMass(
     rho: float, l: float, r: float, Ca1: float, Ca4: float, Cac: float
 ) -> Array:
+    """Added mass matrix of a cylindrical link.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/private/eelumeAddedMass.m``:
+
+    M_A = eelumeAddedMass(rho,l,r,Ca1,Ca4,Cac) computes the 6x6 added mass matrix
+    based on the cross-sectional added mass coefficient Cac, in addition to
+    surge and roll added mass coefficients Ca1 and Ca4. Note that this
+    function assumes that the reference frame is placed at the end of the
+    cylinder with the x-axis pointing into it.
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:       2024-08-14
+    Revisions:
+    """
     k = rho * np.pi * r**2
     M_A = np.diag(
         k
@@ -70,7 +101,20 @@ def _eelumeAddedMass(
 def _eelumeDrag(
     nu: ArrayLike, rho: float, l: float, r: float, Cd1: float, Cd4: float, Cdc: float
 ) -> Array:
-    """Surge, roll and cross-flow drag of a cylindrical link."""
+    """Surge, roll and cross-flow drag of a cylindrical link.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/private/eelumeDrag.m``:
+
+    d = eelumeDrag(nu,rho,l,r,Cd1,Cd4,Cdc) computes cylindrical-link drag
+    using surge, roll and cross-flow coefficients Cd1, Cd4 and Cdc. The
+    frame origin is at the end of the cylinder, with x pointing into it.
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:       2024-08-14
+    Revisions:
+    """
     x = np.linspace(0, l, 10)
     v = nu[1] + x * nu[5]
     w = nu[2] - x * nu[4]
@@ -83,6 +127,18 @@ def _eelumeDrag(
 
 
 def _eelumeBuild() -> dict:
+    """Geometry, mass, drag and thrusters of the vehicle.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/private/eelumeBuild.m``:
+
+    Build the nine-link Eelume model. The origin of each link frame is
+    at the start of the link and the positive x-axis points along the link.
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:   2024-06-19
+    """
     # As upstream, the latitude is given in degrees to gravity(), which takes
     # radians, so g is not the value for Trondheim.
     g = gravity(63.446827)
@@ -193,6 +249,15 @@ def eelumeJointKinematics(theta: ArrayLike, kc: dict) -> JointKinematics:
 
     ``H[j]`` maps a parent twist to the child frame, and ``H[j].T`` maps the
     child wrench to the parent.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/eelumeUtils/eelumeJointKinematics.m``:
+
+    Compute parent-to-child motion transforms for both branches of the robot.
+    Order lists the links from the base outwards. H and phi are indexed by
+    joint. H maps a parent's twist to the child's frame and H' maps the
+    child's wrench to the parent. phi maps the joint rate to a child twist.
     """
     theta = np.asarray(theta, dtype=float).ravel()
     base, n_links, n_joints = kc["base"], kc["n_links"], kc["n_joints"]
@@ -220,7 +285,19 @@ def eelumeJointKinematics(theta: ArrayLike, kc: dict) -> JointKinematics:
 def eelumeLinkPoses(
     pos_b: ArrayLike, quat_b: ArrayLike, theta: ArrayLike, kc: dict
 ) -> tuple[Array, list]:
-    """Return ``(pos, rot)``: NED link origins (3, n_links) and rotations to NED."""
+    """Return ``(pos, rot)``: NED link origins (3, n_links) and rotations to NED.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/eelumeUtils/eelumeLinkPoses.m``:
+
+    [pos, rot] = eelumeLinkPoses(pos_b,quat_b,theta,kc) returns the NED link
+    origins as columns of pos and the link-to-NED rotations as cells of rot.
+    The model structure kc is returned by eelume().
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:   2024-08-14
+    """
     kin = eelumeJointKinematics(theta, kc)
     pos = np.zeros((3, kc["n_links"]))
     rot = [None] * kc["n_links"]
@@ -234,7 +311,24 @@ def eelumeLinkPoses(
 
 
 def eelumeThrusterMatrix(theta: ArrayLike, kc: dict) -> Array:
-    """Map thruster forces to the base wrench followed by the joint torques."""
+    """Map thruster forces to the base wrench followed by the joint torques.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/eelumeUtils/eelumeThrusterMatrix.m``:
+
+    B = eelumeThrusterMatrix(theta,kc) maps the thruster forces to a base
+    wrench followed by the joint torques. The model structure kc is
+    returned by eelume().
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:   2024-08-14
+
+    Reference:
+    H. M. Schmidt-Didlaukies, A. J. Sorensen, K. Y. Pettersen (2018).
+    Modeling of Articulated Underwater Robots for Simulation and Control.
+    IEEE/OES Autonomous Underwater Vehicle Workshop.
+    """
     kin = eelumeJointKinematics(theta, kc)
     B = np.zeros((6 + kc["n_joints"], kc["n_thrusters"]))
     for k in range(kc["n_thrusters"]):
@@ -267,6 +361,39 @@ def eelume(
     ``Vc`` is the horizontal current speed (m/s), ``betaVc`` its NED azimuth
     (rad) and ``vD_c`` its downward speed (m/s). ``uApplied`` is ``u`` after
     saturation.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SNAKE/models/eelume.m``:
+
+    kc = eelume() builds the nine-link Eelume underwater robot model.
+
+    [xdot, uApplied] = eelume(x,u,kc,Vc,betaVc,vD_c) evaluates the articulated
+    body dynamics and returns the applied actuator inputs after saturation.
+    The optional current arguments default to zero. Vc is horizontal speed
+    (m/s), betaVc is NED azimuth (rad), and vD_c is positive-down speed (m/s).
+
+    The state is x = [nu_b; theta_dot; pos_b; quat_b; theta], where nu_b
+    contains the six BODY velocities of the base (m/s and rad/s), pos_b is
+    its NED position (m), and quat_b is its scalar-first unit quaternion.
+    theta and theta_dot contain the eight joint angles (rad) and rates
+    (rad/s). The input u contains eight joint torques (N m) followed by
+    twelve thruster forces (N).
+
+    Original author: Henrik M. Schmidt-Didlaukies
+    Date:   2024-06-19
+    Revisions:
+      2026-12-01: Integrated the simulation model with the MSS Toolbox.
+
+    References:
+    S. McMillan, D. E. Orin, R. B. McGhee (1995). Efficient Dynamic
+       Simulation of an Underwater Vehicle with a Robotic Manipulator.
+       IEEE Transactions on Systems, Man, and Cybernetics, vol. 25, no. 8.
+    R. Featherstone (2008). Rigid Body Dynamics Algorithms. Springer.
+    T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+       Motion Control. 3rd ed., Wiley.
+
+    See also SIMeelume, eelumeThrusterMatrix, eelumeLinkPoses.
     """
     if x is None and u is None and kc is None:
         return _eelumeBuild()

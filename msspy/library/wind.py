@@ -82,12 +82,48 @@ _CN = np.array(
 
 
 def hs2vw(Hs: ArrayLike) -> Array:
-    """Wind speed (m/s) corresponding to the significant wave height ``Hs`` (m)."""
+    """Wind speed (m/s) corresponding to the significant wave height ``Hs`` (m).
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/hs2vw.m``:
+
+    This function converts the significant wave height Hs into an equivalent wind
+    speed Vw according to
+
+           Vwc= sqrt((Hs*g/0.21));
+
+    Use:  [Vw]=hs2vw(Hs)
+    Hs -Significant wave height [m].
+    Vw -Wind speed [m/s]
+    """
     return np.sqrt(np.asarray(Hs, dtype=float) * mssConstants().g / 0.21)
 
 
 def vw2hs(Vw: ArrayLike) -> Array:
-    """Significant wave height (m) of a fully developed sea at wind speed ``Vw``."""
+    """Significant wave height (m) of a fully developed sea at wind speed ``Vw``.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/vw2hs.m``:
+
+    This function converts the average wind speed Vw to significant wave
+    height Hs according to: Hs =  0.21 Vw^2 / g
+
+    Inputs:
+      Vw : Wind speed (m/s)
+
+    Outputs:
+      Hs : Significant wave height (m)
+
+    References:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Tristan Perez
+    Date:       2005-03-12
+    Revisions:
+    """
     return 0.21 * np.asarray(Vw, dtype=float) ** 2 / mssConstants().g
 
 
@@ -106,6 +142,47 @@ def isherwood72(
     """Wind forces on merchant ships. Return ``(tau_w, CX, CY, CN)``.
 
     ``tau_w`` is [X, Y, N], with one column per angle if ``gamma_r`` is an array.
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/isherwood72.m``:
+
+    [tau_w,CX,CY,CN] = isherwood72(gamma_r,V_r,Loa,B,ALw,AFw,A_SS,S,C,M)
+    returns the wind force/moment vector tau_w = [tauX, tauY, tauN]
+    and the optionally wind coefficients CX, CY, and CN for merchant ships
+    using the formulas of Isherwood (1972). Each column of tau_w holds
+    the loads for one angle. The optional coefficients use the lookup angle
+    in [0, 180] degrees. The wind-side sign is applied to the loads.
+
+    INPUTS:
+    gamma_r : Relative wind angle (rad), scalar or vector, positive to port
+    V_r     : Relative wind speed (m/s)
+    Loa     : Length overall (m)
+    B         : Beam (m)
+    ALw     : Lateral projected area (m^2)
+    AFw     : Frontal projected area (m^2)
+    A_SS    : Lateral projected area of superstructure (m^2)
+    S         : Length of perimeter of lateral projection of model (m) excluding
+                waterline and slender bodies such as masts and ventilators (m)
+    C         : Distance from bow of centroid of lateral projected area (m)
+    M         : Number of distinct groups of masts or king posts seen in lateral
+                projection; king posts close against the bridge front are not
+              included
+
+    References:
+
+      R. M. Isherwood (1972). Wind Resistance of Merchant Ships.
+       RINA Transcripts 115, 327-338.
+
+    See also: blendermann94.m and exWindForce.m.
+
+    Original author: Thor I. Fossen
+    Date:      2001-09-10
+    Revisions: 2004-04.19 - Bugfix. Changed velocity from knots to m/s.
+               2008-11-20 - Changed name from windcoef to isherwood72, updated
+                            signs and notation to comply with Blendermann (1994).
+               2024-07-01 - Ensured that gamma_r is between 0-180 degrees when
+                            interpolating data.
     """
     gamma_r = np.asarray(gamma_r, dtype=float)
     angle = np.mod(np.abs(np.rad2deg(gamma_r)), 360)
@@ -190,6 +267,55 @@ def blendermann94(
 
     An array ``gamma_r`` is treated element by element, as upstream does for a
     column vector (a MATLAB row vector gives a matrix there).
+
+    MATLAB documentation
+    --------------------
+    From ``LIBRARY/environment/blendermann94.m``:
+
+    The function [tau_w,CX,CY,CK,CN] = blendermann94(gamma_r,V_r,AFw,ALw,sH,
+    sL,Loa,vessel_no) returns the wind force/moment vector
+    tau_w = [tausX, tauY, tauN] and the optionally wind coefficients CX, CY,
+    CK, and CN for merchant ships using the formulas of Blendermann (1994).
+
+    INPUTS:
+    gamma_r   : Relative wind angle (rad)
+    V_r       : Relative wind speed (m/s)
+    ALw       : Lateral projected area (m^2)
+    AFw       : Frontal projected area (m^2)
+    sH        : Vertical distance to centroid of ALw (from water line)
+    sL        : Horizontal distance to centroid of ALw (from main section)
+    Loa       : Length overall (m)
+    vessel_no :
+      1.  Car carrier
+      2.  Cargo vessel, loaded
+      3.  Cargo vessel, container on deck
+      4.  Container ship, loaded
+      5.  Destroyer
+      6.  Diving support vessel
+      7.  Drilling vessel
+      8.  Ferry
+      9.  Fishing vessel
+      10. Liquefied natural gas tanker
+      11. Offshore supply vessel
+      12. Passenger liner
+      13. Research vessel
+      14. Speed boat
+      15. Tanker, loaded
+      16. Tanker, in ballast
+      17. Tender
+
+    References:
+
+      W. Blendermann (1994). Parameter Identification of Wind Loads on Ships.
+        Journal of Wind Engineering and Industrial Aerodynamics 51, pp. 339-351.
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    See also: isherwood72.m.
+
+    Original author: Thor I. Fossen
+    Date:      2008-11-20
+    Revisions:
     """
     if vessel_no not in range(1, len(_BLENDERMANN) + 1):
         raise ValueError("vessel_no must be between 1 and 17")

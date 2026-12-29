@@ -153,6 +153,22 @@ def checkHydroVessel(matFile: str | Path) -> VesselCheck:
 
     MATLAB prints the report and can pick the file in a dialog; here the report
     is returned.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/checkHydroVessel.m``:
+
+    checkHydroVessel opens a file picker for an MSS vessel MAT-file.
+    checkHydroVessel(matFile) checks a specified file from the command line.
+
+    The report summarizes the force RAO grids and saved damping inputs. It
+    displays saved M, D and G or computes them in memory from the hydrodynamic
+    data and saved damping inputs. The calculation uses the saved PM frequency
+    parameter when present, or the MSS reference of 1.0 rad/s. The MAT-file is
+    read-only. A vessel-specific simulation can use its own damping settings.
+
+    Original author: Thor I. Fossen
+    Date:   2026-12-03
     """
     path = resolveHydroVesselFile(matFile)
     vessel = loadVessel(path)

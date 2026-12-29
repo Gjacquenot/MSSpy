@@ -93,6 +93,23 @@ def SIMdsrv(T_final: float = 1000, *, rng: RandomSource | None = None) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/SIMdsrv.m``:
+
+    This script simulates the Naval Postgraduate School's Deep Submergence Rescue
+    vehicle (DSRV) under depth-changing maneuvers. The depth autopilot is
+    designed using successive-loop closure and PID methods.
+
+    Dependencies:
+      DSRV.m    - DSRV dynamics
+
+    Original author: Thor I. Fossen
+    Date:       2024-04-20
+    Revisions:
+      2024-04-19: Enhanced compatibility with GNU Octave.
+      2024-07-10: Improved numerical accuracy by replacing Euler's method with RK4
     """
     rng = np.random.default_rng() if rng is None else rng
     h = 0.05
@@ -148,6 +165,54 @@ def SIMnpsauv(
         Control law:
         1: depth and heading autopilots
         2: 3-D ALOS path following of the waypoints
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/SIMnpsauv.m``:
+
+    This script simulates the Naval Postgraduate School (NPS) Autonomous
+    Underwater Vehicle (AUV), length 5.3 m, under depth and heading control
+    while exposed to ocean currents. It supports control strategies such as
+    MIMO PID pole-placement control and Adaptive Line-of-Sight (ALOS)
+    guidance for 3-D path following.
+
+    The simulation covers:
+      1. MIMO PID pole placement for pitch and yaw control (autopilots).
+      2. Adaptive Line-of-Sight (ALOS) control for path following using
+         straight lines and waypoint switching.
+
+    Dependencies:
+      npsauv.m              - Dynamics of the NPS AUV
+      oceanCurrents.m       - Bounded stochastic ocean-current model
+      refModel.m            - Reference model for autopilot systems
+      ALOS.m                - ALOS guidance algorithm for path following
+      LOSobserver.m         - Observer for LOS guidance
+      ssa.m                 - Angle wrapping
+
+    References:
+      E. M. Coates and T. I. Fossen (2025). A Spherical Amplitude-Phase Formulation
+          for 3-D Adaptive Line-of-Sight (ALOS) Guidance with USGES Stability
+          Guarantees, Automatica, Submitted.
+      T. I. Fossen & P. Aguiar (2024). A Uniform Semiglobal Exponential
+         Stable Adaptive Line-of-Sight (ALOS) Guidance Law for 3-D Path
+         Following. Automatica, 163, 111556.
+         https://doi.org/10.1016/j.automatica.2024.111556
+      A. J. Healey and Lienard, D. (1993). Multivariable Sliding Mode Control
+        for Autonomous Diving and Steering of Unmanned Underwater Vehicles,
+        IEEE Journal of Ocean Engineering 18(3):327-339.
+
+    Original author: Thor I. Fossen
+    Date: 2024-06-05
+    Revisions:
+      2024-07-10: Improved numerical accuracy by replacing Euler's method with RK4.
+      2025-05-13: Crab angle plots based on spherical representation (Coates and
+                  Fossen 2025).
+      2025-10-06: Redesigned the depth controller using outer-loop gradient
+                  descent (inversion-free backstepping with exact sin(theta) term)
+      2026-11-02: Use bounded Gauss-Markov currents from oceanCurrents, retaining
+                  RK4 integration and using BODY current components in diagnostics.
+      2026-11-03: Apply the desired turn-rate limit to the ALOS observer state.
+      2026-11-03: Use pitch- and yaw-rate errors in the PID derivative terms.
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")
@@ -343,6 +408,82 @@ def SIMremus100(
     currentModel
         stochastic: the current varies randomly around Vc, betaVc and vD_c
         constant: the current keeps these values
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/SIMremus100.m``:
+
+    This script simulates the Remus 100 Autonomous Underwater Vehicle (AUV)
+    under depth and heading control in ocean currents and directional waves.
+    It supports Euler angle and unit quaternion kinematics and features
+    advanced control strategies including PID pole-placement, integral sliding
+    mode control for heading, and Adaptive Line-of-Sight (ALOS) guidance for 2.5-D
+    and 3-D path following. For 2.5-D path following the desired pitch angle is
+    computed using a gradient-based outer-loop depth control law (gradient descent
+    on the depth tracking error).
+
+    Wave excitation and diagonal mean drift are evaluated at the Capytaine
+    reference CG every 0.1 s and transferred to the hull origin CO. The
+    deep-water attenuation scales first-order loads by exp(-k*Delta_d) and
+    mean drift by exp(-2*k*Delta_d), with Delta_d measured below the RAO depth.
+    The analytical REMUS mass matrix maps the resulting loads to acceleration.
+
+    Dependencies:
+      remus100.m            - Dynamics of the Remus 100 AUV
+      oceanCurrents.m       - Steady and bounded stochastic ocean currents
+      waveInitialization.m  - Directional spectrum and RAO setup
+      waveForceRAO.m        - First-order wave forces and elevation
+      waveDriftRAO.m        - Second-order mean wave-drift loads
+      integralSMCheading.m  - Integral sliding mode control for heading
+      refModel.m            - Reference model for autopilot systems
+      ALOSpsi.m             - 2-D ALOS guidance algorithm for path following
+      ALOS3D.m              - 3-D ALOS guidance algorithm for path following
+      LOSobserver.m         - Observer for LOS guidance
+      q2euler.m, ssa.m      - Utilities for quaternion to Euler conversion
+                              and angle wrapping
+      displayVehicleData    - Display the vehicle data and an image of the vehicle
+
+    References:
+      E. M. Coates and T. I. Fossen (2026). A Spherical Amplitude-Phase Formulation
+          for 3-D Adaptive Line-of-Sight (ALOS) Guidance with USGES Stability
+          Guarantees, Automatica 194, 113149S.
+      T. I. Fossen & P. Aguiar (2024). A Uniform Semiglobal Exponential
+         Stable Adaptive Line-of-Sight (ALOS) Guidance Law for 3-D Path
+         Following. Automatica, 163, 111556.
+         https://doi.org/10.1016/j.automatica.2024.111556
+
+    Original author: Thor I. Fossen
+    Date: 2021-06-28
+    Revisions:
+      2022-02-01: Autopilots redesign.
+      2022-05-06: Tuning update for remus100 dynamics.
+      2022-05-08: Support for quaternion kinematics.
+      2024-04-02: Simulation options for 3-D ALOS (Fossen and Aguiar 2024).
+      2024-04-21: Extended compatibility with GNU Octave.
+      2024-06-07: Included display of vehicle data using displayVehicleData.m.
+      2024-07-10: Improved numerical accuracy by replacing Euler's method
+                  with RK4 for the Euler angle representation.
+      2025-04-25: Improved logic and minor updates.
+      2025-05-13: Crab angle plots based on spherical amplitude-phase
+                  representation (Coates and Fossen 2025).
+      2025-10-06: Redesigned the depth controller using outer-loop gradient descent.
+      2025-12-07: Added control method for gradient-based depth control and 2.5-D ALOS.
+      2026-11-02: The depth reference model of control method 3 has its own
+                  acceleration state a_d_z. The propeller speed ramp
+                  stops at n_d instead of alternating around it (E. Krizman).
+      2026-11-02: Use bounded Gauss-Markov currents from oceanCurrents.
+                  Use BODY current components for AoA and sideslip diagnostics.
+      2026-11-03: Use the pitch-rate error q - q_d in PID derivative feedback.
+      2026-11-12: Add depth anti-windup at the pitch limit and use a third-order
+                  depth reference model with vertical-velocity feedforward in
+                  control methods 1 and 2 (E. Krizman).
+      2026-11-12: Control method 3 uses the same depth reference propagation,
+                  vertical-velocity feedforward and anti-windup as methods 1 a
+                  and 2 (E. Krizman).
+      2026-11-13: Reduce the heading observer gain K_f_psi in methods 3 and 4 to
+                  soften rudder transients at waypoint switches.
+      2026-12-25: Add wave and current GUI settings and depth-attenuated
+                  Capytaine excitation and mean drift at the hull origin.
     """
     if ControlFlag not in (1, 2, 3, 4):
         raise ValueError("ControlFlag must be 1, 2, 3 or 4")
@@ -651,6 +792,62 @@ def SIMlauvMarie(
         Mean direction the current flows towards, from North (rad).
     vD_c
         Mean vertical speed of the ocean current, positive down (m/s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/AUV/SIMlauvMarie.m``:
+
+    SIMlauvMarie simulates LAUV Marie at NTNU with depth/heading or ALOS control.
+    The 2.15 m LAUV is simulated under depth and heading control while exposed
+    to ocean currents and directional waves. It supports MIMO PID pole-placement
+    control and Adaptive Line-of-Sight (ALOS) guidance for 3-D path following.
+    First-order wave-induced forces are attenuated with vehicle depth and are
+    typically negligible below about 20 m for the default sea state. The
+    attenuation is frequency dependent, so very long waves can penetrate more
+    deeply. Second-order mean drift is attenuated with the square of the same
+    incident-wave amplitude factor because the drift load scales with A^2.
+    waveForceRAO accumulates signed encounter phase during changes in speed
+    and heading, consistent with Fossen (2027), Chapter 10.
+    The vehicle dynamics use a unified seakeeping-maneuvering model based on
+    MSS-Capytaine hydrodynamic data. The power-based constant hydrodynamic model
+    is augmented with nonlinear damping, cross-flow drag, and lift-drag terms.
+
+    The simulation covers:
+      1. MIMO PID pole placement for pitch and yaw control (autopilots).
+      2. Adaptive Line-of-Sight (ALOS) control for path following using
+         straight lines and waypoint switching.
+
+    Dependencies:
+      lauvMarie.m           - Dynamics of the LAUV Marie
+      oceanCurrents.m       - Bounded stochastic ocean-current model
+      refModel.m            - Reference model for autopilot systems
+      ALOS3D.m              - ALOS guidance algorithm for path following
+      LOSobserver.m         - Observer for LOS guidance
+      ssa.m                 - Angle wrapping
+      displayVehicleData.m  - Display vehicle particulars and photograph
+      waveDriftRAO.m        - Second-order mean wave-drift loads
+
+    References:
+      E. M. Coates and T. I. Fossen (2026). A Spherical Amplitude-Phase Formulation
+          for 3-D Adaptive Line-of-Sight (ALOS) Guidance with USGES Stability
+          Guarantees, Automatica 194, 113149S.
+      T. I. Fossen & P. Aguiar (2024). A Uniform Semiglobal Exponential
+         Stable Adaptive Line-of-Sight (ALOS) Guidance Law for 3-D Path
+         Following. Automatica, 163, 111556.
+         https://doi.org/10.1016/j.automatica.2024.111556
+
+    Original author: Thor I. Fossen
+    Date: 2026-10-14
+    Revisions:
+      2026-10-26: Accumulate signed encounter phase in waveForceRAO while
+                  retaining depth attenuation, consistent with Chapter 10.
+      2026-11-02: Use bounded Gauss-Markov currents from oceanCurrents, retaining
+                  RK4 integration and using BODY current components in diagnostics.
+      2026-11-03: Apply the desired turn-rate limit to the ALOS observer state.
+      2026-11-03: Use pitch- and yaw-rate errors in the PID derivative terms.
+      2026-11-14: Add second-order mean wave-drift loads.
+      2026-11-14: Add desired depth-rate feedforward to the outer-loop
+                  gradient residual, consistent with SIMremus100.
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")

@@ -160,6 +160,20 @@ def config_parameters(vessel: str) -> dict:
 
     Upstream has one script of that name per vessel. It prints ``MRB_CO`` as the
     text to paste into the WAMIT input file.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/vessels_wamit/fpso_wamitData/config_parameters.m``:
+
+    wamit FRC input files
+
+    From ``HYDRO/vessels_wamit/semisub_wamitData/config_parameters.m``:
+
+    viscous compensation
+
+    From ``HYDRO/vessels_wamit/tanker_wamitData/config_parameters.m``:
+
+    wamit FRC input files
     """
     scripts = {"fpso": _fpso, "semisub": _semisub, "tanker": _tanker}
     if vessel not in scripts:

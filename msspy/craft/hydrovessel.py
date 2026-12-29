@@ -26,6 +26,60 @@ def hydroVessel(
 
     ``vessel`` is the output of ``computeManeuveringModel`` with the fields
     ``kappa_4``, ``kappa_5`` and ``kappa_6`` added.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/hydroVessel.m``:
+
+    xdot = hydroVessel(x,tau_ext,vessel,Vc,betaVc) returns the time derivative
+    of a 12-state, 6-DOF vessel model. Body-fixed quantities use the
+    forward-starboard-down (FSD) convention. Velocities, model matrices and
+    generalized forces use vessel.hydrodynamic_reference. MSS-Capytaine
+    data use CG and the bundled WAMIT data use the waterline origin.
+
+    The equations of motion are
+
+      eta_dot = J(eta) * nu
+      nu_dot  = nu_c_dot + Minv * (tau_ext + tau_crossflow
+                 - (CRB + CA + D_nonlinear) * nu_r - G * eta)
+
+    where nu_r = nu - nu_c is the velocity relative to the ocean current.
+
+    Inputs:
+      x:        12x1 state vector
+                x = [u v w p q r north east down phi theta psi]'
+                Linear and angular velocities are in m/s and rad/s; positions
+                and Euler angles are in m and rad, respectively.
+      tau_ext:  6x1 external generalized force vector [N; N; N; Nm; Nm; Nm].
+                In SIMhydroVessel, tau_ext = tau + tau_wave1 + tau_wave2.
+      vessel:   Structure containing the constant maneuvering model:
+                  vessel.MRB, vessel.MA  - rigid-body and added-mass matrices
+                  vessel.Minv            - inverse total mass matrix
+                  vessel.D, vessel.G      - damping and restoring matrices
+                  vessel.kappa_4,5,6      - nonlinear damping coefficients
+                  vessel.hydrodynamic_reference - 'CG' or 'Waterline'
+                  vessel.r_bG            - Waterline-to-CG arm in FSD axes (m)
+                  vessel.main             - mass, radii of gyration, density,
+                                            dimensions, and hull data
+      Vc:       Horizontal ocean-current speed (m/s)
+      betaVc:   Current azimuth in NED, towards which the current flows (rad)
+
+    The current is constant and horizontal in NED. oceanCurrents rotates it
+    into BODY using the full roll, pitch and yaw attitude and computes its
+    BODY derivative consistently with the angular velocity [p q r]'.
+
+    Output:
+      xdot:     12x1 state derivative [nu_dot; eta_dot]
+
+    Reference:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+
+    Original author: Thor I. Fossen
+    Date:      2026-10-02
+    Revisions:
+      2026-11-02 : Use oceanCurrents for a constant horizontal NED current,
+                   rotated by the full attitude with a consistent derivative.
     """
     x = np.asarray(x, dtype=float).ravel()
     tau_ext = np.asarray(tau_ext, dtype=float).ravel()

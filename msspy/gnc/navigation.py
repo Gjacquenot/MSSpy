@@ -13,6 +13,73 @@ class EKF_5states:
 
     The state is position (2), speed over ground, course over ground and course
     rate. Create a new object to reset it (MATLAB's ``clear``).
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/EKF_5states.m``:
+
+    This function estimates the Speed Over Ground (SOG), Course Over Ground
+    (COG), and course rate from GNSS positions measurements (xn[k], yn[k])
+    expressed in NED or latitude-longitude (mu[k], l[k]) using the 5-state
+    discrete-time extended Kalman filter (EKF). The output is the next-step
+    prior estimate x_prd[k+1], including positions (x, y), SOG (U_g),
+    COG (chi), and course rate (omega_chi). Call at the end of the loop with
+    measurements from sample k, then use the result at sample k+1.
+    The EKF discrete-time state-space
+    model is (Fossen and Fossen, 2021):
+
+      x[k+1] = x[k] + h * U[k] * cos(chi[k])
+      y[k+1] = y[k] + h * U[k] * sin(chi[k])
+      U[k+1] = U[k] + h * ( -alpha_1 * U[k] + w_1[k] )
+      chi[k+1] = chi[k] + h * omega_chi[k]
+      omega_chi[k+1] = omega_chi[k] + h * ( -alpha_2 * omega_chi[k] + w_2[k] )
+
+      y_1[k] = x[k] + v_1[k]
+      y_2[k] = y[k] + v_2[k]
+
+    The script calling EKF_5states.m should include the command:
+
+      clear LOSchi EKF_5states
+
+    to clear the persistent variables x_prd_persistent, P_prd, and count.
+
+    Examples:
+      x_prd = EKF_5states(x, y, h, Z, 'NED', Qd, Rd)
+      x_prd = EKF_5states(x, y, h, Z, 'NED', Qd, Rd, alpha_1, alpha_2, x_prd_init)
+    where x_prd = [x, y, U, chi, omega_chi]
+
+      x_prd = EKF_5states(mu, l, h, Z, 'LL', Qd, Rd)
+      x_prd = EKF_5states(mu, l, h, Z, 'LL', Qd, Rd, alpha_1, alpha_2, x_prd_init)
+    where x_prd = [mu, l, U, chi, omega_chi]
+
+    Inputs:
+     position1, position2: North-East positions (m) or Latitude-Longitude (rad)
+     h:         Sampling time (s)
+     Z:         Position measurement frequency (Z times slower). Must be integer
+     frame:     'NED' (North-East-Down) or 'LL' (Latitude-Longitude)
+     Qd:        2x2 covariance of sampled process noise w[k]; Ed includes h
+     Rd:        EKF 2x2 position measurement covariance matrix
+     alpha_1:   (Optionally), Singer constant, speed
+     alpha_2:   (Optionally), Singer constant, course rate
+     x_prd_init: (Optionally), Initial predicted state vector x_prd_persistent
+
+    See exOtterEKF.m and SIMmariner.m for case studies using EKF_5states.m to
+    estimate the COG, SOG, and course rate.
+
+    References:
+      S. Fossen and T. I. Fossen (2021). Five-state Extended Kalman Filter for
+        Estimation of Speed Over Ground (SOG), Course Over Ground (COG) and
+        Course Rate of Unmanned Surface Vehicles (USVs): Experimental Results.
+        Sensors 21(23).
+
+    Original author: Thor I. Fossen
+    Date:     2021-07-25
+    Revisions:
+      2024-07-27 - Added optional initial state vector x_prd_init.
+      2026-11-01 - Include WGS-84 curvature-radius derivatives in the LL
+                   Jacobian and allow separate optional Singer constants.
+                   Return the next-step prediction, consistently with MSS INS
+                   functions, and clarify sampled-noise covariance.
     """
 
     def __init__(self) -> None:

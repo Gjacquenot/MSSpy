@@ -71,6 +71,29 @@ def SIMclarke83(T_final: float = 140) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMclarke83.m``:
+
+    This script simulates a ship, characterizing its dynamics based on
+    specified main dimensions: length (L), breadth (B), and draft (T). It
+    uses hydrodynamic data based on:
+
+    Reference:
+      D. Clarke, P. Gedling, and G. Hine (1983). The application of manoeuvring
+      criteria in hull design using linear theory. Transactions of the Royal
+      Institution of Naval Architects, Vol. 125, pp. 45-68.
+
+    Dependencies:
+      clarke83.m - Function implementing Clarke's linear maneuvering model.
+
+    Original author: Thor I. Fossen
+    Date:   2020-10-22
+    Revisions:
+      2024-03-27 : Using forward and backward Euler to integrate xdot.
+                   Added animation of the ship North-East positions.
+      2024-04-19 : Enhanced compatibility with GNU Octave.
     """
     h = 0.05
     psi_ref = np.deg2rad(10)
@@ -106,6 +129,27 @@ def SIMcontainer(T_final: float = 600) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMcontainer.m``:
+
+    This script simulates the dynamics of a container ship under feedback
+    control. The script concurrently simulates the ship using both a linear
+    model, defined in 'Lcontainer.m', and a nonlinear model, defined in
+    'container.m'. The outcomes of both simulations are then plotted side by
+    side for comparative analysis.
+
+    Dependencies:
+      container.m     - Nonlinear container ship model
+      Lcontainer.m    - Linearized container ship model
+      rk4.m           - RK4 integrations method
+
+    Original author: Thor I. Fossen
+    Date:      2018-07-21
+    Revisions:
+      2024-04-19: Enhanced compatibility with GNU Octave.
+      2024-07-10: Improved numerical accuracy by replacing Euler's method with RK4
     """
     h = 0.1
     Kp, Td = 1, 10
@@ -199,6 +243,24 @@ def SIMfrigate(T_final: float = 300) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMfrigate.m``:
+
+    This script simulates a heading-controlled frigate with a length of
+    100 meters, employing a PID control strategy with reference feedforward.
+    The frigate's dynamics is modeled using the Norrbin (1963) nonlinear
+    model, providing realistic simulation of naval vessel behavior under
+    various control scenarios.
+
+    Dependencies:
+      frigate.m   - Frigate dynamics
+      refModel.m  - Reference model for autopilot systems
+
+    Original author: Thor I. Fossen
+    Date:       2024-04-20
+    Revisions:
     """
     return _nomoto_autopilot(frigate, T_final, 10, 27.0, 0.18, (30, 70), True)
 
@@ -212,6 +274,24 @@ def SIMzeefakkel(T_final: float = 500) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMzeefakkel.m``:
+
+    This script simulates a heading-controlled ship, the Zeefakkel with a
+    length of 45 meters, employing a PID control strategy with reference
+    feedforward. The ship dynamics is modeled using the Norrbin (1963)
+    nonlinear model, providing realistic simulation of the ship turning
+    behavior under various control scenarios.
+
+    Dependencies:
+      zeefakkel.m - Craft dynamics
+      refModel.m  - Reference model for autopilot systems
+
+    Original author: Thor I. Fossen
+    Date:       2024-06-10
+    Revisions:
     """
     return _nomoto_autopilot(zeefakkel, T_final, 6, 31.0, 0.5, (-100, 60), False)
 
@@ -234,6 +314,44 @@ def SIMmariner(
         Control law:
         1: heading autopilot
         2: LOS path following of the waypoints
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMmariner.m``:
+
+    This script simulates the dynamic behavior of a Mariner-Class Cargo Vessel,
+    length 160.93 m, under PID heading control, and waypoint path-following
+    control using a course autopilot (Fossen 2022). The Speed Over Ground
+    (SOG) and Course over Ground (COG) are estimated during path following
+    using the 5-state Extended Kalman Filter (EKF) by Fossen and Fossen (2021).
+
+    Dependencies:
+      mariner.m           - Vessel dynamics.
+      EKF_5states.m       - EKF for estimation of SOG and COG.
+      refModel.m          - Reference model for autopilot systems.
+      LOSchipsi.m         - LOS guidance algorithm for path following.
+      LOSobserver.m       - Observer for LOS guidance.
+      controlMethods.m    - Menu for choosing control law.
+
+    References:
+      T. I. Fossen (2022). Line-of-sight Path-following Control utilizing an
+         Extended Kalman Filter for Estimation of Speed and Course over Ground
+         from GNSS Positions. Journal of Marine Science and Technology 27,
+         pp. 806-813.
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd., Chichester, UK.
+      S. Fossen and T. I. Fossen (2021). Five-state Extended Kalman
+         Filter for Estimation of Speed Over Ground (SOG), Course Over Ground
+         (COG) and Course Rate of Unmanned Surface Vehicles (USVs):
+         Experimental Results. Sensors 21(23).
+
+    Original author: Thor I. Fossen
+    Date:       2018-07-21
+    Revisions:
+      2024-03-27: Added animation of the ship's North-East positions.
+      2024-04-19: Enhanced compatibility with GNU Octave.
+      2024-05-16: Added an option for LOS path-following course control.
+      2024-07-10: Improved numerical accuracy by replacing Euler's method with RK4
     """
     if ControlFlag not in (1, 2):
         raise ValueError("ControlFlag must be 1 or 2")
@@ -354,6 +472,26 @@ def SIMnavalvessel(T_final: float = 600, *, rng: RandomSource | None = None) -> 
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMnavalvessel.m``:
+
+    This script simulates a naval vessel under PD heading control.
+
+    Dependencies:
+      navalvessel.m   - Naval vessel dynamics (Blanke and Christensen, 1993).
+
+    Reference:
+      M. Blanke and A. Christensen (1993). Rudder-roll damping autopilot
+      robustness to sway-yaw-roll couplings. 10th Ship Control
+      Systems Symposium, Ottawa, Canada.
+
+    Original author: Thor I. Fossen
+    Date:        2019-05-27
+    Revisions:
+      2024-03-27 : Added animation of the ship North-East positions.
+      2024-04-22 : Enhanced compatibility with GNU Octave.
     """
     rng = np.random.default_rng() if rng is None else rng
     h = 0.05
@@ -396,6 +534,22 @@ def SIMnorthernClipper(
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMnorthernClipper.m``:
+
+    SIMnorthernClipper simulates nonlinear PID dynamic positioning with
+    the 76.2 m Northern Clipper low-speed model and example thruster
+    parameters.
+
+    Dependencies:
+      northernClipper.m   - Northern Clipper low-speed dynamics.
+      PIDnonlinearMIMO.m   - Implements the MIMO nonlinear PID controller.
+
+    Original author: Thor I. Fossen
+    Date:       2026-08-12
+    Revisions:
     """
     rng = np.random.default_rng() if rng is None else rng
     h = 0.1
@@ -462,6 +616,31 @@ def SIMtanker(T_final: float = 2000) -> dict:
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMtanker.m``:
+
+    Simulate the 304.8 m ESSO OSAKA tanker in calm water. The nonlinear
+    surge, sway, yaw, rudder, and shaft dynamics are integrated by RK4.
+    The shared PID heading autopilot uses the straight-ahead rudder gain.
+
+    North and east positions describe the model origin projected onto
+    the design waterline. The autopilot uses heading and yaw rate.
+
+    Dependencies:
+      tanker           - Nonlinear 3-DOF tanker model
+      headingAutopilot - PID heading control with a third-order reference model
+      rk4              - Fixed-step integration with a held actuator command
+
+    Reference:
+      W. B. van Berlekom and T. A. Goddard (1972). Maneuvering of Large
+      Tankers. Transactions of SNAME, 80, 264-298.
+
+    Original author: Thor I. Fossen
+    Date:      2024-05-02
+    Revisions:
+      2026-12-21: Clarify the analytical model and waterline convention.
     """
     h = 0.1
     water_depth = 100
@@ -510,6 +689,32 @@ def SIMsemisub(T_final: float = 200, *, rng: RandomSource | None = None) -> dict
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMsemisub.m``:
+
+    This script simulates a semisubmersible with two pontoons and four columns.
+    rig('CG') supplies the model matrices at CG. The simulator transfers
+    them to the selected CO, where eta, nu and the DP wrench are expressed.
+    The CO defaults to midships on the design waterline.
+
+    Main characteristics:
+      m = 27 162 500 kg (mass)
+      H_p = 13.0 m (pontoon height)
+      B_p = 12.0 m (pontoon width)
+      L_p = 84.6 m (pontoon length)
+      Design draft = 23.6 m
+
+    Original author: Thor I. Fossen
+    Date:       2019-03-12
+    Revisions:
+      2020-10-22 : Tuning of the PID controller.
+      2020-08-04 : Major updates.
+      2024-03-27 : DP control law replaced by PIDnonlinearMIMO.m.
+      2024-04-19 : Enhanced compatibility with GNU Octave.
+      2026-12-04 : Integrate at CG using rig('CG') and use a selectable CO
+                   for DP and logging, with the design waterline as default.
     """
     rng = np.random.default_rng() if rng is None else rng
     model = rig("CG")
@@ -636,6 +841,43 @@ def SIMosv(
         Control allocation:
         0: pseudoinverse, with fixed azimuth angles
         1: optimal allocation of the thrusts and azimuth angles
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/SIMosv.m``:
+
+    SIMosv simulates dynamic positioning of the 82.8 m supply vessel in a constant
+    ocean current, with wave-frequency (WF) motion from supply.mat.
+    osv.m evaluates the low-frequency (LF), power-based hull dynamics from
+    supply.mat. The state, DP setpoint, inertia used for PID tuning, and thruster
+    lever arms refer to the selected CO, which defaults to midships on the
+    design waterline.
+
+    The DP controller receives the LF state directly. Motion RAOs supply eta_WF
+    and nu_WF for the plotted total motion (Fossen 2027, Chapter 10). Set
+    environment.Hs = 0 for the current-only case.
+
+    PIDnonlinearMIMO implements Fossen (2027, Algorithm 15.2). Allocation uses
+    either a fixed-azimuth pseudoinverse with RPM saturation (ALLOC = 0) or
+    constrained optimization with fmincon (ALLOC = 1, MATLAB Optimization
+    Toolbox) as described in Fossen (2027, Section 15.1.4). GNU Octave selects
+    ALLOC = 0 automatically.
+
+    References:
+      Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+        Control, 3rd ed., John Wiley & Sons Ltd., Chapter 15, Motion Control Systems.
+
+      Fossen, T. I. (2025). Maneuvering coefficient estimation from frequency-
+        dependent added mass and damping: A power-based approach. Ocean Engineering,
+        341, 122494. https://doi.org/10.1016/j.oceaneng.2025.122494
+
+    Original author: Thor I. Fossen
+    Date:      2024-03-25
+    Revisions:
+      2024-07-10: Replaced Euler integration with RK4.
+      2026-12-04: Use supply.mat from MSS-Capytaine.  Set the fixed stern azimuths
+                  for sway authority in the default current and enforce rated RPM
+                  in fixed allocation. Add WF position and velocity using motion RAOs.
     """
     if ALLOC not in (0, 1):
         raise ValueError("ALLOC must be 0 or 1")

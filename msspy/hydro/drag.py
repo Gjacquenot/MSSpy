@@ -70,7 +70,36 @@ _KAPPA_SUPERCRITICAL = [0.80, 0.80, 0.82, 0.90, 0.98, 0.99, 1.00]
 
 
 def Hoerner(B: float, T: float) -> float:
-    """2-D cross-flow drag coefficient from beam ``B`` and draft ``T``."""
+    """2-D cross-flow drag coefficient from beam ``B`` and draft ``T``.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/Hoerner.m``:
+
+    Hoerner computes the 2D Hoerner cross-flow form coeff. as a function of B and T.
+    The data is digitized and interpolation is used to compute other data points
+    than those in the table
+
+     CY_2D = Hoerner(B,T)
+
+    Output:
+       CY_2D:    2D Hoerner cross-flow form coefficient
+
+    Inputs:
+       T:      draft (m)
+       B:      beam  (m)
+
+    Original author: Thor I. Fossen
+    Date:   2007-12-01
+    Revisions:
+      2026-10-07 : Clamped interpolation to the tabulated range (E. Krizman)
+
+    Reference:
+    A. J. P. Leite, J. A. P. Aranha, C. Umeda and M. B. conti (1998).
+    Current force in tankers and bifurcation of equilibrium of turret
+    systems: hydrodynamic model and experiments.
+    Applied Ocean Research 20, pp. 145-256.
+    """
     for name, value in (("B", B), ("T", T)):
         if not (np.isfinite(value) and value > 0):
             raise ValueError(f"{name} must be a positive, finite scalar")
@@ -79,7 +108,35 @@ def Hoerner(B: float, T: float) -> float:
 
 
 def cylinderDrag(L: float, B: float, nu_r: ArrayLike) -> float:
-    """2-D cross-flow drag coefficient of a cylinder of length ``L``, diameter ``B``."""
+    """2-D cross-flow drag coefficient of a cylinder of length ``L``, diameter ``B``.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/cylinderDrag.m``:
+
+    Reynolds number and aspect ratio dependent 2D drag coefficient for cylinders.
+    Literature data was digitized and interpolation is used to compute intermediate
+    points.
+
+     Cd_2D = cylinderDrag(L,B,nu_r)
+
+    Output:
+       Cd_2D: 2D drag coefficient
+
+    Inputs:
+       L: length
+       B: beam
+       nu_r = [u-u_c, v-v_c, w-w_c, p, q, r]': Relative velocity vector
+
+    Original author: M. Seidl
+    Date: 2025-06-09
+    Revisions:
+      2026-10-05 Corrected Reynolds number to use the cylinder diameter (Enio Krizman)
+
+    Reference:
+      DNV-RP-C205, Environmental conditions and environmental loads
+      Recommended practice, Edition 2025-04
+    """
     nu_r = np.asarray(nu_r, dtype=float)
     Re = np.hypot(nu_r[1], nu_r[2]) * B / 1e-6
     Cd = np.interp(Re, _CYLINDER[:, 0], _CYLINDER[:, 1])

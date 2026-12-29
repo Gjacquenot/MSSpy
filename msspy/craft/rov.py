@@ -85,7 +85,48 @@ class _ROV:
 
 
 class blueROV2(_ROV):
-    """BlueROV2 with six thrusters."""
+    """BlueROV2 with six thrusters.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/ROV/models/blueROV2.m``:
+
+    blueROV2  Unified 6-DOF seakeeping and maneuvering model for BlueROV2.
+
+    [xdot, vessel, B] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
+      x = [u v w p q r north east down phi theta psi]' is the state in
+          forward-starboard-down body axes and NED coordinates (SI units).
+      tau_ext = [X Y Z K M N]' contains the applied forces and moments at CG
+          (N, N m), including control, first-order waves, and mean wave drift.
+      Vc, betaVc, vD_c specify horizontal current speed (m/s), NED azimuth
+          (rad), and positive-down vertical current velocity (m/s).
+      w0_spectrum is the PM frequency parameter (rad/s) used for the
+          power-based reduction. It defaults to 1 rad/s if omitted or empty.
+      B maps six signed thruster forces (N) to the applied wrench at CG.
+          Thrusters 1, 3, and 5 are starboard, and 2, 4, and 6 are port.
+          The pairs are front horizontal, rear horizontal, and vertical.
+
+    The MSS-Capytaine export uses hydrodynamic_reference = 'CG'.
+    The viscous-damping inputs come from the MAT-file. The equivalent matrices
+    are cached and recomputed when w0_spectrum changes. Run "clear blueROV2"
+    to reload an updated MAT-file.
+
+      eta_dot = J(eta) * nu
+      M * nu_r_dot + (CRB + CA + D(nu_r)) * nu_r + g(eta) = tau_ext
+
+    Weight and buoyancy are computed separately from mass and displaced volume.
+    SIMblueROV2 evaluates the wave RAOs and applies the loads through tau_ext.
+
+    References:
+      T. I. Fossen (2025). Maneuvering Coefficient Estimation from Frequency-
+      Dependent Added Mass and Damping: A Power-Based Approach. Ocean
+      Engineering, 341, 122494.
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd.
+
+    Original author: Thor I. Fossen
+    Date:      2026-12-02
+    """
 
     _file = "blueROV2.mat"
 
@@ -106,7 +147,52 @@ class blueROV2(_ROV):
 
 
 class blueROV2Heavy(_ROV):
-    """BlueROV2 Heavy with eight thrusters."""
+    """BlueROV2 Heavy with eight thrusters.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/ROV/models/blueROV2Heavy.m``:
+
+    blueROV2Heavy  Unified 6-DOF seakeeping and maneuvering model for BlueROV2 Heavy.
+
+    [xdot, vessel, B] = blueROV2Heavy(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
+      x = [u v w p q r north east down phi theta psi]' is the state in
+          forward-starboard-down body axes and NED coordinates (SI units).
+      tau_ext = [X Y Z K M N]' contains the applied forces and moments at CG
+          (N, N m), including control, first-order waves, and mean wave drift.
+      Vc, betaVc, vD_c specify horizontal current speed (m/s), NED azimuth
+          (rad), and positive-down vertical current velocity (m/s).
+      w0_spectrum is the PM frequency parameter (rad/s) used for the
+          power-based reduction. It defaults to 1 rad/s if omitted or empty.
+      B is the 6-by-8 thruster configuration matrix in Skaldebo et al. (2023),
+          Eq. (24), referenced to CG. Columns 1:4 are horizontal thrusters and
+          columns 5:8 are vertical thrusters. The paper's numbering and signed
+          thrust directions are retained, including vertical signs [-1 1 1 -1].
+
+    The MSS-Capytaine export uses hydrodynamic_reference = 'CG'.
+    The viscous-damping inputs come from the MAT-file. The equivalent matrices
+    are cached and recomputed when w0_spectrum changes. Run "clear blueROV2Heavy"
+    to reload an updated MAT-file.
+
+      eta_dot = J(eta) * nu
+      M * nu_r_dot + (CRB + CA + D(nu_r)) * nu_r + g(eta) = tau_ext
+
+    Weight and buoyancy are computed separately from mass and displaced volume.
+    SIMblueROV2Heavy evaluates the wave RAOs and applies the loads through tau_ext.
+
+    References:
+      M. Skaldebo, H. B. Amundsen, B. Su, and E. Kelasidi (2023). Modeling of
+      Remotely Operated Vehicle (ROV) Operations for Aquaculture. IEEE ICMA,
+      pp. 705-712. https://doi.org/10.1109/ICMA57826.2023.10215600
+      T. I. Fossen (2025). Maneuvering Coefficient Estimation from Frequency-
+      Dependent Added Mass and Damping: A Power-Based Approach. Ocean
+      Engineering, 341, 122494.
+      T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and Motion
+      Control, 3rd ed., John Wiley & Sons Ltd.
+
+    Original author: Thor I. Fossen
+    Date:      2026-12-03
+    """
 
     _file = "blueROV2Heavy.mat"
 

@@ -214,6 +214,36 @@ def SIMblueROV2(T_final: float = 250, *, rng: UniformSource | None = None) -> di
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/ROV/SIMblueROV2.m``:
+
+    SIMblueROV2 simulates BlueROV2 with gradient-based depth control and
+    horizontal ALOS waypoint following in an ocean current and directional waves.
+    The controllers command body-fixed heave force and yaw moment. A constant
+    surge force drives the vehicle along the path. The requested wrench is
+    allocated to six T200 thrusters using a minimum-norm right inverse.
+    The command is [X_d 0 Z_d 0 0 N_d]' in [X Y Z K M N] order. The allocator
+    uses the five independent axes [1 2 3 4 6]. The applied pitch moment is
+    determined by the full thruster geometry.
+
+    SIMblueROV2 plots depth and heading tracking, the North-East path, body
+    velocities, Euler angles, total wave loads, and commanded and applied
+    thruster speeds. It also displays a vehicle photograph and particulars.
+    The six figures are arranged in two rows across the screen.
+    Each row of simdata stores:
+      [z_ref z_d psi_d y_e x' tau_cmd' tau_wave1' tau_wave2' rpm_cmd' rpm']
+    The first two columns store the linear depth schedule and the eased depth
+    setpoint. The 12-state x and 6-DOF loads use the order given by blueROV2.
+
+    Reference:
+      T. I. Fossen (2023). An Adaptive Line-of-Sight (ALOS) Guidance Law for
+      Path Following of Aircraft and Marine Craft. IEEE Transactions on
+      Control Systems Technology, 31(6), 2887-2894.
+
+    Original author: Thor I. Fossen
+    Date:      2026-12-02
     """
     return _simulate(blueROV2(), [0, 1, 2, 3, 5], T_final, rng)
 
@@ -227,6 +257,40 @@ def SIMblueROV2Heavy(T_final: float = 250, *, rng: UniformSource | None = None) 
     ----------
     T_final
         Simulated time (s).
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/ROV/SIMblueROV2Heavy.m``:
+
+    SIMblueROV2Heavy simulates BlueROV2 Heavy with gradient-based depth control and
+    horizontal ALOS waypoint following in an ocean current and directional waves.
+    The controllers command body-fixed heave force and roll, pitch, and yaw
+    moments. A constant surge force drives the vehicle along the path. The wrench is
+    allocated to eight T200 thrusters using a minimum-norm right inverse.
+    The command is [X_d 0 Z_d K_d M_d N_d]' in [X Y Z K M N] order. The
+    allocator uses all six axes. Roll and pitch PD feedback keeps the vehicle
+    level during the dive and ascent. The full wrench is achieved before
+    individual thruster saturation.
+
+    SIMblueROV2Heavy plots depth and heading tracking, the North-East path, body
+    velocities, Euler angles, total wave loads, and commanded and applied
+    thruster speeds. It also displays a vehicle photograph and particulars.
+    The six figures are arranged in two rows across the screen.
+    Each row of simdata stores:
+      [z_ref z_d psi_d y_e x' tau_cmd' tau_wave1' tau_wave2' rpm_cmd' rpm']
+    The first two columns store the linear depth schedule and the eased depth
+    setpoint. The 12-state x and 6-DOF loads use the order given by blueROV2Heavy.
+
+    References:
+      M. Skaldebo, H. B. Amundsen, B. Su, and E. Kelasidi (2023). Modeling of
+      Remotely Operated Vehicle (ROV) Operations for Aquaculture. IEEE ICMA,
+      pp. 705-712. https://doi.org/10.1109/ICMA57826.2023.10215600
+      T. I. Fossen (2023). An Adaptive Line-of-Sight (ALOS) Guidance Law for
+      Path Following of Aircraft and Marine Craft. IEEE Transactions on
+      Control Systems Technology, 31(6), 2887-2894.
+
+    Original author: Thor I. Fossen
+    Date:      2026-12-03
     """
     return _simulate(blueROV2Heavy(), [0, 1, 2, 3, 4, 5], T_final, rng)
 
