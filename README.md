@@ -142,10 +142,11 @@ chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 
 ## Simulations
 
-Each of the 26 `SIM*` simulations of MSS is a function `SIMname`, in the
-`*_sim.py` module of its kind of vehicle in [`msspy.craft`](msspy/craft), or in
-[`msspy.ins.sim`](msspy/ins/sim.py) for navigation. `msspy SIMname` runs it
-and draws the figures of the MATLAB script with Matplotlib.
+The 26 `SIM*` simulation scripts of MSS are available as functions of the same
+name. Those of vehicles are grouped by type of vehicle, in the `*_sim.py` modules
+of [`msspy.craft`](msspy/craft), and those of navigation are in
+[`msspy.ins.sim`](msspy/ins/sim.py). To run one and draw the figures of the
+MATLAB script with Matplotlib, type `msspy SIMname`.
 
 ### Run a simulation
 
@@ -297,9 +298,10 @@ imported when a figure is drawn.
 
 ## Examples
 
-Each script `exName.m` of `mssExamples` is a function `exName` that returns what
-the script plots or prints, with angles in radians. Its figures are drawn by
-`plotExName`, in the same module:
+The scripts of `mssExamples` are also available as functions of the same name:
+`exName` replaces `exName.m`. Instead of plotting and printing, it returns the
+data, with angles in radians. To draw the figures, pass this data to
+`plotExName`, found in the same module:
 
 ```python
 from msspy.examples.control import exSMC, plotExSMC
