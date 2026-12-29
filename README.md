@@ -13,6 +13,31 @@ endorsed by the MSS author. MATLAB and Octave are not needed to use it.
 `msspy` is both the distribution and the import name. This port is not on PyPI,
 and the `msspy` package found there does not contain it: install from source.
 
+## Table of Contents
+
+- [What the repository contains](#what-the-repository-contains)
+- [Install](#install)
+  - [Remove the virtual environment](#remove-the-virtual-environment)
+- [Get help: the entry points](#get-help-the-entry-points)
+- [The library](#the-library)
+  - [Data and small tools](#data-and-small-tools)
+- [Simulations](#simulations)
+  - [Run a simulation](#run-a-simulation)
+  - [Choose a simulation](#choose-a-simulation)
+  - [From Python](#from-python)
+  - [Plot from your own code](#plot-from-your-own-code)
+- [Examples](#examples)
+- [Demos](#demos)
+- [Differences from MATLAB](#differences-from-matlab)
+- [Development](#development)
+  - [Install from source](#install-from-source)
+  - [Code quality](#code-quality)
+  - [Layout](#layout)
+  - [Porting a function](#porting-a-function)
+  - [Following upstream](#following-upstream)
+- [Status of the port](#status-of-the-port)
+- [License](#license)
+
 ## What the repository contains
 
 | Part | Content | Entry point |
