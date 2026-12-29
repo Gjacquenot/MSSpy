@@ -35,7 +35,7 @@ from .demos import (
 )
 from .estimation import (
     plotExEKF,
-    plotExEKFparamterEstimation,
+    plotExEKFparameterEstimation,
     plotExINSwaveFilter,
     plotExKalmanWavefilterAutopilot,
     plotExKF,
@@ -81,7 +81,7 @@ from .waves import (
 
 __all__ = [
     "plotExEKF",
-    "plotExEKFparamterEstimation",
+    "plotExEKFparameterEstimation",
     "plotExFFT",
     "plotExFeedback",
     "plotExHermiteWaypoints",

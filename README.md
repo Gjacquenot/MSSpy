@@ -331,7 +331,7 @@ angles: `--help` marks these options as required.
 
 | Module | Functions |
 |---|---|
-| `examples.estimation` | `exEKF`, `exEKFparamterEstimation`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
+| `examples.estimation` | `exEKF`, `exEKFparameterEstimation`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
 | `examples.control` | `exFeedback`, `exIntWindup`, `exKT`, `exLQFinHor`, `exLQR`, `exLQtrack`, `exObsCtr`, `exQuadProg`, `exRefMod`, `exSMC`, `exSTA` |
 | `examples.analysis` | `exFFT`, `exLinspec`, `exMDS`, `exMSI`, `exNomoto`, `exRegularWaveEstimation`, `exResonance` |
 | `examples.hydrostatics` | `exAUVHydrostatics`, `exBoxShapedShip`, `exLoadCondition`, `exPlotGM`, `exShipHydrostatics` |
@@ -369,6 +369,8 @@ printed.
 
 - MATLAB row and column vectors are 1-D NumPy arrays; multiple outputs are tuples.
 - Indices (waypoints, path samples) start at 0.
+- `exEKFparameterEstimation` corrects the spelling of MATLAB's
+  `exEKFparamterEstimation`.
 - Functions that keep `persistent` variables are classes with the same name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.

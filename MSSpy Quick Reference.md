@@ -433,7 +433,7 @@ from msspy.examples.control import (
 )
 from msspy.examples.estimation import (
     exEKF,  # extended Kalman filter of a nonlinear system
-    exEKFparamterEstimation,  # state and parameter estimation
+    exEKFparameterEstimation,  # state and parameter estimation
     exINSwaveFilter,  # wave filtering of INS measurements
     exKalmanWavefilterAutopilot,  # Kalman wave filtering and heading control
     exKF,  # discrete-time Kalman filter

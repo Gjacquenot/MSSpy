@@ -83,7 +83,7 @@ def exEKF(
     return data
 
 
-def exEKFparamterEstimation(N: int = 4000, *, rng: RandomSource | None = None) -> dict:
+def exEKFparameterEstimation(N: int = 4000, *, rng: RandomSource | None = None) -> dict:
     """Extended Kalman filter that also estimates a damping coefficient.
 
     Fields: ``time``, ``x``, ``x_hat`` (state and coefficient), ``y_m`` and the

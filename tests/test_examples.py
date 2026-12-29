@@ -340,7 +340,7 @@ RUNS = {
     "../mssDemos/KinDemo": demos.KinDemo,
     "../mssDemos/WaveDemo": demos.WaveDemo,
     "exEKF": lambda: estimation.exEKF(rng=FakeRng()),
-    "exEKFparamterEstimation": lambda: estimation.exEKFparamterEstimation(
+    "exEKFparamterEstimation": lambda: estimation.exEKFparameterEstimation(
         rng=FakeRng()
     ),
     "exFeedback": lambda: control.exFeedback(rng=FakeRng()),
