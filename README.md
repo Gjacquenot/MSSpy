@@ -16,18 +16,20 @@ and the `msspy` package found there does not contain it: install from source.
 ## Table of Contents
 
 - [What the repository contains](#what-the-repository-contains)
-- [Install](#install)
-  - [Remove the virtual environment](#remove-the-virtual-environment)
-- [Get help: the entry points](#get-help-the-entry-points)
-- [The library](#the-library)
-  - [Data and small tools](#data-and-small-tools)
-- [Simulations](#simulations)
-  - [Run a simulation](#run-a-simulation)
-  - [Choose a simulation](#choose-a-simulation)
-  - [From Python](#from-python)
-  - [Plot from your own code](#plot-from-your-own-code)
-- [Examples](#examples)
-- [Demos](#demos)
+- [Getting started](#getting-started)
+  - [Install](#install)
+    - [Remove the virtual environment](#remove-the-virtual-environment)
+  - [Get help: the entry points](#get-help-the-entry-points)
+  - [Run a first demo](#run-a-first-demo)
+- [MSSpy library](#msspy-library)
+  - [The library](#the-library)
+    - [Data and small tools](#data-and-small-tools)
+  - [Simulations](#simulations)
+    - [Choose a simulation](#choose-a-simulation)
+    - [Run a simulation from CLI](#run-a-simulation-from-cli)
+    - [Run a simulation from Python API](#run-a-simulation-from-python-api)
+  - [Examples](#examples)
+  - [Demos](#demos)
 - [Differences from MATLAB](#differences-from-matlab)
 - [Development](#development)
   - [Install from source](#install-from-source)
@@ -51,7 +53,9 @@ The [MSSpy Quick Reference](MSSpy%20Quick%20Reference.md) lists the functions by
 topic, with their imports, as the
 [MSS Quick Reference](https://github.com/cybergalactic/MSS/blob/master/MSS%20Quick%20Reference.md) does for MATLAB.
 
-## Install
+## Getting started
+
+### Install
 
 Python 3.11 or later is needed. MATLAB, Octave and the MSS submodule are not.
 
@@ -78,7 +82,7 @@ rm -rf .venv    # Windows: rmdir /s /q .venv (PowerShell: Remove-Item -Recurse -
 This removes the `msspy` command and everything `pip` installed in `.venv`. The
 cloned files stay, so you can create the environment again with the steps above.
 
-## Get help: the entry points
+### Get help: the entry points
 
 The installation adds the `msspy` command. `python -m msspy` does the same, so
 use it if your shell does not find `msspy`.
@@ -111,7 +115,27 @@ from msspy.craft.auv_sim import SIMremus100
 help(SIMremus100)
 ```
 
-## The library
+### Run a first demo
+
+To check the installation, run the demo of attitude kinematics. It takes a few
+seconds and opens one figure, which compares Euler angles with unit quaternions:
+
+```bash
+msspy KinDemo
+```
+
+Without a screen, save the figure as `out/kin_fig1.png` instead:
+
+```bash
+msspy KinDemo --basename out/kin --no-display
+```
+
+The [demos](#demos), [simulations](#simulations) and [examples](#examples) are
+run in the same way.
+
+## MSSpy library
+
+### The library
 
 | Package | Content |
 |---|---|
@@ -156,7 +180,7 @@ guidance = LOSchi()
 chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 ```
 
-### Data and small tools
+#### Data and small tools
 
 | Module | Functions |
 |---|---|
@@ -165,7 +189,7 @@ chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 | [`msspy.gnc.nomoto`](msspy/gnc/nomoto.py) | `nomoto` |
 | [`msspy.library.wave_response`](msspy/library/wave_response.py) | `waveresponse345` |
 
-## Simulations
+### Simulations
 
 The 26 `SIM*` simulation scripts of MSS are available as functions of the same
 name. Those of vehicles are grouped by type of vehicle, in the `*_sim.py` modules
@@ -173,47 +197,7 @@ of [`msspy.craft`](msspy/craft), and those of navigation are in
 [`msspy.ins.sim`](msspy/ins/sim.py). To run one and draw the figures of the
 MATLAB script with Matplotlib, type `msspy SIMname`.
 
-### Run a simulation
-
-```bash
-python -m msspy SIMremus100
-```
-
-The figure windows open when the simulation is done; close them to end the
-program. To save the figures as PNG files (300 dpi) as well, give a base name:
-
-```bash
-python -m msspy SIMremus100 --basename out/remus100
-```
-
-This writes `out/remus100_fig1.png`, `out/remus100_fig2.png`, and so on, with the
-figure numbers of MATLAB.
-
-| Option | Effect |
-|---|---|
-| `--basename NAME` | save figure `n` as `NAME_fig<n>.png` |
-| `--no-display` | open no window, for instance on a server |
-| `--T-final SECONDS` | change the simulated time |
-| `--seed N` | seed the random numbers, where the program draws some |
-| `--help` | describe the program and its options |
-
-The arguments of the function behind a program are options too:
-
-```bash
-python -m msspy SIMremus100 --ControlFlag 1 --Hs 0.5 --w0 2 --beta-wave 1.2
-```
-
-If no window opens, Matplotlib has found no window toolkit (on Debian and Ubuntu,
-install `python3-tk`), or there is no graphical session: use `--basename` with
-`--no-display`.
-
-The settings that MATLAB asks for in menus (control law, waves, current, vessel,
-and so on) are the arguments of the function: change them with an option. Where
-a program starts with other values than the function's defaults, to show more
-figures, they are in `SETTINGS` at the end of the module, as in
-[`msspy.craft.usv_sim`](msspy/craft/usv_sim.py).
-
-### Choose a simulation
+#### Choose a simulation
 
 The run time is that of the default settings, measured on one cloud machine.
 Each name links to the module that defines it.
@@ -267,18 +251,77 @@ Each name links to the module that defines it.
 The BlueROV2 programs use the random numbers of MATLAB's `rng(1)`, so the waves
 are those of MATLAB.
 
-### From Python
+#### Run a simulation from CLI
+
+```bash
+python -m msspy SIMremus100
+```
+
+The figure windows open when the simulation is done; close them to end the
+program. To save the figures as PNG files (300 dpi) as well, give a base name:
+
+```bash
+python -m msspy SIMremus100 --basename out/remus100
+```
+
+This writes `out/remus100_fig1.png`, `out/remus100_fig2.png`, and so on, with the
+figure numbers of MATLAB.
+
+| Option | Effect |
+|---|---|
+| `--basename NAME` | save figure `n` as `NAME_fig<n>.png` |
+| `--no-display` | open no window, for instance on a server |
+| `--T-final SECONDS` | change the simulated time |
+| `--seed N` | seed the random numbers, where the program draws some |
+| `--help` | describe the program and its options |
+
+The arguments of the function behind a program are options too:
+
+```bash
+python -m msspy SIMremus100 --ControlFlag 1 --Hs 0.5 --w0 2 --beta-wave 1.2
+```
+
+If no window opens, Matplotlib has found no window toolkit (on Debian and Ubuntu,
+install `python3-tk`), or there is no graphical session: use `--basename` with
+`--no-display`.
+
+The settings that MATLAB asks for in menus (control law, waves, current, vessel,
+and so on) are the arguments of the function: change them with an option. Where
+a program starts with other values than the function's defaults, to show more
+figures, they are in `SETTINGS` at the end of the module, as in
+[`msspy.craft.usv_sim`](msspy/craft/usv_sim.py).
+
+#### Run a simulation from Python API
 
 Each MSS script `SIMname.m` is a function `SIMname` that returns a dictionary of
 time histories, with angles in radians. The choices of the MATLAB menus are
-keyword arguments, with the same defaults.
+keyword arguments, with the same defaults. The function `plotSIMname`, in the
+same module, draws the figures from this dictionary:
 
 ```python
-from msspy.craft.auv_sim import SIMremus100
+from msspy.craft.auv_sim import SIMremus100, plotSIMremus100
 
 data = SIMremus100(T_final=60, ControlFlag=4, Hs=0.5, w0=2.0)
 depth = data["x"][:, 8]
+figures = plotSIMremus100(data, basename="out/remus100", display=False)
 ```
+
+`basename` and `display` (default `True`) work like the options `--basename` and
+`--no-display`. The result is a dictionary of Matplotlib figures, with the MATLAB
+figure numbers as keys.
+
+The curves are those of MATLAB. Vertical axes of Down values (depth, heave
+position, Down velocity and the heave velocity `w`) point downwards, where
+MATLAB does so only for some. Panels that show several components together
+(North, East and Down, or `u`, `v` and `w`) keep the usual direction. Colors differ, legends are added where several
+curves share a panel, and the photo and particulars windows of the vehicle and
+the ship images are left out.
+
+The plot functions share the figure handling, the colors and the drawing helpers
+of [`msspy.library.plotting`](msspy/library/plotting.py). Matplotlib is only
+imported when a figure is drawn.
+
+The simulations are in these modules:
 
 | Module | Functions |
 |---|---|
@@ -295,33 +338,7 @@ Where MATLAB uses a toolbox solver, the port uses SciPy: `SIMosv` allocates
 thrust with SLSQP instead of `fmincon`, and `SIMskywalkerX8` trims with least
 squares instead of `fminsearch`.
 
-### Plot from your own code
-
-Each function `plotSIMname` is in the same module as `SIMname`, and takes the
-dictionary that it returns:
-
-```python
-from msspy.craft.auv_sim import SIMremus100, plotSIMremus100
-
-data = SIMremus100()
-figures = plotSIMremus100(data, basename="out/remus100", display=False)
-```
-
-`basename` and `display` (default `True`) work like the options above. The result
-is a dictionary of Matplotlib figures, with the MATLAB figure numbers as keys.
-
-The curves are those of MATLAB. Vertical axes of Down values (depth, heave
-position, Down velocity and the heave velocity `w`) point downwards, where
-MATLAB does so only for some. Panels that show several components together
-(North, East and Down, or `u`, `v` and `w`) keep the usual direction. Colors differ, legends are added where several
-curves share a panel, and the photo and particulars windows of the vehicle and
-the ship images are left out.
-
-The plot functions share the figure handling, the colors and the drawing helpers
-of [`msspy.library.plotting`](msspy/library/plotting.py). Matplotlib is only
-imported when a figure is drawn.
-
-## Examples
+### Examples
 
 The scripts of `mssExamples` are also available as functions of the same name:
 `exName` replaces `exName.m`. Instead of plotting and printing, it returns the
@@ -337,7 +354,8 @@ plotExSMC(data, basename="out/smc")  # out/smc_fig1.png, and a window
 ```
 
 The plot functions take the same `basename` and `display` arguments as those of
-the simulations (see [Plot from your own code](#plot-from-your-own-code)). Depth,
+the simulations (see
+[Run a simulation from Python API](#run-a-simulation-from-python-api)). Depth,
 heave position and heave velocity axes point downwards. `exAUVHydrostatics`,
 `exBoxShapedShip`, `exShipHydrostatics`, `exLQR`, `exLQtrack`, `exObsCtr`,
 `exQuest` and `exRegularWaveEstimation` draw nothing.
@@ -376,7 +394,7 @@ take some tens of seconds; a shorter `T_final` speeds them up.
 `exINSwaveFilter` and `exWaveFreqObserver` discretize the wave filter with
 Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.
 
-## Demos
+### Demos
 
 | Demo | What it shows | Command |
 |---|---|---|

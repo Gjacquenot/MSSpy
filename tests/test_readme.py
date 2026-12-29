@@ -21,9 +21,9 @@ def test_table_of_contents_matches_the_headings() -> None:
         for marks, title in re.findall(r"^(#{2,}) (.+)$", prose, re.MULTILINE)
         if title != TITLE
     ]
-    # Sections are at the left, and their subsections are indented once
+    # Sections are at the left, and each level below them is indented once more
     expected = [
-        f"{'' if marks == '##' else '  '}- [{title}](#{anchor(title)})"
+        f"{'  ' * (len(marks) - 2)}- [{title}](#{anchor(title)})"
         for marks, title in headings
     ]
     contents = prose.split(f"\n## {TITLE}\n")[1].split("\n## ")[0]
