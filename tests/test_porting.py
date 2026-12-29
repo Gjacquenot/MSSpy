@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
     not (ROOT / "upstream" / "MSS" / ".git").exists(),
     reason="submodule not checked out",
 )
-def test_ported_files_match_pinned_upstream():
+def test_ported_files_match_pinned_upstream() -> None:
     result = subprocess.run(
         [sys.executable, ROOT / "tools" / "upstream_status.py"],
         capture_output=True,

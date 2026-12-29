@@ -1,10 +1,14 @@
 """Plots of ``SIMhydroVessel``, as in MSS ``plotSIMhydroVessel.m``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
 from ..library.kinematics import ssa
 from ._figures import (
     BLUE,
+    Figure,
     figures,
     legend,
     panel,
@@ -17,7 +21,9 @@ _DOF = ("Surge (N)", "Sway (N)", "Heave (N)")
 _DOF += ("Roll (Nm)", "Pitch (Nm)", "Yaw (Nm)")
 
 
-def plotSIMhydroVessel(data, basename=None, display=True):
+def plotSIMhydroVessel(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot motion, control forces, wave loads and waves of ``SIMhydroVessel``."""
     t, eta, nu = data["time"], data["eta"], data["nu"]
     environment = data["environment"]

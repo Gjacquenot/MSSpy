@@ -1,3 +1,6 @@
+from collections.abc import Callable, Mapping
+from typing import Any
+
 import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, load
@@ -14,7 +17,7 @@ from msspy.hydro.config import hydroVesselConfig
 from msspy.ins import sim as ins_sim
 
 
-def check(name, data, tables, step):
+def check(name: str, data: Mapping, tables: list, step: Mapping) -> None:
     """Compare the fields, in the column order of the MATLAB tables."""
     for fields, expected in zip(tables, step["out"], strict=True):
         columns = np.column_stack([data[field] for field in fields])
@@ -151,14 +154,14 @@ NOISY_CASES["blueROV2Heavy"] = (rov_sim.SIMblueROV2Heavy, {}, ROV)
 
 
 @pytest.mark.parametrize("name", CASES)
-def test_simulation(name):
+def test_simulation(name: str) -> None:
     function, options, tables = CASES[name]
     case = load(f"sim_{name}")
     check(name, function(case["T_final"], **options), tables, case)
 
 
 @pytest.mark.parametrize("name", NOISY_CASES)
-def test_noisy_simulation(name):
+def test_noisy_simulation(name: str) -> None:
     function, options, tables = NOISY_CASES[name]
     case = load(f"sim_{name}")
     data = function(case["T_final"], rng=FakeRng(), **options)
@@ -168,12 +171,12 @@ def test_noisy_simulation(name):
 
 
 @pytest.mark.parametrize("T_final", [-1, np.inf, [1, 2]])
-def test_simulation_time_is_checked(T_final):
+def test_simulation_time_is_checked(T_final: object) -> None:
     with pytest.raises(ValueError, match="T_final"):
         ship_sim.SIMfrigate(T_final)
 
 
-def test_mariner_control_flag_is_checked():
+def test_mariner_control_flag_is_checked() -> None:
     with pytest.raises(ValueError, match="ControlFlag"):
         ship_sim.SIMmariner(1, ControlFlag=3)
 
@@ -187,7 +190,9 @@ def test_mariner_control_flag_is_checked():
         (ins_sim.SIMaidedINSquat, {"attitudeFlag": 3}, "attitudeFlag"),
     ],
 )
-def test_ins_choices_are_checked(function, options, message):
+def test_ins_choices_are_checked(
+    function: Callable[..., Any], options: dict, message: str
+) -> None:
     with pytest.raises(ValueError, match=message):
         function(1, **options)
 
@@ -202,19 +207,21 @@ def test_ins_choices_are_checked(function, options, message):
         (auv_sim.SIMlauvMarie, {"Hs": 0}, "Hs"),
     ],
 )
-def test_auv_choices_are_checked(function, options, message):
+def test_auv_choices_are_checked(
+    function: Callable[..., Any], options: dict, message: str
+) -> None:
     with pytest.raises(ValueError, match=message):
         function(1, **options)
 
 
-def test_osv():
+def test_osv() -> None:
     case = load("sim_osv")
     data = ship_sim.SIMosv(case["T_final"], ALLOC=0, rng=FakeRng())
     check("osv", data, [["eta", "nu", "ui"], ["eta_WF"], ["nu_WF"]], case)
     np.testing.assert_allclose(data["eta_total"], data["eta"] + data["eta_WF"])
 
 
-def test_osv_optimal_allocation():
+def test_osv_optimal_allocation() -> None:
     """Octave has no fmincon, so check the properties of the allocation."""
     data = ship_sim.SIMosv(3, rng=FakeRng())
     n, alpha = data["ui"][:, :4], data["ui"][:, 4:]
@@ -234,14 +241,14 @@ def test_osv_optimal_allocation():
         (4, {"ControlFlag": 4, "wavesEnabled": True}),
     ],
 )
-def test_otter(i, options):
+def test_otter(i: int, options: dict) -> None:
     case = load(f"sim_otter_{i}")
     data = usv_sim.SIMotter(case["T_final"], rng=FakeRng(), **options)
     fields = ["x", "r_d", "psi_d", "tau_wave1", "tau_wave2", "waveElevation"]
     check("otter", data, [fields], case)
 
 
-def test_surveyUSV():
+def test_surveyUSV() -> None:
     case = load("sim_surveyUSV")
     data = usv_sim.SIMsurveyUSV(case["T_final"], rng=FakeRng())
     fields = ["nu", "eta", "gimbal", "tau_cmd", "tau_p", "tau_dp", "tau_wave1"]
@@ -250,7 +257,7 @@ def test_surveyUSV():
         check(run, data[run], [[*fields, "waveElevation"]], step)
 
 
-def test_skywalkerX8():
+def test_skywalkerX8() -> None:
     (case,) = load("skywalker_case")
     data = uav_sim.SIMskywalkerX8(*case["args"])
     names = ["state", "input", "euler", "course", "courseReference"]
@@ -264,7 +271,7 @@ def test_skywalkerX8():
         np.testing.assert_allclose(value, expected, rtol=1e-5, atol=1e-5, err_msg=name)
 
 
-def test_hydroVesselConfig():
+def test_hydroVesselConfig() -> None:
     for case in load("hydroVesselConfig"):
         cfg = hydroVesselConfig(*case["args"])
         assert_matches(cfg["damping"], case["out"][0]["damping"])
@@ -280,7 +287,7 @@ def test_hydroVesselConfig():
 
 
 @pytest.mark.parametrize("index", range(5))
-def test_SIMhydroVessel(index):
+def test_SIMhydroVessel(index: int) -> None:
     case = load("hydrovessel_case")[index]
     matFile, T_final, step = case["args"]
     cfg = hydroVesselConfig(matFile)
@@ -303,12 +310,14 @@ def test_SIMhydroVessel(index):
         (usv_sim.SIMotter, {"w0": 0}, "w0"),
     ],
 )
-def test_usv_choices_are_checked(function, options, message):
+def test_usv_choices_are_checked(
+    function: Callable[..., Any], options: dict, message: str
+) -> None:
     with pytest.raises(ValueError, match=message):
         function(1, **options)
 
 
-def test_hydrovessel_configuration_is_checked():
+def test_hydrovessel_configuration_is_checked() -> None:
     with pytest.raises(ValueError, match="Unsupported hydrodynamic model"):
         hydroVesselConfig("unknown.mat")
     with pytest.raises(ValueError, match="useGenericDefaults"):

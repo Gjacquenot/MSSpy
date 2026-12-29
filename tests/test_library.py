@@ -1,6 +1,10 @@
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 import pytest
 from golden_utils import assert_matches, assert_outputs, load
+from numpy.typing import NDArray
 
 from msspy.hydro import drag
 from msspy.library import (
@@ -10,6 +14,8 @@ from msspy.library import (
     numerical_methods,
     signal_filters,
 )
+
+Array = NDArray[np.float64]
 
 MODULES = (
     constants,
@@ -21,7 +27,7 @@ MODULES = (
 )
 
 
-def _run(update, inputs):
+def _run(update: Callable[..., Any], inputs: list) -> list[Array]:
     return [update(u) for u in inputs]
 
 
@@ -48,7 +54,7 @@ NAMES = """
 """.split()  # noqa: SIM905
 
 
-def function(name):
+def function(name: str) -> Callable[..., Any]:
     if name in WRAPPERS:
         return WRAPPERS[name]
     return next(getattr(m, name) for m in MODULES if hasattr(m, name))
@@ -62,7 +68,7 @@ def function(name):
         for i, case in enumerate(load(name))
     ],
 )
-def test_matches_octave(name, case):
+def test_matches_octave(name: str, case: dict) -> None:
     # [] is how MATLAB callers ask for a default value
     args = [None if isinstance(a, list) and not a else a for a in case["args"]]
     result = function(name)(*args)
@@ -81,7 +87,7 @@ def test_matches_octave(name, case):
 # The tests below check mathematical properties, independently of upstream.
 
 
-def test_matrix_exponentials_agree():
+def test_matrix_exponentials_agree() -> None:
     A = np.array([[0.0, 1.0], [-1.0, 0.0]])
     rotation = [[np.cos(1), np.sin(1)], [-np.sin(1), np.cos(1)]]
     for expm in (numerical_methods.expm_squaresPade, numerical_methods.expm_taylor):
@@ -100,6 +106,6 @@ def test_matrix_exponentials_agree():
         lambda: modeling.modalFromMDG(np.eye(3), np.eye(3), np.eye(3)),
     ],
 )
-def test_invalid_input(call):
+def test_invalid_input(call: Callable[[], object]) -> None:
     with pytest.raises(ValueError):
         call()

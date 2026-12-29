@@ -10,8 +10,9 @@ The waves are drawn from ``rng``, by default a generator seeded with 1.
 import warnings
 
 import numpy as np
+from numpy.typing import NDArray
 
-from .._simulation import records, time_vector
+from .._simulation import RandomSource, records, time_vector
 from ..gnc.control import PIDnonlinearMIMO
 from ..gnc.guidance import ALOSpsi, ILOSpsi, Waypoints, addIntermediateWaypoints
 from ..gnc.paths import ALOSpsiHermite, hermiteSpline
@@ -24,6 +25,8 @@ from ..library.numerical_methods import invQR, rk4
 from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
 from . import run_module
 from .usv import otter, otter_legacy, surveyUSV
+
+Array = NDArray[np.float64]
 
 
 def SIMotter(
@@ -38,7 +41,7 @@ def SIMotter(
     w0: float = 3.0,
     beta_wave: float = np.deg2rad(140),
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Simulate the Otter USV carrying a payload.
 
@@ -140,7 +143,7 @@ def SIMotter(
 
     alos, ilos, hermite = ALOSpsi(), ILOSpsi(), ALOSpsiHermite()
 
-    def otterWithWaves(x, n, tau_wave):
+    def otterWithWaves(x: Array, n: Array, tau_wave: Array) -> Array:
         xdot, _, M = dynamics(x, n, mp, r_bP, Vc, beta_c)[:3]
         xdot[:6] = xdot[:6] + np.linalg.solve(M, tau_wave)
         return xdot
@@ -233,7 +236,7 @@ def SIMotter(
     return data
 
 
-def SIMsurveyUSV(T_final: float = 120, *, rng=None) -> dict:
+def SIMsurveyUSV(T_final: float = 120, *, rng: RandomSource | None = None) -> dict:
     """Station keeping of the survey USV in beam seas, without and with a gyro.
 
     Return ``time`` and the two runs ``off`` and ``on`` (roll gyrostabilizer),

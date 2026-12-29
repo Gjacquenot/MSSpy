@@ -1,6 +1,10 @@
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 import pytest
 from golden_utils import FakeRng, assert_matches, assert_outputs, load
+from numpy.typing import ArrayLike, NDArray
 
 from msspy.library import (
     currents,
@@ -9,8 +13,10 @@ from msspy.library import (
     wind,
 )
 
+Array = NDArray[np.float64]
 
-def _test_vessel():
+
+def _test_vessel() -> dict:
     """The synthetic vessel of generate_environment.m."""
     w = np.array([0.1, 0.4, 0.7, 1.0, 1.5, 2.2, 3.0])
     headings = np.deg2rad(np.arange(0, 360, 45))
@@ -30,7 +36,9 @@ def _test_vessel():
     }
 
 
-def _wave_history(spectrum, spreading, raoType, depth):
+def _wave_history(
+    spectrum: str, spreading: int, raoType: str, depth: ArrayLike
+) -> dict:
     environment = {
         "Hs": 2,
         "w0": 0.9,
@@ -62,7 +70,7 @@ def _wave_history(spectrum, spreading, raoType, depth):
     }
 
 
-def _spheroid_rao(a, b, zn, diffraction):
+def _spheroid_rao(a: float, b: float, zn: int, diffraction: int) -> dict:
     vessel = wave_response.spheroidRAO(None, a, b, zn, bool(diffraction))
     rows, columns = np.arange(0, 100, 11), np.arange(0, 36, 5)
     out = {
@@ -76,7 +84,7 @@ def _spheroid_rao(a, b, zn, diffraction):
     }
 
 
-def _directional(*args):
+def _directional(*args: Any) -> tuple[Array, ...]:
     return wave_spectra.waveDirectionalSpectrum(*args, rng=FakeRng())
 
 
@@ -104,7 +112,7 @@ FUNCTIONS = {
         for i, case in enumerate(load(name))
     ],
 )
-def test_matches_octave(name, case):
+def test_matches_octave(name: str, case: dict) -> None:
     assert_outputs(FUNCTIONS[name](*case["args"]), case["out"])
 
 
@@ -120,7 +128,9 @@ def test_matches_octave(name, case):
         for i, case in enumerate(load(name))
     ],
 )
-def test_structures_match_octave(name, function, case):
+def test_structures_match_octave(
+    name: str, function: Callable[..., Any], case: dict
+) -> None:
     result = function(*case["args"])
     expected = case["out"][0]
     steps = expected.pop("steps", None)
@@ -131,13 +141,13 @@ def test_structures_match_octave(name, function, case):
                 assert_matches(actual, value)
 
 
-def test_oceanCurrents_matches_octave():
+def test_oceanCurrents_matches_octave() -> None:
     obj = currents.oceanCurrents(rng=FakeRng())
     for step in load("oceanCurrents")[0]:
         assert_outputs(obj(*step["args"]), step["out"])
 
 
-def test_stochastic_current_is_repeatable_and_bounded():
+def test_stochastic_current_is_repeatable_and_bounded() -> None:
     parameters = {
         "h": 0.1,
         "mean": [0.5, 1, 0],
@@ -157,7 +167,7 @@ def test_stochastic_current_is_repeatable_and_bounded():
 
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
-def test_waveEncounterPhase_leaves_its_input_unchanged():
+def test_waveEncounterPhase_leaves_its_input_unchanged() -> None:
     environment = {
         "Hs": 2,
         "w0": 0.9,
@@ -189,6 +199,6 @@ def test_waveEncounterPhase_leaves_its_input_unchanged():
         lambda: wave_response.spheroidRAO(None, 2, 1, 0.5),
     ],
 )
-def test_invalid_input(call):
+def test_invalid_input(call: Callable[[], object]) -> None:
     with pytest.raises(ValueError):
         call()

@@ -1,8 +1,12 @@
 """Simulated IMU measurements, ported from MSS ``INS/functions/insSignal.m``."""
 
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from .._simulation import RandomSource
 from ..library.constants import mssConstants
 from ..library.kinematics import Rzyx, Tzyx
 from ..library.numerical_methods import rk4
@@ -11,7 +15,7 @@ from .functions import gravity
 Array = NDArray[np.float64]
 
 
-def _true_signals(signalNo: int):
+def _true_signals(signalNo: int) -> tuple[Callable[..., Any], Callable[..., Any]]:
     """Specific force (without gravity) and angular rate as functions of time."""
     sin, cos = np.sin, np.cos
     if signalNo == 1:
@@ -51,7 +55,7 @@ def insSignal(
     m_ref: ArrayLike,
     signalNo: int = 1,
     *,
-    rng: np.random.Generator | None = None,
+    rng: RandomSource | None = None,
 ) -> tuple[Array, Array, Array, Array]:
     """Advance the true state and return ``(x, f_imu, w_imu, m_imu)``.
 
@@ -66,10 +70,10 @@ def insSignal(
     sigma_b_ars = np.deg2rad(8 / 3600)
     g_n = np.array([0, 0, gravity(mu)])
 
-    def specific_force(t, state):
+    def specific_force(t: float, state: Array) -> Array:
         return f_true(t) - Rzyx(*state[9:12]).T @ g_n
 
-    def dynamics(state, t):
+    def dynamics(state: Array, t: float) -> Array:
         acceleration = Rzyx(*state[9:12]) @ specific_force(t, state) + g_n
         angle_rate = Tzyx(state[9], state[10]) @ w_true(t)
         return np.concatenate(

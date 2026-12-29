@@ -1,13 +1,18 @@
 """Figures of the maneuvering examples, as in ``mssExamples``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
-from .._figures import BLUE, RED, figures, legend, panel
+from .._figures import BLUE, RED, Figure, figures, legend, panel
 
 _TIME = "Time (s)"
 
 
-def plotExPullout(data, basename=None, display=True):
+def plotExPullout(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Yaw rates of the pullout tests: Mariner (figure 1) and tanker (figure 2)."""
     with figures(basename, display) as new:
         for number, ship in enumerate(("mariner", "tanker"), 1):
@@ -23,7 +28,9 @@ def plotExPullout(data, basename=None, display=True):
     return new.figures
 
 
-def plotExTurnCircle(data, basename=None, display=True):
+def plotExTurnCircle(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the turning circles of the Mariner and the container ship.
 
     Figures 1 and 2 are the path and the yaw rate and speed of the Mariner, 3
@@ -63,7 +70,9 @@ def plotExTurnCircle(data, basename=None, display=True):
     return new.figures
 
 
-def plotExZigZag(data, basename=None, display=True):
+def plotExZigZag(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the zigzag tests of the Mariner, container ship and Remus 100.
 
     Figures 1, 3 and 5 are the paths, and 2, 4 and 6 the heading, rudder angle
@@ -101,7 +110,9 @@ def plotExZigZag(data, basename=None, display=True):
     return new.figures
 
 
-def plotExRRD1(data, basename=None, display=True):
+def plotExRRD1(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Bode plot of the yaw and roll models of ``exRRD1``, full and decoupled."""
     w = data["w"]
     models = (
@@ -126,7 +137,9 @@ def plotExRRD1(data, basename=None, display=True):
     return new.figures
 
 
-def plotExRRD2(data, basename=None, display=True):
+def plotExRRD2(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot yaw, roll and rudder angle of the rudder-roll damping in ``exRRD2``."""
     t, x = data["t"], data["x"]
     with figures(basename, display) as new:
@@ -144,7 +157,9 @@ def plotExRRD2(data, basename=None, display=True):
     return new.figures
 
 
-def plotExRRD3(data, basename=None, display=True):
+def plotExRRD3(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the step response of the container ship in ``exRRD3``."""
     t, x = data["t"], data["x"]
     with figures(basename, display) as new:
@@ -167,7 +182,9 @@ def plotExRRD3(data, basename=None, display=True):
     return new.figures
 
 
-def plotExManeuveringModel(data, basename=None, display=True):
+def plotExManeuveringModel(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Compare the Cummins and maneuvering models, one figure per vessel.
 
     Velocities are on the left and positions on the right.

@@ -1,13 +1,21 @@
+from collections.abc import Mapping
+from typing import Any
+
 import numpy as np
 import pytest
 from golden_utils import load
+from numpy.typing import NDArray
 
 from msspy.fdi import radiation
 from msspy.hydro.statespace import ELEMENTS_VERES, vessel2ss
 from msspy.hydro.vessels import loadVessel
 
+Array = NDArray[np.float64]
 
-def radmod_inputs(vessel, i, j, AinfFlag):
+
+def radmod_inputs(
+    vessel: Mapping, i: int, j: int, AinfFlag: int
+) -> tuple[Array, Array, float, Array]:
     n = len(vessel["freqs"]) - 1  # without the infinite frequency
     return (
         vessel["freqs"][:n],
@@ -17,14 +25,14 @@ def radmod_inputs(vessel, i, j, AinfFlag):
     )
 
 
-def assert_close(actual, expected):
+def assert_close(actual: Any, expected: Any) -> None:
     # The fits solve ill-conditioned equations, so allow more than elsewhere.
     np.testing.assert_allclose(np.ravel(actual), np.ravel(expected), rtol=1e-6)
     assert np.size(actual) == np.size(expected)
 
 
 @pytest.mark.parametrize("case", load("fdi_case"))
-def test_FDIRadMod_matches_octave(case):
+def test_FDIRadMod_matches_octave(case: dict) -> None:
     file, dof, AinfFlag, method, clicks, answers = case["args"]
     # The recorded clicks and answers become keyword arguments.
     choice = {}
@@ -47,7 +55,7 @@ def test_FDIRadMod_matches_octave(case):
 
 
 @pytest.mark.parametrize("case", load("vessel2ss_case"))
-def test_vessel2ss_matches_octave(case):
+def test_vessel2ss_matches_octave(case: dict) -> None:
     file, veres, wmax = case["args"]
     vessel = loadVessel(file)
     selections = None
@@ -71,7 +79,7 @@ def test_vessel2ss_matches_octave(case):
                     assert_close(result[name][i][j], recorded)
 
 
-def test_vessel2ss_realizes_the_identified_model():
+def test_vessel2ss_realizes_the_identified_model() -> None:
     vessel = loadVessel("supply.mat")
     result = vessel2ss(vessel)
     (num, den), _ = radiation.FDIRadMod(*radmod_inputs(vessel, 2, 2, 1))
@@ -81,7 +89,7 @@ def test_vessel2ss_realizes_the_identified_model():
         assert_close(response.item(), np.polyval(num, s) / np.polyval(den, s))
 
 
-def test_vessel2ss_skips_elements_without_coupling():
+def test_vessel2ss_skips_elements_without_coupling() -> None:
     vessel = loadVessel("supply.mat")
     vessel["A"][0, 2] = 0
     result = vessel2ss(vessel)
@@ -98,12 +106,12 @@ def test_vessel2ss_skips_elements_without_coupling():
         ([0.5, 1.0, 12.0], "between 0 and 10"),
     ],
 )
-def test_vessel2ss_frequency_checks(freqs, message):
+def test_vessel2ss_frequency_checks(freqs: list[float], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         vessel2ss({"freqs": freqs})
 
 
-def test_EditAB_selects_a_range_and_removes_wild_points():
+def test_EditAB_selects_a_range_and_removes_wild_points() -> None:
     W = np.arange(8.0)
     A, B, Wm = radiation.EditAB(W + 10, W + 20, W)
     np.testing.assert_array_equal(Wm, W[1:])  # the zero frequency is dropped
@@ -117,7 +125,7 @@ def test_EditAB_selects_a_range_and_removes_wild_points():
         radiation.EditAB(W, W, W, wmin=3, wmax=3)
 
 
-def test_order_checks_and_limit():
+def test_order_checks_and_limit() -> None:
     with pytest.raises(ValueError, match="at least 2"):
         radiation.ident_retardation_FD([1, 2], [1, 1], 1)
     inputs = radmod_inputs(loadVessel("blueROV2Heavy.mat"), 0, 0, 1)

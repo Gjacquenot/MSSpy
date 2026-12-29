@@ -1,7 +1,10 @@
 """RAO and wave-response examples of ``mssExamples``."""
 
+from collections.abc import Sequence
+
 import numpy as np
 
+from .._simulation import RandomSource
 from ..hydro.vessels import loadVessel
 from ..library.constants import mssConstants
 from ..library.wave_response import (
@@ -12,7 +15,7 @@ from ..library.wave_response import (
 )
 
 
-def exPlotRAO(headings=(0, 30, 60, 90, 120, 150, 180)) -> dict:
+def exPlotRAO(headings: Sequence[float] = (0, 30, 60, 90, 120, 150, 180)) -> dict:
     """The motion and force RAOs of the Otter that MATLAB plots.
 
     ``headings`` are in degrees, as in ``plotRAO``. The amplitudes and unwrapped
@@ -44,7 +47,9 @@ def exPlotRAO(headings=(0, 30, 60, 90, 120, 150, 180)) -> dict:
     return out
 
 
-def _environment(Hs, w0, spectrumType, spreadingFlag, numFreqIntervals) -> dict:
+def _environment(
+    Hs: float, w0: float, spectrumType: str, spreadingFlag: bool, numFreqIntervals: int
+) -> dict:
     return {
         "Hs": Hs,
         "w0": w0,
@@ -64,7 +69,7 @@ def exWaveForceRAO(
     beta_wave: float = np.deg2rad(140),
     T_final: float = 100,
     *,
-    rng: np.random.Generator | None = None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Time series of the 1st-order wave loads on a ship at 5 m/s.
 
@@ -115,7 +120,7 @@ def exWaveMotionRAO(
     beta_wave: float = np.deg2rad(140),
     T_final: float = 200,
     *,
-    rng: np.random.Generator | None = None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Time series of the wave-frequency motions of a ship at 5 m/s."""
     rng = np.random.default_rng(1) if rng is None else rng

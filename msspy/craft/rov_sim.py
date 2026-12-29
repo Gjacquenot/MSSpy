@@ -10,7 +10,7 @@ The waves are drawn from ``rng``, by default a generator seeded with 1.
 
 import numpy as np
 
-from .._simulation import records, time_vector
+from .._simulation import UniformSource, records, time_vector
 from ..gnc.guidance import ALOSpsi, Waypoints
 from ..gnc.reference_models import LOSobserver
 from ..gnc.utils import sat, satlim
@@ -45,7 +45,12 @@ def _depth_reference(t: np.ndarray, blendTime: float) -> tuple:
     return z, zdot
 
 
-def _simulate(vehicle, allocationAxes: list, T_final: float, rng) -> dict:
+def _simulate(
+    vehicle: blueROV2 | blueROV2Heavy,
+    allocationAxes: list,
+    T_final: float,
+    rng: UniformSource | None,
+) -> dict:
     """Run the waypoint mission; roll and pitch are controlled if allocated."""
     rng = np.random.default_rng(1) if rng is None else rng
     h = 0.05
@@ -118,7 +123,7 @@ def _simulate(vehicle, allocationAxes: list, T_final: float, rng) -> dict:
     )
     data["z_ref"][:], data["z_d"][:] = z_ref, z_d
 
-    currents, guidance = oceanCurrents(rng), ALOSpsi()
+    currents, guidance = oceanCurrents(), ALOSpsi()
     for i in range(t.size):
         nu, eta = x[:6], x[6:]
         phi, theta, psi = eta[3:]
@@ -193,7 +198,7 @@ def _simulate(vehicle, allocationAxes: list, T_final: float, rng) -> dict:
     return data
 
 
-def SIMblueROV2(T_final: float = 250, *, rng=None) -> dict:
+def SIMblueROV2(T_final: float = 250, *, rng: UniformSource | None = None) -> dict:
     """Waypoint and depth control of the BlueROV2 with six thrusters.
 
     Fields: ``time``, ``z_ref``, ``z_d``, ``psi_d``, ``y_e``, ``x = [nu, eta]``,
@@ -208,7 +213,7 @@ def SIMblueROV2(T_final: float = 250, *, rng=None) -> dict:
     return _simulate(blueROV2(), [0, 1, 2, 3, 5], T_final, rng)
 
 
-def SIMblueROV2Heavy(T_final: float = 250, *, rng=None) -> dict:
+def SIMblueROV2Heavy(T_final: float = 250, *, rng: UniformSource | None = None) -> dict:
     """Waypoint and depth control of the BlueROV2 Heavy with eight thrusters.
 
     Roll and pitch are kept level. The fields are those of ``SIMblueROV2``.

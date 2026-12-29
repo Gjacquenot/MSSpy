@@ -17,7 +17,7 @@ Array = NDArray[np.float64]
 class headingAutopilot:
     """PID heading autopilot with a third-order reference model."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.z_int = 0.0
         self.a_d = 0.0
         self.r_d = 0.0
@@ -72,7 +72,7 @@ class headingAutopilot:
 class integralSMCheading:
     """Integral sliding mode heading controller."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.psi_int = 0.0
 
     def __call__(
@@ -117,7 +117,7 @@ class integralSMCheading:
 class PIDnonlinearMIMO:
     """Nonlinear MIMO PID controller for dynamic positioning."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.eta_d = None
         self.z_int = np.zeros(3)
 

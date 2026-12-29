@@ -1,8 +1,14 @@
 """Plots of the BlueROV2 simulations, as in the MSS ``CRAFT/ROV/SIM*.m``."""
 
-import numpy as np
+from collections.abc import Mapping, Sequence
+from pathlib import Path
 
-from ._figures import RED, figures, legend, panel
+import numpy as np
+from numpy.typing import NDArray
+
+from ._figures import RED, Figure, figures, legend, panel
+
+Array = NDArray[np.float64]
 
 _VELOCITIES = ("Surge u (m/s)", "Sway v (m/s)", "Heave w (m/s)")
 _VELOCITIES += ("Roll rate p (deg/s)", "Pitch rate q (deg/s)", "Yaw rate r (deg/s)")
@@ -10,7 +16,9 @@ _LOADS = ("Surge force (N)", "Sway force (N)", "Heave force (N)")
 _LOADS += ("Roll moment (N m)", "Pitch moment (N m)", "Yaw moment (N m)")
 
 
-def _components(figure, t, signals, labels):
+def _components(
+    figure: Figure, t: Array, signals: Array, labels: Sequence[str]
+) -> None:
     """Translational components on the left and rotational ones on the right."""
     for dof, index in enumerate((1, 3, 5, 2, 4, 6)):
         axes = panel(figure, 3, 2, index, ylabel=labels[dof])
@@ -19,7 +27,9 @@ def _components(figure, t, signals, labels):
             axes.set_xlabel("Time (s)")
 
 
-def _plot(data, basename, display, vehicle):
+def _plot(
+    data: Mapping, basename: str | Path | None, display: bool, vehicle: str
+) -> dict[int, Figure]:
     t, x, rpm = data["time"], data["x"], data["rpm"]
     nu, eta, wpt = x[:, :6], x[:, 6:12], data["wpt"]
     with figures(basename, display) as new:
@@ -70,11 +80,15 @@ def _plot(data, basename, display, vehicle):
     return new.figures
 
 
-def plotSIMblueROV2(data, basename=None, display=True):
+def plotSIMblueROV2(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``SIMblueROV2``."""
     return _plot(data, basename, display, "BlueROV2")
 
 
-def plotSIMblueROV2Heavy(data, basename=None, display=True):
+def plotSIMblueROV2Heavy(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``SIMblueROV2Heavy``."""
     return _plot(data, basename, display, "BlueROV2 Heavy")

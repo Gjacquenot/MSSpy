@@ -1,11 +1,16 @@
 """Plots of the Skywalker X8 simulation, as in MSS ``SIMskywalkerX8.m``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
-from ._figures import BLACK, BLUE, GRAY, RED, figures, legend, panel
+from ._figures import BLACK, BLUE, GRAY, RED, Figure, figures, legend, panel
 
 
-def plotSIMskywalkerX8(data, basename=None, display=True):
+def plotSIMskywalkerX8(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the path, errors, course, altitude, airspeed and attitude."""
     t, state = data["time"], data["state"]
     xn, yn, zn = state[:, 6], state[:, 7], state[:, 8]

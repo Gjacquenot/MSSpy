@@ -9,8 +9,14 @@ import argparse
 import importlib
 import inspect
 import sys
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from types import ModuleType
+from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
+
+Array = NDArray[np.float64]
 
 PROGRAM = "python -m msspy"
 
@@ -18,19 +24,19 @@ PROGRAM = "python -m msspy"
 class MatlabRng:
     """The uniform numbers of MATLAB's ``rng(seed); rand``, for the same waves."""
 
-    def __init__(self, seed=1):
+    def __init__(self, seed: int = 1) -> None:
         self._state = np.random.RandomState(seed)
 
-    def random(self, size=None):
+    def random(self, size: int | None = None) -> float | Array:
         return self._state.random_sample(size)
 
 
-def description(item) -> str:
+def description(item: Callable[..., Any]) -> str:
     """The first line of a docstring, without the code markup."""
     return (inspect.getdoc(item) or "").split("\n")[0].replace("``", "")
 
 
-def docstring_of(function) -> tuple[str, dict]:
+def docstring_of(function: Callable[..., Any]) -> tuple[str, dict]:
     """Split a docstring into its text and the entries of its ``Parameters``."""
     doc = (inspect.getdoc(function) or "").replace("``", "")
     text, _, section = doc.partition("\nParameters\n----------\n")
@@ -46,7 +52,7 @@ def docstring_of(function) -> tuple[str, dict]:
     return text, {name: "\n".join(lines) for name, lines in entries.items()}
 
 
-def _default(value, text: str) -> str:
+def _default(value: object, text: str) -> str:
     """How ``--help`` shows the default of an option described by ``text``."""
     if value is None:
         return ""  # the description says what happens without the option
@@ -55,7 +61,12 @@ def _default(value, text: str) -> str:
     return f"default: {value}"
 
 
-def _add_option(parser, parameter, value, text=""):
+def _add_option(
+    parser: argparse.ArgumentParser,
+    parameter: inspect.Parameter,
+    value: object,
+    text: str = "",
+) -> None:
     """Add the option of one argument of the function, if it can be typed."""
     flag = "--" + parameter.name.rstrip("_").replace("_", "-")
     options = {"dest": parameter.name, "default": argparse.SUPPRESS}
@@ -83,7 +94,9 @@ def _add_option(parser, parameter, value, text=""):
     parser.add_argument(flag, help=shown.replace("%", "%%"), **options)
 
 
-def parser_of(name: str, function, settings: dict) -> argparse.ArgumentParser:
+def parser_of(
+    name: str, function: Callable[..., Any], settings: dict
+) -> argparse.ArgumentParser:
     """The options of a program, with ``settings`` in place of some defaults."""
     text, entries = docstring_of(function)
     parser = argparse.ArgumentParser(
@@ -134,7 +147,7 @@ def arguments_of(name: str, settings: dict, args: dict) -> dict:
     return keywords | args
 
 
-def plot_function(name: str, keywords: dict):
+def plot_function(name: str, keywords: dict) -> Callable[..., Any] | None:
     """Return the function that draws the figures of a program, or ``None``."""
     if name == "ManDemo":  # it runs one of three examples
         name = ("exTurnCircle", "exZigZag", "exPullout")[keywords["demo"] - 1]
@@ -143,7 +156,7 @@ def plot_function(name: str, keywords: dict):
     return getattr(plots, "plot" + name[0].upper() + name[1:], None)
 
 
-def summary(data, indent: str = "") -> str:
+def summary(data: Mapping | list, indent: str = "") -> str:
     """The fields of an output, with the size of the long arrays."""
     if isinstance(data, list):
         data = dict(enumerate(data))
@@ -166,7 +179,12 @@ def summary(data, indent: str = "") -> str:
     return "\n".join(lines)
 
 
-def run(function, argv=None, settings=None, name=None) -> int:
+def run(
+    function: Callable[..., Any],
+    argv: Sequence[str] | None = None,
+    settings: Mapping | None = None,
+    name: str | None = None,
+) -> int:
     """Call ``function`` as the command line asks, then draw its figures.
 
     Without figures, or with ``--no-display`` and no ``--basename``, the fields
@@ -193,7 +211,9 @@ def run(function, argv=None, settings=None, name=None) -> int:
     return 0
 
 
-def simulations_of(module):
+def simulations_of(
+    module: ModuleType,
+) -> Iterator[tuple[str, Callable[..., Any], dict]]:
     """Yield ``(name, function, settings)`` for each simulation of a module.
 
     A simulation is a public ``SIM*`` function. The module can give it, in
@@ -207,7 +227,7 @@ def simulations_of(module):
             yield name, programs.get(name, function), settings.get(name, {})
 
 
-def run_module(module_name: str, argv=None) -> int:
+def run_module(module_name: str, argv: Sequence[str] | None = None) -> int:
     """``python -m msspy.craft.auv_sim NAME [options]``, for one module."""
     argv = sys.argv[1:] if argv is None else argv
     module = sys.modules[module_name]

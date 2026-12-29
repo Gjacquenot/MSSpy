@@ -7,6 +7,7 @@ arguments, and create a new object to reset it (MATLAB's ``clear``).
 Waypoint indices are 0-based.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -23,14 +24,16 @@ class Waypoints:
     y: ArrayLike
     z: ArrayLike | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.x = np.asarray(self.x, dtype=float).ravel()
         self.y = np.asarray(self.y, dtype=float).ravel()
         if self.z is not None:
             self.z = np.asarray(self.z, dtype=float).ravel()
 
 
-def _check_parameters(R_switch, positions, *lookaheads):
+def _check_parameters(
+    R_switch: float, positions: Sequence[Array], *lookaheads: float
+) -> None:
     segments = np.sqrt(sum(np.diff(p) ** 2 for p in positions))
     if R_switch > segments.min():
         raise ValueError("The distances between waypoints must be larger than R_switch")
@@ -51,11 +54,13 @@ def _next_waypoint(wpt: Waypoints, k: int) -> tuple[float, float]:
 class _HorizontalLOS:
     """Waypoint switching shared by the horizontal-plane guidance laws."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.k = None
         self.xk = self.yk = 0.0
 
-    def _track(self, x, y, R_switch, wpt, delta) -> tuple[float, float]:
+    def _track(
+        self, x: float, y: float, R_switch: float, wpt: Waypoints, delta: float
+    ) -> tuple[float, float]:
         """Return ``(pi_h, y_e)`` of the active leg, then switch leg if due."""
         if self.k is None:
             _check_parameters(R_switch, (wpt.x, wpt.y), delta)
@@ -86,7 +91,7 @@ class LOSchi(_HorizontalLOS):
 class ILOSpsi(_HorizontalLOS):
     """Integral LOS guidance for the heading angle."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.y_int = 0.0
 
@@ -111,7 +116,7 @@ class ILOSpsi(_HorizontalLOS):
 class ALOSpsi(_HorizontalLOS):
     """Adaptive LOS guidance for the heading angle."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.beta_hat = 0.0
 
@@ -145,7 +150,7 @@ def _projection(theta_hat: float, tau: float, M_theta: float) -> float:
 class ALOS3D:
     """Adaptive LOS guidance for 3-D path following."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.k = None
         self.xk = self.yk = self.zk = 0.0
         self.alpha_hat = 0.0
@@ -247,7 +252,7 @@ def addIntermediateWaypoints(wpt: Waypoints, multiplier: int) -> Waypoints:
     """Split every leg into ``multiplier`` equal parts."""
     t = np.arange(multiplier) / multiplier
 
-    def densify(v):
+    def densify(v: Array) -> Array:
         legs = v[:-1, None] * (1 - t) + v[1:, None] * t
         return np.append(legs.ravel(), v[-1])
 

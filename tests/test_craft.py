@@ -1,12 +1,19 @@
+from collections.abc import Callable
+
 import numpy as np
 import pytest
 from golden_utils import assert_outputs, load
+from numpy.typing import ArrayLike, NDArray
 
 from msspy.craft import auv, semisub, ship, uav, usv
 from msspy.ins.functions import gravity
 
+Array = NDArray[np.float64]
 
-def _skywalkerX8(x, ui, v_w_n=None):
+
+def _skywalkerX8(
+    x: ArrayLike, ui: ArrayLike, v_w_n: ArrayLike | None = None
+) -> tuple[Array, dict]:
     xdot, air = uav.skywalkerX8(x, ui, v_w_n)
     return xdot, air
 
@@ -40,7 +47,7 @@ FUNCTIONS = {
         for i, case in enumerate(load(name))
     ],
 )
-def test_matches_octave(name, case):
+def test_matches_octave(name: str, case: dict) -> None:
     args = case["args"]
     args = args if isinstance(args, list) else [args]
     result = FUNCTIONS[name](*args)
@@ -52,7 +59,7 @@ def test_matches_octave(name, case):
     assert_outputs(result, expected)
 
 
-def test_calls_without_arguments():
+def test_calls_without_arguments() -> None:
     xdot, U, M = auv.remus100()
     assert xdot.shape == (12,) and U == 0 and M.shape == (6, 6)
     xdot, U, M, B_delta = auv.npsauv()
@@ -64,7 +71,7 @@ def test_calls_without_arguments():
     assert uav.skywalkerX8()["mass"] == 3.364
 
 
-def test_surveyUSV_does_not_change_tau_ext():
+def test_surveyUSV_does_not_change_tau_ext() -> None:
     args = load("surveyUSV")[0]["args"]
     tau = np.array(args[1], dtype=float)
     usv.surveyUSV(args[0], tau, args[2], args[3])
@@ -93,6 +100,6 @@ def test_surveyUSV_does_not_change_tau_ext():
         lambda: semisub.rig("CO"),
     ],
 )
-def test_invalid_input(call):
+def test_invalid_input(call: Callable[[], object]) -> None:
     with pytest.raises(ValueError):
         call()

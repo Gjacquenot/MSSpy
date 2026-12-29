@@ -1,11 +1,17 @@
 """Plots of the USV simulations, as in the MSS ``CRAFT/USV/SIM*.m`` scripts."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
+from numpy.typing import NDArray
 
 from ._figures import (
     BLACK,
     BLUE,
     RED,
+    Figure,
+    Figures,
     figures,
     legend,
     panel,
@@ -13,13 +19,17 @@ from ._figures import (
     straight_lines_and_circles,
 )
 
+Array = NDArray[np.float64]
+
 _DOF = ("Surge (N)", "Sway (N)", "Heave (N)")
 _DOF += ("Roll (N m)", "Pitch (N m)", "Yaw (N m)")
 _VELOCITIES = ("Surge velocity (m/s)", "Sway velocity (m/s)", "Heave velocity (m/s)")
 _VELOCITIES += ("Roll rate (deg/s)", "Pitch rate (deg/s)", "Yaw rate (deg/s)")
 
 
-def plotSIMotter(data, basename=None, display=True):
+def plotSIMotter(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``SIMotter``; figures 5 to 7 are for runs with waves."""
     t, x = data["time"], data["x"]
     nu, eta, wpt = x[:, :6], x[:, 6:12], data["wpt"]
@@ -78,7 +88,7 @@ def plotSIMotter(data, basename=None, display=True):
     return new.figures
 
 
-def _waves(new, data, t):
+def _waves(new: Figures, data: Mapping, t: Array) -> None:
     """Figures 5 to 7: wave loads, wave spectrum and wave elevation."""
     environment = data["environment"]
     for number, field, name in (
@@ -133,7 +143,9 @@ def _waves(new, data, t):
     axes.plot(t, data["waveElevation"], color=BLUE)
 
 
-def plotSIMsurveyUSV(data, basename=None, display=True):
+def plotSIMsurveyUSV(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Compare the roll of ``SIMsurveyUSV`` without and with the gyrostabilizer."""
     off, on = data["off"], data["on"]
     t = data["time"]

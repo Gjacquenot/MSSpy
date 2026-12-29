@@ -6,10 +6,17 @@ for ``golden/data/ex_case.json``.
 """
 
 import inspect
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
 from golden_utils import FakeRng, load
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
+from numpy.typing import ArrayLike, NDArray
 
 mpl = pytest.importorskip("matplotlib")
 mpl.use("Agg")
@@ -30,6 +37,8 @@ from msspy.examples import (  # noqa: E402
     waves,
 )
 from msspy.plotting import examples as plots  # noqa: E402
+
+Array = NDArray[np.float64]
 
 RECORDS = load("example_plot_case")
 MODULES = (
@@ -57,7 +66,7 @@ NO_FIGURES = {
 }
 
 
-def wave_force(args):
+def wave_force(args: Sequence[Any]) -> Callable[[], dict]:
     return lambda: waves.exWaveForceRAO(*args, rng=FakeRng())
 
 
@@ -154,16 +163,16 @@ CASES = {
 }
 
 
-def plot_function(name):
+def plot_function(name: str) -> Callable[..., dict[int, Figure]]:
     return getattr(plots, "plot" + name[0].upper() + name[1:])
 
 
 @pytest.fixture(scope="module")
-def data():
+def data() -> Callable[[str], dict]:
     """Run each example once for all tests of this module."""
     results = {}
 
-    def run(case):
+    def run(case: str) -> dict:
         if case not in results:
             results[case] = CASES[case][1]()
         return results[case]
@@ -171,12 +180,12 @@ def data():
     return run
 
 
-def listed(value):
+def listed(value: dict | list) -> list:
     """``jsonencode`` writes a single struct without the list around it."""
     return [value] if isinstance(value, dict) else value
 
 
-def thinned(values):
+def thinned(values: ArrayLike) -> Array:
     """The samples that the recording keeps of a long line."""
     values = np.asarray(values, dtype=float)
     n = values.size
@@ -185,19 +194,19 @@ def thinned(values):
     return values[(np.arange(101) * (n - 1) + 50) // 100]
 
 
-def is_level(axes, line):
+def is_level(axes: Axes, line: Line2D) -> bool:
     """True for a line of ``axhline``, which spans the axes at one value."""
     return line.get_transform() == axes.get_yaxis_transform()
 
 
-def same(a, b):
+def same(a: Sequence[Array], b: Sequence[Array]) -> bool:
     return all(
         u.size == v.size and np.allclose(u, v, rtol=1e-6, atol=1e-8, equal_nan=True)
         for u, v in zip(a, b, strict=True)
     )
 
 
-def unique(lines):
+def unique(lines: list) -> list:
     """Lines without repeats: MATLAB draws some waypoints many times."""
     found = []
     for line in lines:
@@ -206,7 +215,7 @@ def unique(lines):
     return found
 
 
-def expected_lines(case):
+def expected_lines(case: str) -> dict:
     lines = {}
     for line in listed(RECORDS[case]["lines"]):
         key = (line["figure"], tuple(round(v, 6) for v in line["cell"]))
@@ -221,7 +230,7 @@ def expected_lines(case):
     return lines
 
 
-def drawn_lines(case, figures):
+def drawn_lines(case: str, figures: dict[int, Figure]) -> dict:
     lines = {}
     for number, figure in figures.items():
         for axes in figure.axes:
@@ -244,7 +253,7 @@ def drawn_lines(case, figures):
     return lines
 
 
-def test_every_example_with_figures_has_a_plot_function():
+def test_every_example_with_figures_has_a_plot_function() -> None:
     examples = {
         name
         for module in (*MODULES, demos)
@@ -261,7 +270,7 @@ def test_every_example_with_figures_has_a_plot_function():
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_lines_match_matlab(case, data):
+def test_lines_match_matlab(case: str, data: Callable[[str], dict]) -> None:
     record = RECORDS[case]
     figures = plot_function(CASES[case][0])(data(case), display=False)
     expected, actual = expected_lines(case), drawn_lines(case, figures)
@@ -299,7 +308,7 @@ DOWNWARDS = {
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_down_axes_point_downwards(case, data):
+def test_down_axes_point_downwards(case: str, data: Callable[[str], dict]) -> None:
     name = CASES[case][0]
     figures = plot_function(name)(data(case), display=False)
     inverted = {
@@ -311,7 +320,7 @@ def test_down_axes_point_downwards(case, data):
     assert inverted == DOWNWARDS.get(name, set())
 
 
-def test_exRRD1_draws_the_gain_and_phase_of_its_models():
+def test_exRRD1_draws_the_gain_and_phase_of_its_models() -> None:
     """MATLAB plots these with ``bode``, which the reference runs do not have."""
     result = maneuvering.exRRD1()
     figures = plots.plotExRRD1(result, display=False)
@@ -326,7 +335,9 @@ def test_exRRD1_draws_the_gain_and_phase_of_its_models():
         )
 
 
-def test_saving_and_showing(tmp_path, monkeypatch, data):
+def test_saving_and_showing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data: Callable[[str], dict]
+) -> None:
     shown = []
     monkeypatch.setattr(plt, "show", lambda: shown.append(len(plt.get_fignums())))
     plt.close("all")

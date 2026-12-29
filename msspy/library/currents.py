@@ -5,6 +5,7 @@ from collections.abc import Mapping
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from .._simulation import RandomSource
 from .kinematics import Rquat, Rzyx, Smtrx, ssa
 
 Array = NDArray[np.float64]
@@ -46,7 +47,7 @@ class oceanCurrents:
     upstream stores in ``persistent`` variables. Create a new object to reset.
     """
 
-    def __init__(self, rng: np.random.Generator | None = None):
+    def __init__(self, rng: RandomSource | None = None) -> None:
         self.rng = np.random.default_rng() if rng is None else rng
         self.streams = {}
 

@@ -1,11 +1,16 @@
 """Figures of the path examples, as in ``mssExamples``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
-from .._figures import BLACK, BLUE, GREEN, MAGENTA, RED, figures, legend, panel
+from .._figures import BLACK, BLUE, GREEN, MAGENTA, RED, Figure, figures, legend, panel
 
 
-def plotExHermiteWaypoints(data, basename=None, display=True):
+def plotExHermiteWaypoints(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the Hermite path of ``exHermiteWaypoints``, its tangent and curvature."""
     with figures(basename, display) as new:
         figure = new(1, "Hermite spline", (9, 8))
@@ -60,7 +65,9 @@ def plotExHermiteWaypoints(data, basename=None, display=True):
     return new.figures
 
 
-def plotExHybridPath(data, basename=None, display=True):
+def plotExHybridPath(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the hybrid path of ``exHybridPath`` and its derivatives."""
     path, WP = data["path"], data["WP"]
     pd, direction = data["pd_s"], data["pd_der_s"][0]
@@ -89,7 +96,9 @@ def plotExHybridPath(data, basename=None, display=True):
     return new.figures
 
 
-def plotExPathGen(data, basename=None, display=True):
+def plotExPathGen(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the cubic path segments, the path and the speed of ``exPathGen``."""
     theta, x_wp, y_wp = data["th_path"], data["x_wp"], data["y_wp"]
     with figures(basename, display) as new:
@@ -132,7 +141,9 @@ def plotExPathGen(data, basename=None, display=True):
     return new.figures
 
 
-def plotExSpline(data, basename=None, display=True):
+def plotExSpline(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Compare the pchip and spline interpolations of ``exSpline``."""
     varpi, varpi_wp = data["varpi"], data["varpi_wp"]
     x_wp, y_wp = data["x_wp"], data["y_wp"]

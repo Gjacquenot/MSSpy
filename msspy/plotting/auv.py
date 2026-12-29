@@ -1,12 +1,19 @@
 """Plots of the AUV simulations, as in the MSS ``CRAFT/AUV/SIM*.m`` scripts."""
 
-import numpy as np
+from collections.abc import Mapping
+from pathlib import Path
 
+import numpy as np
+from numpy.typing import NDArray
+
+from ..gnc.guidance import Waypoints
 from ..library.kinematics import q2euler
 from ._figures import (
     BLUE,
     GREEN,
     RED,
+    Figure,
+    Figures,
     figures,
     legend,
     panel,
@@ -15,11 +22,13 @@ from ._figures import (
     wave_spectrum,
 )
 
+Array = NDArray[np.float64]
+
 _DOF = ("Surge (N)", "Sway (N)", "Heave (N)")
 _DOF += ("Roll (N m)", "Pitch (N m)", "Yaw (N m)")
 
 
-def _velocities(new, t, nu):
+def _velocities(new: Figures, t: Array, nu: Array) -> None:
     """Figure 1: the six generalized velocities."""
     signals = [*nu[:, :3].T, *np.rad2deg(nu[:, 3:6]).T]
     names = ["Surge velocity (m/s)", "Sway velocity (m/s)", "Heave velocity (m/s)"]
@@ -28,7 +37,15 @@ def _velocities(new, t, nu):
     panels[2].invert_yaxis()  # w is positive downwards
 
 
-def _depth_and_attitude(new, t, eta, data, depth_title, show_depth_setpoint, style):
+def _depth_and_attitude(
+    new: Figures,
+    t: Array,
+    eta: Array,
+    data: Mapping,
+    depth_title: str,
+    show_depth_setpoint: bool,
+    style: str,
+) -> None:
     """Figure 2: depth and Euler angles with their setpoints."""
     figure = new(2, "Depth and Euler angles", (9, 11))
     axes = panel(figure, 4, 1, 1, xlabel="Time (s)", title=depth_title)
@@ -51,7 +68,7 @@ def _depth_and_attitude(new, t, eta, data, depth_title, show_depth_setpoint, sty
         legend(axes)
 
 
-def _currents(new, t, nu, current, betaVc):
+def _currents(new: Figures, t: Array, nu: Array, current: Array, betaVc: Array) -> None:
     """Figure 4: vehicle and ocean current velocities, and the current direction."""
     figure = new(4, "Ocean currents", (9, 8))
     axes = panel(figure, 3, 1, 1, xlabel="Time (s)")
@@ -74,7 +91,9 @@ def _currents(new, t, nu, current, betaVc):
     legend(axes)
 
 
-def _crab_angles(new, t, nu, eta, current, alos):
+def _crab_angles(
+    new: Figures, t: Array, nu: Array, eta: Array, current: Array, alos: Array
+) -> None:
     """Figure 5: crab angles, angle of attack, sideslip and tracking errors."""
     u, v, w = nu[:, :3].T
     uc, vc, wc = current.T
@@ -125,7 +144,7 @@ def _crab_angles(new, t, nu, eta, current, alos):
     legend(axes)
 
 
-def _positions_2d(new, eta, wpt, depth_limit):
+def _positions_2d(new: Figures, eta: Array, wpt: Waypoints, depth_limit: float) -> None:
     """Figure 6: North-East and Down-East paths with the waypoints."""
     figure = new(6, "2-D positions", (9, 9))
     for row, column, points, label, limit in (
@@ -152,7 +171,7 @@ def _positions_2d(new, eta, wpt, depth_limit):
     legend(axes)
 
 
-def _positions_3d(new, eta, wpt):
+def _positions_3d(new: Figures, eta: Array, wpt: Waypoints) -> None:
     """Figure 7: the path and the waypoints in 3-D, with Down downwards."""
     figure = new(7, "3-D position", (9, 8))
     axes = figure.add_subplot(projection="3d")
@@ -169,7 +188,9 @@ def _positions_3d(new, eta, wpt):
     legend(axes)
 
 
-def plotSIMdsrv(data, basename=None, display=True):
+def plotSIMdsrv(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the depth control of ``SIMdsrv``."""
     t, x = data["time"], data["x"]
     with figures(basename, display) as new:
@@ -204,7 +225,9 @@ def plotSIMdsrv(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMnpsauv(data, basename=None, display=True):
+def plotSIMnpsauv(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``SIMnpsauv``; figures 5 to 7 are for 3-D ALOS."""
     t, x = data["time"], data["x"]
     nu, eta, u_actual = x[:, :6], x[:, 6:12], x[:, 12:17]
@@ -238,7 +261,9 @@ def plotSIMnpsauv(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMremus100(data, basename=None, display=True):
+def plotSIMremus100(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``SIMremus100``.
 
     Figures 5 and 7 are for 3-D ALOS, figure 6 for 2.5-D and 3-D ALOS, and
@@ -304,7 +329,9 @@ def plotSIMremus100(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMlauvMarie(data, basename=None, display=True):
+def plotSIMlauvMarie(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the output of ``SIMlauvMarie``; figures 5 to 7 are for 3-D ALOS."""
     t, x, tau = data["time"], data["x"], data["tau"]
     nu, eta, current = x[:, :6], x[:, 6:12], data["current"]

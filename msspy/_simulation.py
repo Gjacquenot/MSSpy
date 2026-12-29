@@ -1,7 +1,30 @@
 """Shared helpers of the simulation scripts."""
 
+from collections.abc import Callable
+from typing import Any, Protocol
+
 import numpy as np
 from numpy.typing import NDArray
+
+
+class UniformSource(Protocol):
+    """Where the random phases come from, such as ``np.random.Generator``.
+
+    The methods are properties here, so that type checkers accept the
+    overloaded methods of NumPy.
+    """
+
+    @property
+    def random(self) -> Callable[..., Any]:
+        """``random(size)``: uniform numbers in [0, 1)."""
+
+
+class RandomSource(UniformSource, Protocol):
+    """Where a simulation also draws its noise from."""
+
+    @property
+    def standard_normal(self) -> Callable[..., Any]:
+        """``standard_normal(size)``: normal numbers, mean 0 and variance 1."""
 
 
 def time_vector(T_final: float, h: float) -> NDArray[np.float64]:

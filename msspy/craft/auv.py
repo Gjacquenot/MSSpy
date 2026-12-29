@@ -27,7 +27,7 @@ Array = NDArray[np.float64]
 _current = oceanCurrents()  # only the stateless constant model is used
 
 
-def DSRV(x: ArrayLike, u: float) -> tuple[Array, float]:
+def DSRV(x: ArrayLike, u: ArrayLike) -> tuple[Array, float]:
     """Deep submergence rescue vehicle, x = [w, q, x, z, theta], u = delta_s.
 
     Return ``(xdot, U)``.
@@ -464,7 +464,7 @@ def npsauv(
 class lauvMarie:
     """Light autonomous underwater vehicle LAUV Marie, from its Capytaine data."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.vessel = None
         self.w0 = None
 

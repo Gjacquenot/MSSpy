@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .._simulation import records, time_vector
+from .._simulation import RandomSource, records, time_vector
 from ..gnc.control import PIDnonlinearMIMO, headingAutopilot
 from ..hydro.config import hydroVesselConfig
 from ..hydro.maneuvering import computeManeuveringModel
@@ -20,7 +20,9 @@ from . import run_module
 from .hydrovessel import hydroVessel
 
 
-def SIMhydroVessel(cfg: Mapping | str | Path = "supply.mat", *, rng=None) -> dict:
+def SIMhydroVessel(
+    cfg: Mapping | str | Path = "supply.mat", *, rng: RandomSource | None = None
+) -> dict:
     """Simulate a vessel under DP or heading control.
 
     ``cfg`` is a vessel data file or the output of ``hydroVesselConfig``. The
@@ -149,7 +151,10 @@ def SIMhydroVessel(cfg: Mapping | str | Path = "supply.mat", *, rng=None) -> dic
 
 
 def _from_vessel_file(
-    vessel: str = "supply.mat", T_final: float | None = None, *, rng=None
+    vessel: str = "supply.mat",
+    T_final: float | None = None,
+    *,
+    rng: RandomSource | None = None,
 ) -> dict:
     """A vessel in waves and current, under DP or heading control.
 

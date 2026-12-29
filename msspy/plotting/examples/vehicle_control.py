@@ -1,13 +1,21 @@
 """Figures of the vehicle control examples, as in ``mssExamples``."""
 
-import numpy as np
+from collections.abc import Mapping, Sequence
+from pathlib import Path
 
-from .._figures import BLACK, BLUE, RED, figures, legend, panel
+import numpy as np
+from numpy.typing import NDArray
+
+from .._figures import BLACK, BLUE, RED, Figure, figures, legend, panel
+
+Array = NDArray[np.float64]
 
 _TIME = "Time (s)"
 
 
-def plotExMovingMass(data, basename=None, display=True):
+def plotExMovingMass(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the pitch angle and the moving mass of ``exMovingMass``."""
     t, xmax = data["t"], data["xmax"]
     with figures(basename, display) as new:
@@ -57,7 +65,9 @@ def plotExMovingMass(data, basename=None, display=True):
     return new.figures
 
 
-def plotExUSVgyrostab(data, basename=None, display=True):
+def plotExUSVgyrostab(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot roll, yaw and gimbal angle of ``exUSVgyrostab``, gyro off and on."""
     off, on = data["gyroOff"], data["gyroOn"]
     limit = np.rad2deg(data["gyro"]["alphaMax"])
@@ -87,7 +97,7 @@ def plotExUSVgyrostab(data, basename=None, display=True):
     return new.figures
 
 
-def _outlines(eta, indices):
+def _outlines(eta: Array, indices: Sequence[int]) -> None:
     """The ship shape of the script at the given samples, as (east, north)."""
     length, beam = 7, 1.5
     across = np.array([0, beam / 2, beam / 2, -beam / 2, -beam / 2, 0])
@@ -100,7 +110,7 @@ def _outlines(eta, indices):
         yield east + radius * np.sin(angle + psi), north + radius * np.cos(angle + psi)
 
 
-def _equally_spaced(x, y, number):
+def _equally_spaced(x: Array, y: Array, number: int) -> list[int]:
     """Indices of ``number`` samples at equal distances along a path."""
     length = np.concatenate(([0], np.cumsum(np.hypot(np.diff(x), np.diff(y)))))
     distances = np.linspace(0, length[-1], number)
@@ -108,7 +118,9 @@ def _equally_spaced(x, y, number):
     return list(dict.fromkeys(indices))  # unique, in the order found
 
 
-def plotExWOPC(data, basename=None, display=True):
+def plotExWOPC(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the weather-optimal positioning of ``exWOPC``.
 
     Figure 1 has the heading and the centre of the virtual circle, and figure 2

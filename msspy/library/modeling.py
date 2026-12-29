@@ -42,7 +42,9 @@ def m2c(M: ArrayLike, nu: ArrayLike) -> Array:
     return np.array([[0, 0, -p[1]], [0, 0, p[0]], [p[1], -p[0], 0]])
 
 
-def _rigid_body(m, inertia, nu2, r_bG):
+def _rigid_body(
+    m: float, inertia: Array, nu2: ArrayLike, r_bG: ArrayLike
+) -> tuple[Array, Array]:
     """Move the CG mass and Coriolis matrices to the point ``r_bG`` refers to."""
     zero = np.zeros((3, 3))
     MRB_CG = np.block([[m * np.eye(3), zero], [zero, inertia]])
@@ -123,7 +125,15 @@ def Gmtrx(
     return H_P.T @ G_CO @ H_P
 
 
-def _restoring(W, B, r_bG, r_bB, k1: float, k2: float, k3: float) -> Array:
+def _restoring(
+    W: float,
+    B: float,
+    r_bG: ArrayLike,
+    r_bB: ArrayLike,
+    k1: float,
+    k2: float,
+    k3: float,
+) -> Array:
     """Restoring vector from the last row (k1, k2, k3) of the rotation matrix."""
     r_bG = _vector(r_bG)
     r_bB = _vector(r_bB)
@@ -217,7 +227,9 @@ def modalFromMDG(M: ArrayLike, D: ArrayLike, G: ArrayLike) -> tuple[float, ...]:
     values, vectors = np.linalg.eig(A)
     heave_restored = abs(G[2, 2]) > 1e-10 * max(1, np.linalg.norm(G))
 
-    def assign(dofs, columns, quantities):
+    def assign(
+        dofs: list[int], columns: ArrayLike, quantities: Sequence[Array]
+    ) -> list[Array]:
         """Greedily pair each DOF with the mode it participates in the most."""
         results = [np.full(6, np.nan) for _ in quantities]
         magnitude = np.abs(vectors[np.ix_(dofs, columns)])
@@ -364,7 +376,13 @@ def thrConfig(alpha: Sequence[str | float], l_x: ArrayLike, l_y: ArrayLike) -> A
 def wageningen(Ja: float, PD: float, AEAO: float, z: float) -> tuple[float, float]:
     """Return ``(KT, KQ)`` of a Wageningen B-series propeller."""
 
-    def series(c, s, t, u, v):
+    def series(
+        c: Sequence[float],
+        s: Sequence[float],
+        t: Sequence[float],
+        u: Sequence[float],
+        v: Sequence[float],
+    ) -> float:
         return float(
             np.sum(
                 np.array(c)

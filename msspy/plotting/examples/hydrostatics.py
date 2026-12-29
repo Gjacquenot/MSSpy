@@ -1,9 +1,14 @@
 """Figures of the hydrostatics examples, as in ``mssExamples``."""
 
-from .._figures import AQUA, BLACK, BLUE, GREEN, RED, figures, panel
+from collections.abc import Mapping
+from pathlib import Path
+
+from .._figures import AQUA, BLACK, BLUE, GREEN, RED, Figure, figures, panel
 
 
-def plotExLoadCondition(data, basename=None, display=True):
+def plotExLoadCondition(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the natural periods of ``exLoadCondition`` with the design values."""
     rows = (
         (
@@ -55,7 +60,9 @@ def plotExLoadCondition(data, basename=None, display=True):
     return new.figures
 
 
-def plotExPlotGM(data, basename=None, display=True):
+def plotExPlotGM(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the stability parameters of ``exPlotGM`` against the depth."""
     zn = data["zn"]
     with figures(basename, display) as new:

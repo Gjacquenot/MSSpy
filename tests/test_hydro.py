@@ -13,12 +13,12 @@ from msspy.hydro.vessels import loadVessel
 WAMIT = Path(__file__).parents[1] / "upstream/MSS/HYDRO/vessels_wamit"
 
 
-def wamit_source(name):
+def wamit_source(name: str) -> Path:
     return WAMIT / f"{name}_wamitData" / name
 
 
 @pytest.mark.parametrize("case", load("wamit_case"), ids=lambda c: c["args"][0])
-def test_wamit2vessel_matches_octave(case):
+def test_wamit2vessel_matches_octave(case: dict) -> None:
     name, *dimensions = case["args"]
     vessel = wamit.wamit2vessel(wamit_source(name), *dimensions)
     (expected,) = case["out"]
@@ -49,7 +49,7 @@ def test_wamit2vessel_matches_octave(case):
     assert_matches(powerBased, expected["powerBased"])
 
 
-def test_wamit2vessel_input_checks(tmp_path):
+def test_wamit2vessel_input_checks(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="positive"):
         wamit.wamit2vessel(wamit_source("tanker"), 0, 246, 46)
     with pytest.raises(ValueError, match=r"no .*tanker\.8"):
@@ -76,7 +76,7 @@ def test_wamit2vessel_input_checks(tmp_path):
     assert vessel["main"]["name"] == "ship"
 
 
-def test_wamit2vessel_reads_frc_alternative_1(tmp_path):
+def test_wamit2vessel_reads_frc_alternative_1(tmp_path: Path) -> None:
     (case,) = load("wamit_frc_case")
     frc, *dimensions = case["args"]
     for extension in (".1", ".3", ".4", ".9", ".out", ".pot"):
@@ -90,7 +90,7 @@ def test_wamit2vessel_reads_frc_alternative_1(tmp_path):
     )
 
 
-def test_readWamitMeanDrift_checks(tmp_path):
+def test_readWamitMeanDrift_checks(tmp_path: Path) -> None:
     file = tmp_path / "ship.9"
     file.write_text("10 0 0 1 1 0 1 0\n")
     with pytest.raises(ValueError, match="headings"):
@@ -102,7 +102,7 @@ def test_readWamitMeanDrift_checks(tmp_path):
         wamit.readWamitMeanDrift(file, 1025, 9.81, 1)
 
 
-def test_DPperiods_matches_octave():
+def test_DPperiods_matches_octave() -> None:
     for case in load("dp_case"):
         file, model = case["args"]
         vessel = loadVessel(file)
@@ -111,7 +111,7 @@ def test_DPperiods_matches_octave():
         assert_outputs(DPperiods(vessel), case["out"])
 
 
-def test_checkHydroVessel_matches_octave():
+def test_checkHydroVessel_matches_octave() -> None:
     for case in load("check_case"):
         result = checkHydroVessel(*case["args"])
         summary, M, D, G, hasForceRAO = case["out"]
@@ -131,7 +131,9 @@ def test_checkHydroVessel_matches_octave():
         ({"powerBased": {}}, "Missing damping inputs"),
     ],
 )
-def test_checkHydroVessel_reports_problems(monkeypatch, change, message):
+def test_checkHydroVessel_reports_problems(
+    monkeypatch: pytest.MonkeyPatch, change: dict, message: str
+) -> None:
     vessel = loadVessel("supply.mat")
     for name, value in change.items():
         if value is None:
@@ -143,7 +145,7 @@ def test_checkHydroVessel_reports_problems(monkeypatch, change, message):
     assert any(message in line for line in result.summary)
 
 
-def test_fit_siso_fresp_matches_octave():
+def test_fit_siso_fresp_matches_octave() -> None:
     for case in load("fit_case"):
         Omega, H, *rest = case["args"]
         # complex responses are recorded as their real parts only
@@ -155,7 +157,7 @@ def test_fit_siso_fresp_matches_octave():
         assert_outputs((Num, Den, Fresp_hat.real, Fresp_hat.imag, stable), case["out"])
 
 
-def test_fit_siso_fresp_method():
+def test_fit_siso_fresp_method() -> None:
     with pytest.raises(ValueError, match="method"):
         identification.fit_siso_fresp([1, 2], [1, 1], [1, 1], 0, 1, 4)
     with pytest.raises(ValueError, match="same length"):
@@ -163,7 +165,7 @@ def test_fit_siso_fresp_method():
 
 
 @pytest.mark.parametrize("name", ["retardation", "imp2svd", "abc_case"])
-def test_identification_matches_octave(name):
+def test_identification_matches_octave(name: str) -> None:
     for case in load(name):
         args = case["args"]
         if name == "abc_case":

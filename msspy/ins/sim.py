@@ -8,10 +8,14 @@ The sensor noise is drawn from ``rng``; pass a generator for repeatable results.
 The scripts that call ``rng(1)`` use a generator seeded with 1 by default.
 """
 
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
+from numpy.typing import NDArray
 from scipy.linalg import block_diag
 
-from .._simulation import time_vector
+from .._simulation import RandomSource, time_vector
 from ..craft import run_module
 from ..library.constants import mssConstants
 from ..library.kinematics import euler2q, q2euler
@@ -20,13 +24,21 @@ from .filters import ins_ahrs, ins_euler, ins_heave, ins_mekf, ins_mekf_psi
 from .functions import gravity
 from .signals import insSignal
 
+Array = NDArray[np.float64]
+
 
 def _tolerance(T_final: float) -> float:
     """Tolerance used to decide whether a slow measurement is due."""
     return 10 * np.spacing(max(1.0, T_final))
 
 
-def _attitude_simulation(estimator, T_final, headingFlag, testSignalNo, rng) -> dict:
+def _attitude_simulation(
+    estimator: Callable[..., Any],
+    T_final: float,
+    headingFlag: int,
+    testSignalNo: int,
+    rng: RandomSource | None,
+) -> dict:
     """Run ``estimator`` at 1000 Hz with heading measurements at 100 Hz.
 
     ``estimator(quat, b_ars, imu_meas, m_ref)`` returns the next quaternion and
@@ -84,7 +96,7 @@ def SIMquatMEKF(
     headingFlag: int = 1,
     testSignalNo: int = 2,
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Attitude estimation with the multiplicative extended Kalman filter.
 
@@ -108,7 +120,9 @@ def SIMquatMEKF(
     Rd = 0.1 * np.eye(6 if headingFlag == 1 else 4)
     T_ars = 300
 
-    def estimator(quat, b_ars, h, imu_meas, m_ref):
+    def estimator(
+        quat: Array, b_ars: Array, h: float, imu_meas: Array, m_ref: Array
+    ) -> tuple[Array, Array]:
         quat, b_ars, state["P"] = quatMEKF(
             quat, b_ars, state["P"], h, Qd, Rd, T_ars, m_ref, imu_meas
         )
@@ -122,7 +136,7 @@ def SIMquatObserver(
     headingFlag: int = 1,
     testSignalNo: int = 2,
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Attitude estimation with the nonlinear quaternion observer.
 
@@ -144,13 +158,15 @@ def SIMquatObserver(
     k1, k2 = (1000, 500) if headingFlag == 1 else (1500, 50)
     Ki = 0.3 * np.eye(3)
 
-    def estimator(quat, b_ars, h, imu_meas, m_ref):
+    def estimator(
+        quat: Array, b_ars: Array, h: float, imu_meas: Array, m_ref: Array
+    ) -> tuple[Array, Array]:
         return quatObserver(quat, b_ars, h, Ki, k1, k2, m_ref, imu_meas)
 
     return _attitude_simulation(estimator, T_final, headingFlag, testSignalNo, rng)
 
 
-def SIMaidedINSheave(T_final: float = 200, *, rng=None) -> dict:
+def SIMaidedINSheave(T_final: float = 200, *, rng: RandomSource | None = None) -> dict:
     """Heave estimation with an INS aided by pressure measurements at 10 Hz.
 
     Fields: ``t``, ``x`` (true down position, velocity and accelerometer bias),
@@ -217,7 +233,7 @@ def SIMaidedINSeuler(
     attitudeMethod: str = "compass",
     aidingMethod: str = "position",
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Aided INS with Euler angles, at 1000 Hz with aiding at 5 Hz.
 
@@ -320,7 +336,7 @@ def SIMaidedINSquat(
     applicationFlag: bool = False,
     pseudoFlag: bool = False,
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Aided INS with a unit quaternion (MEKF), at 1000 Hz with aiding at 5 Hz.
 

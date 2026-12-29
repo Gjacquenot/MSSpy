@@ -60,7 +60,7 @@ def vessel2ss(
     cell empty and 0 where there is no coupling. Nothing is saved to a file.
     """
     freqs = np.asarray(vessel["freqs"], dtype=float).ravel()
-    wamit = freqs[-1] == 10
+    wamit = bool(freqs[-1] == 10)
     _check_frequencies(freqs, wamit)
     Nmax = freqs.size
     Nf = Nmax - 1 if wamit else Nmax  # WAMIT ends with infinite frequency

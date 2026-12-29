@@ -1,11 +1,16 @@
 """Figures of the wind and propeller examples, as in ``mssExamples``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
-from .._figures import BLACK, BLUE, RED, figures, legend, panel
+from .._figures import BLACK, BLUE, RED, Figure, figures, legend, panel
 
 
-def plotExWindForce(data, basename=None, display=True):
+def plotExWindForce(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the wind coefficients of Blendermann and Isherwood (``exWindForce``)."""
     gam_deg = np.rad2deg(data["gamma_rw"])
     with figures(basename, display) as new:
@@ -27,7 +32,9 @@ def plotExWindForce(data, basename=None, display=True):
     return new.figures
 
 
-def plotExWageningen(data, basename=None, display=True):
+def plotExWageningen(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the open-water curves and the thrust of ``exWageningen``."""
     Ja, eta, J = data["Ja"], data["eta"], data["Jdata"]
     title = (

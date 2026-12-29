@@ -11,6 +11,7 @@ by 12 thruster forces.
 Model by Henrik M. Schmidt-Didlaukies.
 """
 
+from collections.abc import Mapping
 from typing import NamedTuple
 
 import numpy as np
@@ -51,7 +52,9 @@ def _eelumeRigidBodyMass(m: float, l: float, r: float, z_g: float) -> Array:
     return np.block([[m * np.eye(3), -m * S], [m * S, I_c + I_r]])
 
 
-def _eelumeAddedMass(rho, l, r, Ca1, Ca4, Cac) -> Array:
+def _eelumeAddedMass(
+    rho: float, l: float, r: float, Ca1: float, Ca4: float, Cac: float
+) -> Array:
     k = rho * np.pi * r**2
     M_A = np.diag(
         k
@@ -64,7 +67,9 @@ def _eelumeAddedMass(rho, l, r, Ca1, Ca4, Cac) -> Array:
     return M_A
 
 
-def _eelumeDrag(nu, rho, l, r, Cd1, Cd4, Cdc) -> Array:
+def _eelumeDrag(
+    nu: ArrayLike, rho: float, l: float, r: float, Cd1: float, Cd4: float, Cdc: float
+) -> Array:
     """Surge, roll and cross-flow drag of a cylindrical link."""
     x = np.linspace(0, l, 10)
     v = nu[1] + x * nu[5]
@@ -244,7 +249,7 @@ def eelumeThrusterMatrix(theta: ArrayLike, kc: dict) -> Array:
     return B
 
 
-def _linkBias(kc, i, nu_r, nu_c_dot, down) -> Array:
+def _linkBias(kc: Mapping, i: int, nu_r: Array, nu_c_dot: Array, down: Array) -> Array:
     M = kc["M"][i]
     return m2c(M, nu_r) @ nu_r - M @ nu_c_dot - kc["d"][i](nu_r) - kc["G"][i] @ down
 
@@ -256,7 +261,7 @@ def eelume(
     Vc: float = 0,
     betaVc: float = 0,
     vD_c: float = 0,
-):
+) -> dict | tuple[Array, Array]:
     """Return ``(xdot, uApplied)``, or the model ``kc`` when called without arguments.
 
     ``Vc`` is the horizontal current speed (m/s), ``betaVc`` its NED azimuth

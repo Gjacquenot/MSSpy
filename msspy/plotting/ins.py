@@ -3,15 +3,28 @@
 Red is the truth or the measurements, the other colours are estimates.
 """
 
+from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
+
 import numpy as np
+from numpy.typing import NDArray
 
 from ..library.kinematics import q2euler
-from ._figures import BLACK, BLUE, GREEN, RED, figures, legend, panel
+from ._figures import BLACK, BLUE, GREEN, RED, Axes, Figure, figures, legend, panel
+
+Array = NDArray[np.float64]
 
 _AXES = (BLUE, GREEN, BLACK)
 
 
-def _estimates(axes, t, truth, estimate, names, truth_name):
+def _estimates(
+    axes: Axes,
+    t: Array,
+    truth: Array,
+    estimate: Array,
+    names: Sequence[str],
+    truth_name: str,
+) -> None:
     """Three true signals in red, three estimates, and their legend."""
     true_lines = axes.plot(t, truth, color=RED, linewidth=1)
     lines = [
@@ -20,7 +33,15 @@ def _estimates(axes, t, truth, estimate, names, truth_name):
     legend(axes, [*lines, true_lines[0]], [*names, truth_name])
 
 
-def _position(axes, t, t_m, y_m, estimate, f_fast, f_slow):
+def _position(
+    axes: Axes,
+    t: Array,
+    t_m: Array,
+    y_m: Array,
+    estimate: Array,
+    f_fast: float,
+    f_slow: float,
+) -> None:
     """Position measurements as crosses and the three position estimates."""
     measured = axes.plot(t_m, y_m, "x", color=RED)
     lines = [
@@ -34,14 +55,18 @@ def _position(axes, t, t_m, y_m, estimate, f_fast, f_slow):
     )
 
 
-def _labels(symbols, f_fast, prefix="Estimate"):
+def _labels(
+    symbols: Iterable[str], f_fast: float, prefix: str = "Estimate"
+) -> list[str]:
     return [f"{prefix} {symbol} at {f_fast:g} Hz" for symbol in symbols]
 
 
 _EULER = (r"$\phi$", r"$\theta$", r"$\psi$")
 
 
-def _attitude_estimation(data, basename, display, method):
+def _attitude_estimation(
+    data: Mapping, basename: str | Path | None, display: bool, method: str
+) -> dict[int, Figure]:
     t, deg = data["t"], np.rad2deg
     euler = np.array([q2euler(quat) for quat in data["quat_est"]])
     with figures(basename, display) as new:
@@ -74,17 +99,23 @@ def _attitude_estimation(data, basename, display, method):
     return new.figures
 
 
-def plotSIMquatMEKF(data, basename=None, display=True):
+def plotSIMquatMEKF(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the Euler angles and gyro biases of ``SIMquatMEKF``."""
     return _attitude_estimation(data, basename, display, "MEKF")
 
 
-def plotSIMquatObserver(data, basename=None, display=True):
+def plotSIMquatObserver(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the Euler angles and gyro biases of ``SIMquatObserver``."""
     return _attitude_estimation(data, basename, display, "Nonlinear observer")
 
 
-def plotSIMaidedINSheave(data, basename=None, display=True):
+def plotSIMaidedINSheave(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the depth, velocity and bias estimates of ``SIMaidedINSheave``."""
     t, x, x_hat = data["t"], data["x"], data["x_hat"]
     f_s, f_pos = data["f_s"], data["f_pos"]
@@ -114,7 +145,9 @@ def plotSIMaidedINSheave(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMaidedINSeuler(data, basename=None, display=True):
+def plotSIMaidedINSeuler(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the navigation states, attitude and gyro bias of the aided INS."""
     t, x, x_hat = data["t"], data["x"], data["x_hat"]
     f_fast, f_slow = data["f_fast"], data["f_slow"]
@@ -188,7 +221,9 @@ def plotSIMaidedINSeuler(data, basename=None, display=True):
     return new.figures
 
 
-def plotSIMaidedINSquat(data, basename=None, display=True):
+def plotSIMaidedINSquat(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the states estimated by the quaternion-based aided INS."""
     t, x, x_ins = data["t"], data["x"], data["x_ins"]
     f_fast, f_slow = data["f_fast"], data["f_slow"]

@@ -15,6 +15,9 @@ import functools
 import importlib
 import inspect
 import sys
+from collections.abc import Callable, Iterator
+from types import ModuleType
+from typing import Any
 
 from .craft import PROGRAM, description, run, simulations_of
 
@@ -46,7 +49,9 @@ MODULES = {
 _PREFIXES = {"Examples": "ex", "Demos": ""}
 
 
-def _runnable(module, heading: str):
+def _runnable(
+    module: ModuleType, heading: str
+) -> Iterator[tuple[str, Callable[..., Any], dict]]:
     """Yield ``(name, function, settings)`` for the programs of a module."""
     if heading == "Simulations":
         yield from simulations_of(module)

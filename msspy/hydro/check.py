@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .maneuvering import computeManeuveringModel
 from .vessels import loadVessel, resolveHydroVesselFile
@@ -16,7 +17,7 @@ class VesselCheck(NamedTuple):
     hasForceRAO: bool
 
 
-def _finite(values) -> bool:
+def _finite(values: ArrayLike) -> bool:
     array = np.asarray(values)
     return bool(
         np.issubdtype(array.dtype, np.number)
@@ -25,7 +26,7 @@ def _finite(values) -> bool:
     )
 
 
-def _increasing(values, count: int) -> bool:
+def _increasing(values: ArrayLike, count: int) -> bool:
     values = np.atleast_1d(np.asarray(values))
     return (
         _finite(values)
@@ -36,11 +37,11 @@ def _increasing(values, count: int) -> bool:
     )
 
 
-def _matrix6(values) -> bool:
+def _matrix6(values: ArrayLike) -> bool:
     return _finite(values) and np.shape(values) == (6, 6)
 
 
-def _table(values) -> bool:
+def _table(values: ArrayLike) -> bool:
     return _finite(values) and np.shape(values)[:2] == (6, 6) and np.size(values) > 0
 
 

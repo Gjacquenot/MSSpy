@@ -1,11 +1,11 @@
 """Estimation examples: Kalman filters, observers and wave filters."""
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 from scipy.linalg import block_diag, expm
 from scipy.signal import cont2discrete, lfilter
 
-from .._simulation import records, time_vector
+from .._simulation import RandomSource, records, time_vector
 from ..craft.usv import otter
 from ..gnc.control import PIDnonlinearMIMO, headingAutopilot
 from ..gnc.navigation import EKF_5states
@@ -24,12 +24,16 @@ from ..library.signal_filters import (
 Array = NDArray[np.float64]
 
 
-def _generator(rng):
+def _generator(rng: RandomSource | None) -> RandomSource:
     return np.random.default_rng(1) if rng is None else rng
 
 
 def exEKF(
-    T_final: float = 100, f_s: float = 10, f_gnss: float = 1, *, rng=None
+    T_final: float = 100,
+    f_s: float = 10,
+    f_gnss: float = 1,
+    *,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Extended Kalman filter for a system with quadratic damping and GNSS.
 
@@ -79,7 +83,7 @@ def exEKF(
     return data
 
 
-def exEKFparamterEstimation(N: int = 4000, *, rng=None) -> dict:
+def exEKFparamterEstimation(N: int = 4000, *, rng: RandomSource | None = None) -> dict:
     """Extended Kalman filter that also estimates a damping coefficient.
 
     Fields: ``time``, ``x``, ``x_hat`` (state and coefficient), ``y_m`` and the
@@ -117,7 +121,13 @@ def exEKFparamterEstimation(N: int = 4000, *, rng=None) -> dict:
     return data
 
 
-def exKF(T_final: float = 100, f_s: float = 10, f_m: float = 1, *, rng=None) -> dict:
+def exKF(
+    T_final: float = 100,
+    f_s: float = 10,
+    f_m: float = 1,
+    *,
+    rng: RandomSource | None = None,
+) -> dict:
     """Kalman filter for the yaw angle with a slow compass.
 
     Fields: ``time``, ``x``, ``x_hat``, ``P_hat`` (the two variances) and the
@@ -162,7 +172,9 @@ def exKF(T_final: float = 100, f_s: float = 10, f_m: float = 1, *, rng=None) -> 
     return data
 
 
-def _wave_and_sawtooth(T_final: float, rng) -> tuple[Array, Array, Array, float]:
+def _wave_and_sawtooth(
+    T_final: float, rng: RandomSource | None
+) -> tuple[Array, Array, Array, float]:
     """A sawtooth motion plus waves: ``(t, u_LF, u, h)``."""
     h = 0.05
     t = time_vector(T_final, h)
@@ -176,7 +188,7 @@ def _wave_and_sawtooth(T_final: float, rng) -> tuple[Array, Array, Array, float]
     return t, u_LF, u_LF + lfilter(num.ravel(), den, white_noise), h
 
 
-def exINSwaveFilter(T_final: float = 140, *, rng=None) -> dict:
+def exINSwaveFilter(T_final: float = 140, *, rng: RandomSource | None = None) -> dict:
     """Compare notch and low-pass wave filters on an IMU position signal.
 
     Fields: ``time``, ``u_LF``, ``u`` (with waves), ``y_RK4``, ``y_IIR`` (notch
@@ -198,7 +210,9 @@ def exINSwaveFilter(T_final: float = 140, *, rng=None) -> dict:
     return data
 
 
-def exWaveFreqObserver(T_final: float = 200, *, rng=None) -> dict:
+def exWaveFreqObserver(
+    T_final: float = 200, *, rng: RandomSource | None = None
+) -> dict:
     """Estimate the wave encounter frequency.
 
     Fields: ``time``, ``u_LF``, ``u``, ``omega_e`` and the true frequency
@@ -242,7 +256,10 @@ def _nomoto_ship(h: float) -> tuple:
 
 
 def exKalmanWavefilterAutopilot(
-    T_final: float = 600, psi_ref: float = np.deg2rad(30), *, rng=None
+    T_final: float = 600,
+    psi_ref: float = np.deg2rad(30),
+    *,
+    rng: RandomSource | None = None,
 ) -> dict:
     """PID heading autopilot with a Kalman filter for wave filtering.
 
@@ -318,7 +335,7 @@ def exPassiveWavefilterAutopilot(
     T_final: float = 600,
     psi_ref: float = np.deg2rad(30),
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """PID heading autopilot with a passive observer and wave filter.
 
@@ -409,7 +426,7 @@ def exPassiveWavefilterAutopilot(
 
 
 def exPassiveWavefilterDP(
-    T_final: float = 1200, t_step: float = 30, *, rng=None
+    T_final: float = 1200, t_step: float = 30, *, rng: RandomSource | None = None
 ) -> dict:
     """Dynamic positioning of CyberShip II at full scale with a passive observer.
 
@@ -451,7 +468,7 @@ def exPassiveWavefilterDP(
     K4 = w_c * w_v * np.diag(np.diag(M))
     K3 = 0.01 * K4
 
-    def vesselDynamics(x, tau, y):
+    def vesselDynamics(x: Array, tau: Array, y: Array) -> Array:
         eta, nu = x[:3], x[3:6]
         xi_hat, eta_hat, b_hat, nu_hat = x[6:12], x[12:15], x[15:18], x[18:21]
         R = Rzyx(0, 0, eta[2])  # the actual heading (plant only)
@@ -602,7 +619,7 @@ def exOtterEKF(T_final: float = 100) -> dict:
 
 
 def exQuest(
-    rcg=(2.5, 3.0, 0.1),
+    rcg: ArrayLike = (2.5, 3.0, 0.1),
     phi: float = np.deg2rad(10),
     theta: float = np.deg2rad(5),
     psi: float = np.deg2rad(134),

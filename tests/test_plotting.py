@@ -5,9 +5,15 @@ data and records every line. The same data is built here, and the lines of the
 Matplotlib figures are compared figure by figure and panel by panel.
 """
 
+from collections.abc import Sequence
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import matplotlib
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from numpy.typing import NDArray
 
 matplotlib.use("Agg")
 
@@ -19,6 +25,8 @@ from golden_utils import load
 from msspy import plotting
 from msspy.gnc.guidance import Waypoints
 
+Array = NDArray[np.float64]
+
 RECORDS = load("plot_case")
 
 N, M = 7, 4
@@ -26,22 +34,22 @@ t = np.arange(N) * 0.5
 wpt = Waypoints(x=[0, 10, 25], y=[0, 5, -5], z=[0, 3, 8])
 
 
-def syn(rows, columns, seed):
+def syn(rows: int, columns: int, seed: int) -> Array:
     """The numbers of ``syn`` in generate_plots.m."""
     i = np.arange(1, rows + 1)[:, None]
     k = np.arange(1, columns + 1)
     return np.sin(i * 0.7 + k * 1.3 + seed) * 0.5 + k * 0.01
 
 
-def vector(rows, seed):
+def vector(rows: int, seed: int) -> Array:
     return syn(rows, 1, seed)[:, 0]
 
 
-def unit_rows(q):
+def unit_rows(q: Array) -> Array:
     return q / np.linalg.norm(q, axis=1, keepdims=True)
 
 
-def fields(table, **widths):
+def fields(table: Array, **widths: Any) -> dict:
     """Split the columns of a MATLAB table into the fields of the port."""
     data, start = {}, 0
     for name, width in widths.items():
@@ -53,12 +61,12 @@ def fields(table, **widths):
     return data
 
 
-def nomoto():
+def nomoto() -> dict:
     names = ("psi", "r", "delta", "delta_c", "psi_d", "r_d")
     return {"time": t} | fields(syn(N, 6, 1), **dict.fromkeys(names, 1))
 
 
-def mariner(ControlFlag):
+def mariner(ControlFlag: int) -> dict:
     names = ("psi_d", "r_d", "chi_d", "omega_chi_d", "delta_c", "U_hat")
     names += ("chi_hat", "omega_chi_hat")
     return {
@@ -70,12 +78,12 @@ def mariner(ControlFlag):
     } | fields(syn(N, 15, 1), x=7, **dict.fromkeys(names, 1))
 
 
-def clarke83():
+def clarke83() -> dict:
     long_t = np.arange(450) * 0.5
     return {"time": long_t} | fields(syn(450, 6, 1), eta=3, nu=3)
 
 
-def osv():
+def osv() -> dict:
     data = fields(syn(N, 18, 1), eta=6, nu=6, ui=6)
     data.update(
         time=t,
@@ -87,7 +95,7 @@ def osv():
     return data
 
 
-def npsauv(ControlFlag):
+def npsauv(ControlFlag: int) -> dict:
     names = {"z_d": 1, "theta_d": 1, "psi_d": 1, "r_d": 1, "u_com": 5, "x": 17}
     names |= {"Vc": 1, "betaVc": 1, "vD_c": 1}
     return {
@@ -99,7 +107,7 @@ def npsauv(ControlFlag):
     } | fields(syn(N, 29, 1), **names)
 
 
-def remus100(ControlFlag, KinematicsFlag, waves):
+def remus100(ControlFlag: int, KinematicsFlag: int, waves: bool) -> dict:
     x = syn(N, 12 if KinematicsFlag == 1 else 13, 4)
     if KinematicsFlag == 2:
         x[:, 9:13] = unit_rows(x[:, 9:13])
@@ -121,7 +129,7 @@ def remus100(ControlFlag, KinematicsFlag, waves):
     return data
 
 
-def environment(spreadingFlag=True):
+def environment(spreadingFlag: bool = True) -> dict:
     return {
         "Hs": 1.2,
         "w0": 1.5,
@@ -134,7 +142,7 @@ def environment(spreadingFlag=True):
     }
 
 
-def lauvMarie(ControlFlag, spreadingFlag):
+def lauvMarie(ControlFlag: int, spreadingFlag: bool) -> dict:
     names = {"z_d": 1, "theta_d": 1, "psi_d": 1, "r_d": 1, "tau": 6, "x": 12}
     names |= {"Vc": 1, "betaVc": 1, "vD_c": 1, "tau_wave1": 6, "tau_wave2": 6}
     names |= {"waveElevation": 1}
@@ -148,13 +156,13 @@ def lauvMarie(ControlFlag, spreadingFlag):
     } | fields(syn(N, 38, 1), **names)
 
 
-def blueROV2(n):
+def blueROV2(n: int) -> dict:
     names = {"z_ref": 1, "z_d": 1, "psi_d": 1, "y_e": 1, "x": 12, "tau_cmd": 6}
     names |= {"tau_wave1": 6, "tau_wave2": 6, "rpm_cmd": n, "rpm": n}
     return {"time": t, "wpt": wpt} | fields(syn(N, 34 + 2 * n, 1), **names)
 
 
-def otter(ControlFlag, waves, spreadingFlag):
+def otter(ControlFlag: int, waves: bool, spreadingFlag: bool) -> dict:
     names = {"x": 12, "r_d": 1, "psi_d": 1, "tau_wave1": 6, "tau_wave2": 6}
     path = SimpleNamespace(x_path=vector(9, 2), y_path=vector(9, 3))
     data = {
@@ -169,8 +177,8 @@ def otter(ControlFlag, waves, spreadingFlag):
     return data
 
 
-def surveyUSV():
-    def run(seed):
+def surveyUSV() -> dict:
+    def run(seed: int) -> dict:
         names = {"nu": 6, "eta": 6, "gimbal": 2, "tau_cmd": 1, "tau_p": 1}
         names |= {"tau_dp": 6, "tau_wave1": 6, "waveElevation": 1}
         return fields(syn(N, 29, seed), **names)
@@ -178,7 +186,7 @@ def surveyUSV():
     return {"time": t, "off": run(1), "on": run(2)}
 
 
-def skywalkerX8():
+def skywalkerX8() -> dict:
     return {
         "time": t,
         "state": syn(N, 14, 1),
@@ -194,7 +202,7 @@ def skywalkerX8():
     }
 
 
-def eelume():
+def eelume() -> dict:
     state = syn(N, 29, 1)
     state[:, 17:21] = unit_rows(state[:, 17:21])  # the base quaternion
     return {
@@ -206,7 +214,7 @@ def eelume():
     }
 
 
-def hydroVessel():
+def hydroVessel() -> dict:
     names = {"eta": 6, "nu": 6, "tau": 6, "tau_wave1": 6, "tau_wave2": 6}
     data = fields(syn(N, 31, 1), **names, waveElevation=1)
     return data | {"time": t, "environment": environment()}
@@ -215,7 +223,7 @@ def hydroVessel():
 posdata = np.column_stack((syn(M, 1, 7), syn(M, 3, 8)))
 
 
-def aidedINSheave():
+def aidedINSheave() -> dict:
     return {
         "t": t,
         "t_m": posdata[:, 0],
@@ -225,7 +233,7 @@ def aidedINSheave():
     } | fields(syn(N, 6, 1), x=3, x_hat=3)
 
 
-def aidedINSeuler(method):
+def aidedINSeuler(method: str) -> dict:
     return {
         "t": t,
         "x": syn(N, 15, 1),
@@ -239,7 +247,7 @@ def aidedINSeuler(method):
     }
 
 
-def aidedINSquat():
+def aidedINSquat() -> dict:
     x_ins = syn(N, 16, 2)
     x_ins[:, 9:13] = unit_rows(x_ins[:, 9:13])
     return {
@@ -252,7 +260,7 @@ def aidedINSquat():
     }
 
 
-def attitude():
+def attitude() -> dict:
     return {
         "t": t,
         "euler": syn(N, 3, 1),
@@ -329,7 +337,7 @@ CASES = {
 }
 
 
-def cell(axes):
+def cell(axes: Axes) -> tuple[float, float, float, float]:
     """The panel as fractions [top, left, bottom, right] of the figure."""
     spec = axes.get_subplotspec()
     rows, columns = spec.get_gridspec().get_geometry()
@@ -341,7 +349,7 @@ def cell(axes):
     )
 
 
-def drawn_lines(figures):
+def drawn_lines(figures: dict[int, Figure]) -> dict:
     """Map ``(figure, panel)`` to the data of its lines."""
     lines = {}
     for number, figure in figures.items():
@@ -357,21 +365,21 @@ def drawn_lines(figures):
     return lines
 
 
-def same(a, b):
+def same(a: Sequence[Array], b: Sequence[Array]) -> bool:
     return len(a) == len(b) and all(
         np.size(u) == np.size(v) and np.allclose(u, v, rtol=1e-9, atol=1e-9)
         for u, v in zip(a, b, strict=True)
     )
 
 
-def test_every_plot_function_is_compared():
+def test_every_plot_function_is_compared() -> None:
     compared = {"plotSIM" + name for name, _ in CASES.values()}
     assert compared == set(plotting.__all__)
     assert set(CASES) == set(RECORDS)
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_lines_match_matlab(case):
+def test_lines_match_matlab(case: str) -> None:
     name, build = CASES[case]
     record = RECORDS[case]
     figures = getattr(plotting, "plotSIM" + name)(build(), display=False)
@@ -423,7 +431,7 @@ DOWNWARDS = {
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_down_axes_point_downwards(case):
+def test_down_axes_point_downwards(case: str) -> None:
     name, build = CASES[case]
     figures = getattr(plotting, "plotSIM" + name)(build(), display=False)
     inverted = {
@@ -442,7 +450,7 @@ def test_down_axes_point_downwards(case):
                 assert axes.zaxis_inverted()
 
 
-def test_saving_at_300_dpi(tmp_path):
+def test_saving_at_300_dpi(tmp_path: Path) -> None:
     data = nomoto()
     basename = tmp_path / "new folder" / "frigate"
     figures = plotting.plotSIMfrigate(data, basename=basename, display=False)
@@ -453,7 +461,7 @@ def test_saving_at_300_dpi(tmp_path):
     assert image.shape[:2] == (round(height * 300), round(width * 300))
 
 
-def test_display_shows_the_figures(monkeypatch):
+def test_display_shows_the_figures(monkeypatch: pytest.MonkeyPatch) -> None:
     shown = []
     monkeypatch.setattr(plt, "show", lambda: shown.append(plt.get_fignums()))
     plt.close("all")
@@ -483,7 +491,7 @@ def test_display_shows_the_figures(monkeypatch):
         ("aidedINSquat", {"T_final": 0.5}),
     ],
 )
-def test_output_of_the_simulation_can_be_plotted(name, options):
+def test_output_of_the_simulation_can_be_plotted(name: str, options: dict) -> None:
     """The simulations return every field that their figures need."""
     from msspy.craft import auv_sim, rov_sim, ship_sim, usv_sim
     from msspy.ins import sim

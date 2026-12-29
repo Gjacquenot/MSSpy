@@ -1,6 +1,8 @@
 """Numerical methods ported from MSS ``LIBRARY/numericalMethods``."""
 
 import math
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -13,7 +15,7 @@ def euler2(xdot: ArrayLike, x: ArrayLike, h: float) -> Array:
     return np.asarray(x, dtype=float) + h * np.asarray(xdot, dtype=float)
 
 
-def rk4(Function, h: float, x: ArrayLike, *args) -> Array:
+def rk4(Function: Callable[..., Any], h: float, x: ArrayLike, *args: Any) -> Array:
     """Return the next state of x_dot = Function(x, *args) using Runge-Kutta 4."""
     x = np.asarray(x, dtype=float)
     k1 = np.asarray(Function(x, *args))

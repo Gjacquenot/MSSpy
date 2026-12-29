@@ -1,12 +1,15 @@
 """Mass data of the WAMIT vessels, MSS ``HYDRO/vessels_wamit``."""
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..library.constants import mssConstants
 from ..library.kinematics import Smtrx
 
 
-def _rigid_body(m: float, r_g, R44: float, R55: float, R66: float) -> np.ndarray:
+def _rigid_body(
+    m: float, r_g: ArrayLike, R44: float, R55: float, R66: float
+) -> np.ndarray:
     """Rigid-body mass matrix about the CO, as the upstream scripts build it."""
     xg, _, zg = r_g
     MRB_CO = np.diag([m, m, m, m * R44**2, m * R55**2, m * R66**2])

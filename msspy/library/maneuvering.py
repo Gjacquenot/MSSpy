@@ -6,7 +6,8 @@ in the results are in degrees.
 """
 
 import math
-from typing import NamedTuple
+from collections.abc import Callable, Sequence
+from typing import Any, NamedTuple
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -45,7 +46,14 @@ def _samples(t_final: float, t_rudderexecute: float, h: float) -> int:
     return _round(t_final / h) + 1
 
 
-def _simulate(model, x: ArrayLike, ui: ArrayLike, samples: int, h: float, rudder):
+def _simulate(
+    model: Callable[..., Any],
+    x: ArrayLike,
+    ui: ArrayLike,
+    samples: int,
+    h: float,
+    rudder: Callable[..., Any],
+) -> tuple[Array, Array, Array, Array]:
     """Euler integration with the first control set by ``rudder(time, x, last)``."""
     x = np.array(x, dtype=float).ravel()
     u_model = np.array(ui, dtype=float).ravel()
@@ -66,7 +74,7 @@ def _horizontal(t: Array, states: Array, U: Array) -> Maneuver:
 
 
 def turncircle(
-    ship,
+    ship: Callable[..., Any],
     x: ArrayLike,
     ui: ArrayLike,
     t_final: float,
@@ -77,17 +85,19 @@ def turncircle(
     samples = _samples(t_final, t_rudderexecute, h)
     delta = np.ravel(ui)[0]
 
-    def rudder(time, state, last):
+    def rudder(time: float, state: Array, last: float) -> float:
         return 0.0 if _round(time) < t_rudderexecute else delta
 
     t, states, U, _ = _simulate(ship, x, ui, samples, h, rudder)
     return _horizontal(t, states, U)
 
 
-def _zigzag_rudder(t_rudderexecute: float, maneuver, psi_index: int, r_index: int):
+def _zigzag_rudder(
+    t_rudderexecute: float, maneuver: Sequence[float], psi_index: int, r_index: int
+) -> Callable[..., Any]:
     amplitude, heading = np.deg2rad(maneuver[0]), maneuver[1]
 
-    def rudder(time, state, last):
+    def rudder(time: float, state: Array, last: float) -> float:
         psi, r = np.rad2deg(state[psi_index]), state[r_index]
         if _round(time) == t_rudderexecute:
             last = amplitude
@@ -102,7 +112,7 @@ def _zigzag_rudder(t_rudderexecute: float, maneuver, psi_index: int, r_index: in
 
 
 def zigzag(
-    ship,
+    ship: Callable[..., Any],
     x: ArrayLike,
     ui: ArrayLike,
     t_final: float,
@@ -114,7 +124,15 @@ def zigzag(
     return _zigzag_with_rudder(ship, x, ui, t_final, t_rudderexecute, h, maneuver)[0]
 
 
-def _zigzag_with_rudder(ship, x, ui, t_final, t_rudderexecute, h, maneuver):
+def _zigzag_with_rudder(
+    ship: Callable[..., Any],
+    x: ArrayLike,
+    ui: ArrayLike,
+    t_final: float,
+    t_rudderexecute: float,
+    h: float,
+    maneuver: ArrayLike,
+) -> tuple[Maneuver, Array]:
     """``zigzag`` and the rudder command (rad) that MATLAB also plots."""
     samples = _samples(t_final, t_rudderexecute, h)
     rudder = _zigzag_rudder(t_rudderexecute, maneuver, 5, 2)
@@ -123,7 +141,7 @@ def _zigzag_with_rudder(ship, x, ui, t_final, t_rudderexecute, h, maneuver):
 
 
 def zigzag6dof(
-    vehicle,
+    vehicle: Callable[..., Any],
     x: ArrayLike,
     ui: ArrayLike,
     t_final: float,
@@ -138,7 +156,9 @@ def zigzag6dof(
     return Maneuver6dof(t, states[:, :12], U, delta_c)
 
 
-def pullout(ship, x: ArrayLike, ui: ArrayLike, h: float) -> tuple[Array, Array, Array]:
+def pullout(
+    ship: Callable[..., Any], x: ArrayLike, ui: ArrayLike, h: float
+) -> tuple[Array, Array, Array]:
     """Pullout test, 600 s with rudder then 600 s without, to both sides.
 
     Return ``(t, r1, r2)`` with the yaw rates in deg/s.
@@ -147,7 +167,7 @@ def pullout(ship, x: ArrayLike, ui: ArrayLike, h: float) -> tuple[Array, Array, 
     samples = _round(2 * T / h) + 1
     delta = np.ravel(ui)[0]
 
-    def rudder(sign):
+    def rudder(sign: float) -> Callable[..., Any]:
         return lambda time, state, last: sign * delta if _round(time) < T else 0.0
 
     t, first, _, _ = _simulate(ship, x, ui, samples, h, rudder(1))

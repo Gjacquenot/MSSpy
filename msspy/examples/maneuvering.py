@@ -1,13 +1,14 @@
 """Maneuvering and rudder-roll damping examples of ``mssExamples``."""
 
-from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+from numpy.typing import NDArray
 from scipy.integrate import trapezoid
 from scipy.interpolate import PchipInterpolator
 from scipy.linalg import eig, eigvals, expm
 
+from .._simulation import RandomSource
 from ..craft.auv import remus100
 from ..craft.ship import _container, container, mariner, tanker
 from ..gnc.control import lqtracker
@@ -20,6 +21,8 @@ from ..library.maneuvering import (
     zigzag6dof,
 )
 from ..library.wave_response import waveForceRAO, waveInitialization
+
+Array = NDArray[np.float64]
 
 _DATA = Path(__file__).parent / "data"
 
@@ -109,7 +112,7 @@ def _linear_container(U: float) -> tuple[np.ndarray, np.ndarray]:
     return A, np.concatenate((B1, [0, 0]))
 
 
-def _transfer(A, B, C, w, integrators: int = 0) -> dict:
+def _transfer(A: Array, B: Array, C: Array, w: Array, integrators: int = 0) -> dict:
     """Frequency response and zeros, poles and gain of C (sI - A)^-1 B / s^n."""
     n = A.shape[0]
     s = 1j * w
@@ -159,7 +162,7 @@ def exRRD1(U: float = 7.0) -> dict:
     return out
 
 
-def exRRD2(Ns: int = 20000, *, rng: np.random.Generator | None = None) -> dict:
+def exRRD2(Ns: int = 20000, *, rng: RandomSource | None = None) -> dict:
     """LQ rudder-roll damping of a container ship in waves.
 
     Roll damping is on between the samples 6000 and 15000.
@@ -235,7 +238,7 @@ def compareVessel(
     vesselChoice: int,
     T_final: float = 300,
     *,
-    rng: np.random.Generator | None = None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Cummins' equation against equivalent added mass and damping in waves.
 
@@ -367,7 +370,7 @@ def compareVessel(
 def exManeuveringModel(
     T_final: float = 300,
     *,
-    rng: Callable[[], np.random.Generator] | None = None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """``compareVessel`` for the three vessels, keyed by vessel choice.
 

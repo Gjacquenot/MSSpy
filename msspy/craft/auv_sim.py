@@ -11,9 +11,10 @@ generator seeded with 1 by default.
 """
 
 import numpy as np
+from numpy.typing import NDArray
 from scipy.linalg import expm
 
-from .._simulation import records, time_vector
+from .._simulation import RandomSource, records, time_vector
 from ..gnc.control import integralSMCheading
 from ..gnc.guidance import ALOS3D, ALOSpsi, Waypoints
 from ..gnc.reference_models import LOSobserver, refModel
@@ -25,6 +26,8 @@ from ..library.numerical_methods import invQR, rk4
 from ..library.wave_response import waveDriftRAO, waveForceRAO, waveInitialization
 from . import run_module
 from .auv import DSRV, lauvMarie, npsauv, remus100
+
+Array = NDArray[np.float64]
 
 _WAVES = {
     "spectrumType": "JONSWAP",
@@ -64,7 +67,7 @@ def _horizontal_current(R: np.ndarray, nu_c: np.ndarray) -> tuple:
     return np.hypot(v_c_n[0], v_c_n[1]), np.arctan2(v_c_n[1], v_c_n[0]), v_c_n[2]
 
 
-def SIMdsrv(T_final: float = 1000, *, rng=None) -> dict:
+def SIMdsrv(T_final: float = 1000, *, rng: RandomSource | None = None) -> dict:
     """Depth control of the DSRV, with a step from 10 to 200 m after 300 s.
 
     Fields: ``time``, ``x = [w, q, x, z, theta]``, ``delta_s``, ``theta_d`` and
@@ -111,7 +114,9 @@ def SIMdsrv(T_final: float = 1000, *, rng=None) -> dict:
     return data
 
 
-def SIMnpsauv(T_final: float = 1500, ControlFlag: int = 1, *, rng=None) -> dict:
+def SIMnpsauv(
+    T_final: float = 1500, ControlFlag: int = 1, *, rng: RandomSource | None = None
+) -> dict:
     """Simulate the Naval Postgraduate School AUV in a stochastic ocean current.
 
     Fields: ``time``, ``z_d``, ``theta_d``, ``psi_d``, ``r_d``,
@@ -261,7 +266,9 @@ def SIMnpsauv(T_final: float = 1500, ControlFlag: int = 1, *, rng=None) -> dict:
     return data
 
 
-def _remus100_with_waves(x, ui, Vc, betaVc, vD_c, tau_wave):
+def _remus100_with_waves(
+    x: Array, ui: Array, Vc: float, betaVc: float, vD_c: float, tau_wave: Array
+) -> Array:
     """Add the wave loads at CO through the mass matrix of the REMUS 100."""
     xdot, _, M = remus100(x, ui, Vc, betaVc, vD_c)
     xdot[:6] = xdot[:6] + np.linalg.solve(M, tau_wave)
@@ -280,7 +287,7 @@ def SIMremus100(
     vD_c: float = 0.1,
     currentModel: str = "stochastic",
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Simulate the REMUS 100 AUV in waves and ocean currents.
 
@@ -596,7 +603,7 @@ def SIMlauvMarie(
     betaVc: float = np.deg2rad(20),
     vD_c: float = 0.1,
     *,
-    rng=None,
+    rng: RandomSource | None = None,
 ) -> dict:
     """Simulate the LAUV Marie in waves and a stochastic ocean current.
 

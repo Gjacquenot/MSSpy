@@ -1,11 +1,16 @@
 """Figures of the demos, as in ``mssDemos``."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
-from .._figures import BLUE, RED, figures, legend, panel
+from .._figures import BLUE, RED, Figure, figures, legend, panel
 
 
-def plotKinDemo(data, basename=None, display=True):
+def plotKinDemo(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the quaternion and Euler angle kinematics of ``KinDemo``."""
     t, qdata, xdata = data["t"], data["qdata"], data["xdata"]
     quaternion = (r"$\eta$", r"$\epsilon_1$", r"$\epsilon_2$", r"$\epsilon_3$")
@@ -29,7 +34,9 @@ def plotKinDemo(data, basename=None, display=True):
     return new.figures
 
 
-def plotStabDemo(data, basename=None, display=True):
+def plotStabDemo(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the path, yaw rate and yaw angle of ``StabDemo``."""
     kind = (
         "Straight-line stability",
@@ -52,7 +59,9 @@ def plotStabDemo(data, basename=None, display=True):
     return new.figures
 
 
-def plotWaveDemo(data, basename=None, display=True):
+def plotWaveDemo(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
     """Plot the normalised wave spectra of ``WaveDemo``."""
     w, scale = data["w"], data["To"] * data["Hs"] ** 2
     with figures(basename, display) as new:
