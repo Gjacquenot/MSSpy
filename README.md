@@ -448,7 +448,7 @@ own code too. The library itself is not yet clean under `mypy`.
    octave-cli tests/golden/generate.m
    ```
 
-2. Write the Python function under `msspy/`, keeping the upstream name.
+2. Write the Python function under [`msspy/`](msspy), keeping the upstream name.
 3. Add a test comparing it with the generated data.
 4. Add an entry to `porting.toml`.
 
