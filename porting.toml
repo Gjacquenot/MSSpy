@@ -1384,10 +1384,10 @@ blob = "b12a8e1343cb199f7e3d4d882e044a3c97ae2066"
 
 [[port]]
 source = "HYDRO/utils/plotSIMhydroVessel.m"
-target = "msspy/plotting/hydrovessel.py"
+target = "msspy/craft/hydrovessel_sim.py"
 blob = "346e8480ea0d319baea88f9ee6066b8911d92059"
 
 [[port]]
 source = "HYDRO/plotRAO.m"
-target = "msspy/plotting/examples/waves.py"
+target = "msspy/examples/waves.py"
 blob = "eb9b70c17457085a9eae956216f6e679fe388b90"

@@ -90,13 +90,12 @@ help(SIMremus100)
 
 | Package | Content |
 |---|---|
-| [`msspy.craft`](msspy/craft) | models of the vehicles ([`msspy.craft.auv`](msspy/craft/auv.py), [`msspy.craft.ship`](msspy/craft/ship.py), ...), their simulations ([`msspy.craft.auv_sim`](msspy/craft/auv_sim.py), [`msspy.craft.ship_sim`](msspy/craft/ship_sim.py), ...) and the command line |
-| [`msspy.library`](msspy/library) | kinematics, rigid-body and added-mass modeling, numerical integration, filters, waves, wind and ocean currents, maneuvering |
+| [`msspy.craft`](msspy/craft) | models of the vehicles ([`msspy.craft.auv`](msspy/craft/auv.py), [`msspy.craft.ship`](msspy/craft/ship.py), ...), their simulations with their figures ([`msspy.craft.auv_sim`](msspy/craft/auv_sim.py), [`msspy.craft.ship_sim`](msspy/craft/ship_sim.py), ...) and the command line |
+| [`msspy.library`](msspy/library) | kinematics, rigid-body and added-mass modeling, numerical integration, filters, waves, wind and ocean currents, maneuvering, and the helpers of the figures ([`msspy.library.plotting`](msspy/library/plotting.py)) |
 | [`msspy.gnc`](msspy/gnc) | guidance, control, reference models, paths, control allocation |
 | [`msspy.ins`](msspy/ins) | inertial navigation and attitude estimation |
 | [`msspy.hydro`](msspy/hydro) | hydrodynamic data of vessels and state-space models |
 | [`msspy.fdi`](msspy/fdi) | identification of radiation models from frequency-domain data |
-| [`msspy.plotting`](msspy/plotting) | the figures of the simulations, examples and demos |
 
 To create a simulation, take a vehicle model, which returns the time derivative
 of its state, and integrate it. Here the REMUS 100 AUV turns for a minute with
@@ -272,12 +271,11 @@ squares instead of `fminsearch`.
 
 ### Plot from your own code
 
-Each function `plotSIMname` of [`msspy.plotting`](msspy/plotting) takes the dictionary that
-`SIMname` returns:
+Each function `plotSIMname` is in the same module as `SIMname`, and takes the
+dictionary that it returns:
 
 ```python
-from msspy.craft.auv_sim import SIMremus100
-from msspy.plotting import plotSIMremus100
+from msspy.craft.auv_sim import SIMremus100, plotSIMremus100
 
 data = SIMremus100()
 figures = plotSIMremus100(data, basename="out/remus100", display=False)
@@ -293,15 +291,18 @@ MATLAB does so only for some. Panels that show several components together
 curves share a panel, and the photo and particulars windows of the vehicle and
 the ship images are left out.
 
+The plot functions share the figure handling, the colors and the drawing helpers
+of [`msspy.library.plotting`](msspy/library/plotting.py). Matplotlib is only
+imported when a figure is drawn.
+
 ## Examples
 
 Each script `exName.m` of `mssExamples` is a function `exName` that returns what
 the script plots or prints, with angles in radians. Its figures are drawn by
-`plotExName` in [`msspy.plotting.examples`](msspy/plotting/examples):
+`plotExName`, in the same module:
 
 ```python
-from msspy.examples.control import exSMC
-from msspy.plotting.examples import plotExSMC
+from msspy.examples.control import exSMC, plotExSMC
 
 data = exSMC(flag=2)
 heading = data["psi"]
@@ -360,7 +361,7 @@ Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.
 | [`Demo_FDIRadMod_NA`](msspy/fdi/demos.py) | the same without it, so that the added mass is estimated | `msspy Demo_FDIRadMod_NA` |
 
 The first four are functions of [`msspy.demos`](msspy/demos.py), drawn by `plotKinDemo`,
-`plotStabDemo` and `plotWaveDemo` of [`msspy.plotting.examples`](msspy/plotting/examples); `ManDemo` runs
+`plotStabDemo` and `plotWaveDemo` of the same module; `ManDemo` runs
 `exTurnCircle`, `exZigZag` or `exPullout`, whose plot functions draw its results.
 The last two are in [`msspy.fdi.demos`](msspy/fdi/demos.py) and draw nothing: their results are
 printed.
@@ -431,7 +432,7 @@ own code too. The library itself is not yet clean under `mypy`.
 
 | Path | Content |
 |---|---|
-| [`msspy/`](msspy) | Python package: [`msspy.library`](msspy/library), [`msspy.gnc`](msspy/gnc), [`msspy.craft`](msspy/craft), [`msspy.ins`](msspy/ins), [`msspy.hydro`](msspy/hydro), [`msspy.fdi`](msspy/fdi), [`msspy.plotting`](msspy/plotting), [`msspy.examples`](msspy/examples) and [`msspy.demos`](msspy/demos.py) |
+| [`msspy/`](msspy) | Python package: [`msspy.library`](msspy/library), [`msspy.gnc`](msspy/gnc), [`msspy.craft`](msspy/craft), [`msspy.ins`](msspy/ins), [`msspy.hydro`](msspy/hydro), [`msspy.fdi`](msspy/fdi), [`msspy.examples`](msspy/examples) and [`msspy.demos`](msspy/demos.py) |
 | [`msspy/craft/*_sim.py`](msspy/craft) | The simulations, by kind of vehicle; those of navigation are in [`msspy/ins/sim.py`](msspy/ins/sim.py) |
 | [`msspy/craft/__init__.py`](msspy/craft/__init__.py) | The command line of the simulations, examples and demos |
 | [`msspy/__main__.py`](msspy/__main__.py) | The entry point of `python -m msspy` |

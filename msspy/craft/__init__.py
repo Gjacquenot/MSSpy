@@ -6,7 +6,6 @@ The options of a program are the arguments of its function.
 """
 
 import argparse
-import importlib
 import inspect
 import sys
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -147,13 +146,18 @@ def arguments_of(name: str, settings: dict, args: dict) -> dict:
     return keywords | args
 
 
-def plot_function(name: str, keywords: dict) -> Callable[..., Any] | None:
-    """Return the function that draws the figures of a program, or ``None``."""
+def plot_function(
+    name: str, function: Callable[..., Any], keywords: dict
+) -> Callable[..., Any] | None:
+    """Return the function that draws the figures of a program, or ``None``.
+
+    ``plotName`` is in the module of the function that the program ``Name`` calls.
+    """
     if name == "ManDemo":  # it runs one of three examples
         name = ("exTurnCircle", "exZigZag", "exPullout")[keywords["demo"] - 1]
-    package = "plotting" if name.startswith("SIM") else "plotting.examples"
-    plots = importlib.import_module(f"msspy.{package}")
-    return getattr(plots, "plot" + name[0].upper() + name[1:], None)
+        function = getattr(sys.modules[function.__module__], name)
+    module = sys.modules[function.__module__]
+    return getattr(module, "plot" + name[0].upper() + name[1:], None)
 
 
 def summary(data: Mapping | list, indent: str = "") -> str:
@@ -201,7 +205,7 @@ def run(
         print(f"{PROGRAM} {name}: {error}", file=sys.stderr)
         return 2
     # Matplotlib is only needed when figures are shown or saved
-    draw = (display or basename) and plot_function(name, keywords)
+    draw = (display or basename) and plot_function(name, function, keywords)
     if not draw:
         print(summary(data))
         return 0

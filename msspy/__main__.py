@@ -60,7 +60,7 @@ def _runnable(
         if (
             function.__module__ == module.__name__
             and name.startswith(_PREFIXES[heading])
-            and not name.startswith("_")
+            and not name.startswith(("_", "plot"))  # a demo module has its figures
         ):
             yield name, function, {}
 
