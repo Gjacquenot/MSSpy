@@ -283,20 +283,22 @@ def plotSIMtanker(
         axes.plot(x[:, 4], x[:, 3])
         axes.set_aspect("equal", adjustable="datalim")
 
-        figure = new(2, "Ship states and control inputs", (11, 7))
-        axes = panel(figure, 2, 2, 1, xlabel="Time (s)", title="Yaw rate r (deg/s)")
+        figure = new(2, "Ship states and control inputs", (11, 9))
+        axes = panel(figure, 3, 2, 1, xlabel="Time (s)", title="Yaw rate r (deg/s)")
         axes.plot(t, np.rad2deg(x[:, 2]))
-        axes = panel(figure, 2, 2, 2, xlabel="Time (s)", title="Speed U (m/s)")
+        axes = panel(figure, 3, 2, 2, xlabel="Time (s)", title="Speed U (m/s)")
         axes.plot(t, data["U"])
-        axes = panel(
-            figure, 2, 2, 3, xlabel="Time (s)", title=r"Yaw angle $\psi$ (deg)"
-        )
-        axes.plot(t, np.rad2deg(x[:, 5]), label="Actual")
-        axes.plot(t, np.rad2deg(data["psi_d"]), label="Desired")
+        axes = panel(figure, 3, 2, 3, xlabel="Time (s)", title="Heading (deg)")
+        axes.plot(t, np.rad2deg(x[:, 5]), label="Measured")
+        axes.plot(t, np.rad2deg(data["psi_ref"]), label="Setpoint")
         legend(axes)
-        axes = panel(figure, 2, 2, 4, xlabel="Time (s)", title="Control inputs")
-        axes.plot(t, np.rad2deg(x[:, 6]), label="Rudder angle (deg)")
-        axes.plot(t, x[:, 7], label="Propeller speed (RPM)")
+        axes = panel(figure, 3, 2, 5, xlabel="Time (s)", title="Rudder angle (deg)")
+        axes.plot(t, np.rad2deg(x[:, 6]), label="Actual")
+        axes.plot(t, np.rad2deg(data["delta_c"]), label="Command")
+        legend(axes)
+        axes = panel(figure, 3, 2, 6, xlabel="Time (s)", title="Propeller speed (rpm)")
+        axes.plot(t, x[:, 7], label="Actual")
+        axes.plot(t, data["n_c"], label="Command")
         legend(axes)
     return new.figures
 

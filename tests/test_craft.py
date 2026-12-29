@@ -56,6 +56,8 @@ def test_matches_octave(name: str, case: dict) -> None:
         # outputs that are only given when the function is called without x
         assert result[3] is None and expected[3] == []
         result, expected = [*result[:3], *result[4:]], [*expected[:3], *expected[4:]]
+    if name == "tanker":  # the third output of MATLAB is its own function
+        result = (*result, ship.tankerSteering(*args))
     assert_outputs(result, expected)
 
 
