@@ -1471,3 +1471,18 @@ blob = "7ab5214aeda24a6c43974bed9b33ef44d058ad43"
 source = "HYDRO/utils/gdf/plot_wamitidf.m"
 target = "msspy/hydro/gdf.py"
 blob = "ebcc5911a71f977c30b55e83d388cf248d06e32f"
+
+[[port]]
+source = "HYDRO/utils/displayHydroData.m"
+target = "msspy/hydro/vessels.py"
+blob = "b3aae4aaecfb7d836c4f0f71db96eb6c236663cc"
+
+[[port]]
+source = "CRAFT/SHIP/models/utils/displayVehicleData.m"
+target = "msspy/library/plotting.py"
+blob = "e5bcef8f35d7ca31e1e77aba9f3bba01767b9089"
+
+[[port]]
+source = "GNC/utils/displayVesselStructure.m"
+target = "msspy/gnc/utils.py"
+blob = "c4667aa8c48ca0817e6eddcda077e527177ffaee"
