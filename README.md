@@ -195,6 +195,7 @@ chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 | [`msspy.gnc.nomoto`](msspy/gnc/nomoto.py) | `nomoto` |
 | [`msspy.library.wave_response`](msspy/library/wave_response.py) | `waveresponse345` |
 | [`msspy.hydro.plots`](msspy/hydro/plots.py) | `plotHydroVesselData`, `plotRAO`, `plotTF`, `plotWD`, `plotABC`, `plotAB_eq`, `plotBv`, `plotAterms`, `plot_speedterms` |
+| [`msspy.hydro.geometry`](msspy/hydro/geometry.py) | `plotVesselGeometry`, `readVesselGeometry`, `readCapytaineMesh`, for the cases of [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine) |
 | [`msspy.hydro.gdf`](msspy/hydro/gdf.py) | `gdf2body`, `gdf_edit`, `gdf_waterline`, `plot_wamitgdf`, `plot_wamitidf`, `plot_tecplot`, `plot_panel` |
 
 The plot functions of hydrodynamic data take a vessel. This draws the force RAOs,
@@ -341,6 +342,18 @@ Tkinter, which comes with Python from python.org; on Debian and Ubuntu, install
 `python3-tk`. Its settings start from generic defaults, not from the preset of
 the vessel that `msspy SIMhydroVessel` uses: `supply.mat`, for instance, starts
 with the heading autopilot and not with DP.
+
+With a case of [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine)
+open, "View geometry" draws its source hull above the panels that the solver
+saved. The cases are not part of this package: take them from a clone of that
+repository. The same figure is a function, which also draws a case that has not
+been solved yet:
+
+```python
+from msspy.hydro.geometry import plotVesselGeometry
+
+plotVesselGeometry("MSS-Capytaine/vessels/supply/config.json")
+```
 
 #### Run a simulation from Python API
 
@@ -494,8 +507,9 @@ and no `--basename`, the identified model is printed.
   [`msspy.hydro.plots`](msspy/hydro/plots.py) and
   [`msspy.fdi.plots`](msspy/fdi/plots.py). The animations replay a simulation once it has run,
   where `SIMeelume` of MATLAB draws the robot while it simulates.
-- The setup window of `guiSIMhydroVessel` has no "View geometry" button: MATLAB
-  calls the viewer of MSS-Capytaine there, which is not part of MSS.
+- `plotVesselGeometry` is the viewer of MSS-Capytaine, ported from that
+  repository, not from MSS. It takes the path of a case, not its name, and reads
+  any `config.json`, also outside the MSS-Capytaine folders.
 - `gdf2body`, `gdf_edit` and `gdf_waterline` take as arguments what MATLAB
   prompts for or sets in the script, and draw nothing: `plotGdf2body`,
   `plotGdf_edit` and `plotGdf_waterline` do. `gdf_waterline` cannot run in MSS
