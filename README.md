@@ -276,9 +276,27 @@ figure numbers of MATLAB.
 |---|---|
 | `--basename NAME` | save figure `n` as `NAME_fig<n>.png` |
 | `--no-display` | open no window, for instance on a server |
+| `--animate` | replay the run too, for `SIMclarke83`, `SIMnavalvessel` and `SIMeelume` |
 | `--T-final SECONDS` | change the simulated time |
 | `--seed N` | seed the random numbers, where the program draws some |
 | `--help` | describe the program and its options |
+
+`SIMclarke83`, `SIMnavalvessel` and `SIMeelume` can also replay the run as an
+animation: the ship moving along its path, or the robot in 3-D beside the robot
+it should follow. It opens with the figures:
+
+```bash
+python -m msspy SIMclarke83 --animate
+```
+
+With `--basename`, it is saved as a GIF, here `out/clarke_anim.gif`:
+
+```bash
+python -m msspy SIMclarke83 --animate --basename out/clarke --no-display
+```
+
+Drawing a ship animation adds some seconds. `SIMeelume` takes a few minutes to
+simulate its 500 s, so `--T-final 100` gives a quicker look.
 
 The arguments of the function behind a program are options too:
 
@@ -321,6 +339,21 @@ MATLAB does so only for some. Panels that show several components together
 (North, East and Down, or `u`, `v` and `w`) keep the usual direction. Colors differ, legends are added where several
 curves share a panel, and the photo and particulars windows of the vehicle and
 the ship images are left out.
+
+The three animations have functions too, `animateSIMname`, with the arguments of
+the plot functions. They return a Matplotlib animation, which you must keep in a
+variable while it is shown. `msspy.library.animation.animateShip` moves a ship
+along any path:
+
+```python
+from msspy.craft.ship_sim import SIMclarke83, animateSIMclarke83
+
+data = SIMclarke83()
+animation = animateSIMclarke83(data, basename="out/clarke", display=False)
+```
+
+MATLAB draws a picture of a Viking ship, which does not turn. Here the ship is
+an outline that points along its yaw angle.
 
 The plot functions share the figure handling, the colors and the drawing helpers
 of [`msspy.library.plotting`](msspy/library/plotting.py). Matplotlib is only
@@ -428,7 +461,8 @@ printed.
 - Functions compute and return data; they neither plot nor print. The figures of
   the `SIM*` scripts, the examples and the demos are separate functions (see
   [Simulations](#simulations) and [Examples](#examples)). The plots of the
-  toolboxes are not ported, and there are no animations.
+  toolboxes are not ported. The animations replay a simulation once it has run,
+  where `SIMeelume` of MATLAB draws the robot while it simulates.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   [`msspy.hydro.vessels.loadVessel`](msspy/hydro/vessels.py) reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
@@ -526,10 +560,10 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 
 | Upstream | Ported | Not yet ported |
 |---|---|---|
-| `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345` | `animateShip` (animation) |
+| `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345`, `animateShip` | |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
 | `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters` | GUI and plotting, GDF geometry scripts, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs | animations, GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume` | GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
 | `mssExamples` | all examples and their figures | `exINS_*` only refer to the `SIMaidedINS*` scripts |

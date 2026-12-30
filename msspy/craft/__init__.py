@@ -119,6 +119,12 @@ def parser_of(
         action="store_false",
         help="do not open the figure windows",
     )
+    if animate_function(name, function):
+        parser.add_argument(
+            "--animate",
+            action="store_true",
+            help="also replay the run; --basename saves it as BASENAME_anim.gif",
+        )
     parameters = inspect.signature(function).parameters
     if "rng" in parameters:
         parser.add_argument(
@@ -165,6 +171,13 @@ def plot_function(
     return getattr(module, "plot" + name[0].upper() + name[1:], None)
 
 
+def animate_function(
+    name: str, function: Callable[..., Any]
+) -> Callable[..., Any] | None:
+    """Return ``animateName`` of the module of ``function``, or ``None``."""
+    return getattr(sys.modules[function.__module__], "animate" + name, None)
+
+
 def summary(data: Mapping | list, indent: str = "") -> str:
     """The fields of an output, with the size of the long arrays."""
     if isinstance(data, list):
@@ -196,6 +209,8 @@ def run(
 ) -> int:
     """Call ``function`` as the command line asks, then draw its figures.
 
+    With ``--animate``, the animation opens with the figures.
+
     Without figures, or with ``--no-display`` and no ``--basename``, the fields
     of the output are printed.
     """
@@ -203,6 +218,7 @@ def run(
     settings = settings or {}
     args = vars(parser_of(name, function, settings).parse_args(argv))
     basename, display = args.pop("basename"), args.pop("display")
+    animated = args.pop("animate", False)
     keywords = arguments_of(name, settings, args)
     try:
         data = function(**keywords)
@@ -214,6 +230,18 @@ def run(
     if not draw:
         print(summary(data))
         return 0
+    if animated:
+        animate = animate_function(name, function)
+        if display:
+            import matplotlib.pyplot as plt
+
+            with plt.ion():  # do not wait: the window stays with the figures
+                # An animation stops if nothing refers to it
+                _shown = animate(data, basename=basename, display=True)
+        else:
+            animate(data, basename=basename, display=False)
+        if basename:
+            print(f"saved {basename}_anim.gif")
     for number in draw(data, basename=basename, display=display):
         if basename:
             print(f"saved {basename}_fig{number}.png")

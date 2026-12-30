@@ -294,6 +294,7 @@ from msspy.library.wind import (
 ### Ship maneuvers and visualization
 
 ```python
+from msspy.library.animation import animateShip  # a ship moving along a path
 from msspy.library.maneuvering import (
     pullout,  # pullout maneuver
     turncircle,  # turning circle
@@ -302,7 +303,8 @@ from msspy.library.maneuvering import (
 )
 ```
 
-Not ported: `animateShip`.
+The simulations with an animation have `animateSIMname` beside `SIMname`:
+`animateSIMclarke83`, `animateSIMnavalvessel` and `animateSIMeelume`.
 
 ### Motion sickness
 

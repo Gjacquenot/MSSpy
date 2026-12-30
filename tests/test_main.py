@@ -72,6 +72,7 @@ def keywords_of(name: str, *argv: str) -> dict:
     settings = FOUND[name][2].keywords["settings"]
     args = vars(craft.parser_of(name, function_of(name), settings).parse_args(argv))
     del args["basename"], args["display"]
+    args.pop("animate", None)  # only for the programs with an animation
     return craft.arguments_of(name, settings, args)
 
 

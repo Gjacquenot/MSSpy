@@ -24,6 +24,7 @@ from ..gnc.guidance import LOSchi, Waypoints
 from ..gnc.navigation import EKF_5states
 from ..gnc.reference_models import LOSobserver, refModel
 from ..gnc.utils import sat
+from ..library.animation import FuncAnimation, animateShip
 from ..library.kinematics import Hmtrx, Rzyx, eulerang, ssa
 from ..library.modeling import thrConfig
 from ..library.numerical_methods import euler2, invQR, rk4
@@ -986,6 +987,27 @@ def _ship_track(figure: Figure, north: Array, east: Array) -> None:
     axes.set_aspect("equal", adjustable="datalim")
 
 
+def animateSIMclarke83(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> FuncAnimation:
+    """Replay the path of ``SIMclarke83`` with the ship turning along it.
+
+    With ``basename``, the animation is saved as ``<basename>_anim.gif``.
+    ``display`` shows it. Return the Matplotlib animation; keep a reference to
+    it for as long as it is shown.
+    """
+    eta = data["eta"]
+    return animateShip(
+        eta[:, 0],
+        eta[:, 1],
+        psi=eta[:, 2],
+        time=data["time"],
+        title="SIMclarke83",
+        basename=basename,
+        display=display,
+    )
+
+
 def plotSIMclarke83(
     data: Mapping, basename: str | Path | None = None, display: bool = True
 ) -> dict[int, Figure]:
@@ -1142,6 +1164,24 @@ def plotSIMmariner(
         axes.plot(t, deg(data["delta_c"]), label="Commanded")
         legend(axes)
     return new.figures
+
+
+def animateSIMnavalvessel(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> FuncAnimation:
+    """Replay the path of ``SIMnavalvessel`` with the ship turning along it.
+
+    The arguments are those of ``animateSIMclarke83``.
+    """
+    return animateShip(
+        data["position"][:, 0],
+        data["position"][:, 1],
+        psi=data["x"][:, 5],
+        time=data["time"],
+        title="SIMnavalvessel",
+        basename=basename,
+        display=display,
+    )
 
 
 def plotSIMnavalvessel(

@@ -11,3 +11,4 @@ htmlcov/
 .venv/
 octave-workspace
 out/
+*_anim.gif

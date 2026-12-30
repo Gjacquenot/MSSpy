@@ -2,24 +2,25 @@
 
 The base pose and the joint angles are controlled by quaternion and joint PID
 feedback with weighted pseudoinverse control allocation, in an ocean current.
-The animation of MATLAB is left out; the figures are drawn by
-``plotSIMeelume``.
+The figures are drawn by ``plotSIMeelume``. ``animateSIMeelume`` replays the
+robot, which MATLAB draws while it simulates.
 
 Simulation by Henrik M. Schmidt-Didlaukies.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
 
 from ..gnc.utils import sat
+from ..library.animation import FuncAnimation, replay
 from ..library.kinematics import Rquat, Tquat, q2euler, quatprod
 from ..library.numerical_methods import euler2
-from ..library.plotting import Figure, figures, legend, panel
+from ..library.plotting import BLUE, ORANGE, Figure, figures, legend, panel
 from . import run_module
-from .snake import eelume, eelumeThrusterMatrix
+from .snake import eelume, eelumeLinkPoses, eelumeThrusterMatrix
 
 Array = NDArray[np.float64]
 
@@ -195,6 +196,59 @@ def SIMeelume(T_final: float = 500) -> dict:
 
 _VELOCITIES = ("Surge (m/s)", "Sway (m/s)", "Heave (m/s)")
 _VELOCITIES += ("Roll rate (deg/s)", "Pitch rate (deg/s)", "Yaw rate (deg/s)")
+
+
+def animateSIMeelume(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> FuncAnimation:
+    """Replay the actual and desired robot of ``SIMeelume`` in 3-D.
+
+    One frame is drawn every 2 s of simulated time, and the view follows the
+    base. With ``basename``, the animation is saved as ``<basename>_anim.gif``.
+    ``display`` shows it. Return the Matplotlib animation; keep a reference to
+    it for as long as it is shown.
+    """
+    time, state = data["time"], data["state"]
+    kc = eelume()
+    idx = kc["index"]
+    position = state[:, idx["position"]]
+    actual = (position, state[:, idx["quaternion"]], state[:, idx["jointAngle"]])
+    desired = (
+        data["positionReference"],
+        data["quaternionReference"],
+        data["jointReference"],
+    )
+    step = 1 if time.size < 2 else max(1, round(2 / (time[1] - time[0])))
+    samples = np.unique(np.append(np.arange(0, time.size, step), time.size - 1))
+
+    def shape(motion: tuple, i: int) -> np.ndarray:
+        """East, North and Down of the link origins and of the tip."""
+        origins, rotations = eelumeLinkPoses(*(values[i] for values in motion), kc)
+        tip = origins[:, -1] + rotations[-1][:, 0] * kc["l"][-1]
+        return np.column_stack((origins, tip))[[1, 0, 2]]
+
+    def setup(figure: Figure) -> Callable[[int], None]:
+        axes = figure.add_subplot(projection="3d")
+        (robot,) = axes.plot([], [], [], "o-", color=BLUE, lw=3, ms=4, label="Actual")
+        (wanted,) = axes.plot([], [], [], "--", color=ORANGE, lw=2, label="Desired")
+        axes.set(xlabel="East (m)", ylabel="North (m)", zlabel="Down (m)")
+        legend(axes)
+        axes.view_init(elev=30, azim=-115)  # view(-25, 30) of MATLAB
+        axes.set_box_aspect((1, 1, 1))
+
+        def draw(frame: int) -> None:
+            i = samples[frame]
+            robot.set_data_3d(*shape(actual, i))
+            wanted.set_data_3d(*shape(desired, i))
+            north, east, down = position[i]
+            axes.set_xlim(east - 5, east + 5)
+            axes.set_ylim(north - 5, north + 5)
+            axes.set_zlim(down + 5, down - 5)  # Down points downwards
+            axes.set_title(f"Eelume at {time[i]:.0f} / {time[-1]:.0f} s")
+
+        return draw
+
+    return replay(setup, samples.size, "Eelume link motion", (7, 7), basename, display)
 
 
 def plotSIMeelume(
