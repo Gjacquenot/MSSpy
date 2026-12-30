@@ -1391,3 +1391,8 @@ blob = "346e8480ea0d319baea88f9ee6066b8911d92059"
 source = "HYDRO/plotRAO.m"
 target = "msspy/examples/waves.py"
 blob = "eb9b70c17457085a9eae956216f6e679fe388b90"
+
+[[port]]
+source = "LIBRARY/maneuvering/animateShip.m"
+target = "msspy/library/animation.py"
+blob = "3cb576fb74f8f82486cb192c0b036766fe1d6eaf"
