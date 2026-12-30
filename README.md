@@ -579,21 +579,23 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 
 ## Status of the port
 
-**Status:** early, and nothing is published on PyPI.
+**Status:** 283 of the 303 `.m` files of MSS are ported, at upstream commit
+`bd7c314`. The 20 others are in the last column and below the table. Nothing is
+published on PyPI.
 
 | Upstream | Ported | Not yet ported |
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345`, `animateShip` | |
-| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions, `displayVesselStructure` | MATLAB dialog utilities, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts, `displayHydroData`, `retardation2ss` | GUI, `mss_interp2` (use SciPy) |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume`, `displayVehicleData` | GUIs, `shipsOrient` (plotting fragment) |
+| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions, `displayVesselStructure` | `controlMethod` (a dialog), `isoctave`, `obsolete` |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts, `displayHydroData`, `retardation2ss` | `guiSIMhydroVessel` (a GUI), `mss_interp2` (use SciPy) |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume`, `displayVehicleData` | `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
-| `mssExamples` | all examples and their figures | `exINS_*` only refer to the `SIMaidedINS*` scripts |
+| `mssExamples` | all examples and their figures | `exINS_*`, which only refer to the `SIMaidedINS*` scripts, and `displayMfileHeader` |
 | `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` and their figures | |
 
-`mssCraft`, `mssHelp` and `mssPath`, which list files and set up the MATLAB path,
-are not ported either.
+The two `Contents.m`, `mssCraft`, `mssHelp` and `mssPath`, which list files and
+set up the MATLAB path, are not ported either.
 
 ## License
 
