@@ -7,6 +7,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from .._simulation import RandomSource
+from ..hydro.plots import draw_rao
 from ..hydro.vessels import loadVessel
 from ..library.constants import mssConstants
 from ..library.plotting import (
@@ -259,77 +260,16 @@ def plotExPlotRAO(
 ) -> dict[int, Figure]:
     """Plot the motion (figures 1, 2) and force RAOs (3, 4) of ``exPlotRAO``.
 
-    MATLAB documentation
-    --------------------
-    From ``HYDRO/plotRAO.m``:
-
-    Function for plotting motion and force RAOs. For a list of available MSS
-    vessel names with MAT-files containing the structure 'vessel', run
-
-      mssCraft
-
-    Example calls:
-      load 'supply' vessel
-      plotRAO(vessel)                     % Default: [0 30 60 90], colored lines
-      plotRAO(vessel,[0 30 60 90])        % Selected headings, colored lines
-      plotRAO(vessel,[0 30 60 90],false)  % Same as the default
-      plotRAO(vessel,0:30:180,true)       % Seven headings, black-and-white lines
-      plotRAO(vessel,[],true)             % Default headings, black-and-white lines
-
-    headings is a vector in degrees, matched to vessel.headings (radians).
-    Requested headings must be present in the dataset; no interpolation is used.
-    Omitted or empty headings defaults to [0 30 60 90]. blackWhite is an
-    optional logical or 0/1 flag and defaults to false (colored lines).
-    Figures 1 and 2 show motion RAOs; figures 3 and 4 show force RAOs.
-    An optional four-element cell array specifies target figures. An empty
-    cell skips the corresponding plot.
-    Each figure has three rows (one per DOF), with amplitude on the left
-    and phase on the right. The first speed case is used.
-
-    Original author: Thor I. Fossen
-    Date:      2026-10-27
-    Revisions:
+    ``msspy.hydro.plots.plotRAO`` plots the RAOs of any vessel.
     """
     headings = np.rad2deg(data["headings"])
     with figures(basename, display) as new:
         for number in range(1, 5):
-            key = "motionRAO" if number <= 2 else "forceRAO"
             kind = "Motion" if number <= 2 else "Force"
-            rao = data[key]
+            rao = data[f"{kind.lower()}RAO"]
             first = 0 if number % 2 else 3
             figure = new(number, f"{kind} RAOs, DOFs {first + 1}-{first + 3}", (11, 10))
-            for row in range(3):
-                dof = first + row
-                amplitude = rao["amp"][dof]
-                if kind == "Motion":
-                    unit = "m" if dof < 3 else "deg"
-                    if dof >= 3:
-                        amplitude = np.rad2deg(amplitude)
-                else:
-                    unit = "N" if dof < 3 else "Nm"
-                phase = np.rad2deg(np.unwrap(rao["phase"][dof], axis=0))
-                name = f"{_DOF[dof]} {kind} RAO"
-                for column, (values, title) in enumerate(
-                    (
-                        (amplitude, f"{name} - Amplitude ({unit})"),
-                        (phase, f"{name} - Phase (deg)"),
-                    )
-                ):
-                    axes = panel(figure, 3, 2, 2 * row + column + 1, title=title)
-                    axes.set_xlabel("Frequency (rad/s)")
-                    for i, (heading, marker) in enumerate(
-                        zip(headings, "*o<xsd^", strict=True)
-                    ):
-                        axes.plot(
-                            rao["w"],
-                            values[:, i],
-                            marker=marker,
-                            markersize=3,
-                            linewidth=1,
-                            label=f"{heading:.0f} deg",
-                        )
-                    if row == 0 and column == 1:
-                        axes.legend(loc="best", fontsize=8, ncols=2)
+            draw_rao(figure, rao["w"], rao["amp"], rao["phase"], headings, kind, first)
     return new.figures
 
 

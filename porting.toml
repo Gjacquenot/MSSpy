@@ -1389,10 +1389,85 @@ blob = "346e8480ea0d319baea88f9ee6066b8911d92059"
 
 [[port]]
 source = "HYDRO/plotRAO.m"
-target = "msspy/examples/waves.py"
+target = "msspy/hydro/plots.py"
 blob = "eb9b70c17457085a9eae956216f6e679fe388b90"
 
 [[port]]
 source = "LIBRARY/maneuvering/animateShip.m"
 target = "msspy/library/animation.py"
 blob = "3cb576fb74f8f82486cb192c0b036766fe1d6eaf"
+
+[[port]]
+source = "HYDRO/utils/plotTF.m"
+target = "msspy/hydro/plots.py"
+blob = "c36d49f606e23f628af4b5bb7ffbd366509c0b2a"
+
+[[port]]
+source = "HYDRO/utils/plotWD.m"
+target = "msspy/hydro/plots.py"
+blob = "a15c8a0d28c2abc6c9496dd3bd490643c9b32b9c"
+
+[[port]]
+source = "HYDRO/plotBv.m"
+target = "msspy/hydro/plots.py"
+blob = "ecd13b6c24b66d9f81802693bef59ede8d67e6f2"
+
+[[port]]
+source = "HYDRO/plotABC.m"
+target = "msspy/hydro/plots.py"
+blob = "493d2320a70a84ed781d07dbe7efa95df75e32b0"
+
+[[port]]
+source = "HYDRO/plotAB_eq.m"
+target = "msspy/hydro/plots.py"
+blob = "1bcd126f302ac42fafeafa978d6440c20f1e3b1a"
+
+[[port]]
+source = "HYDRO/utils/plotting/plotAterms.m"
+target = "msspy/hydro/plots.py"
+blob = "c0319742c8b0aa5471fc638c9a8e68c945a6ba95"
+
+[[port]]
+source = "HYDRO/utils/plotting/plot_speedterms.m"
+target = "msspy/hydro/plots.py"
+blob = "401acf4169a7312b3dddb44c04f30b60bb3bd010"
+
+[[port]]
+source = "HYDRO/utils/plotHydroVesselData.m"
+target = "msspy/hydro/plots.py"
+blob = "eb24377c09591e9789d653fab572bd89f341e133"
+
+[[port]]
+source = "HYDRO/utils/gdf/gdf2body.m"
+target = "msspy/hydro/gdf.py"
+blob = "293496971ce09786ed4f891306f6d209a781798f"
+
+[[port]]
+source = "HYDRO/utils/gdf/gdf_edit.m"
+target = "msspy/hydro/gdf.py"
+blob = "875ef2ac81d08785028af54aa04d46c96af3c9f3"
+
+[[port]]
+source = "HYDRO/utils/gdf/gdf_waterline.m"
+target = "msspy/hydro/gdf.py"
+blob = "b6fd519266bc80aa31bece0992ed33ff5b22b7c5"
+
+[[port]]
+source = "HYDRO/utils/gdf/plot_panel.m"
+target = "msspy/hydro/gdf.py"
+blob = "2dd5eb6c335e2ff725ee0b3452af20930d03ae18"
+
+[[port]]
+source = "HYDRO/utils/gdf/plot_tecplot.m"
+target = "msspy/hydro/gdf.py"
+blob = "20fc81af980b79820071df8f6351d77bde579051"
+
+[[port]]
+source = "HYDRO/utils/gdf/plot_wamitgdf.m"
+target = "msspy/hydro/gdf.py"
+blob = "7ab5214aeda24a6c43974bed9b33ef44d058ad43"
+
+[[port]]
+source = "HYDRO/utils/gdf/plot_wamitidf.m"
+target = "msspy/hydro/gdf.py"
+blob = "ebcc5911a71f977c30b55e83d388cf248d06e32f"
