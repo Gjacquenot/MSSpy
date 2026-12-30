@@ -349,9 +349,10 @@ def retardation2ss(
     the realization of Kung from the Hankel matrix, with the default tolerance
     of ``imp2ss`` (0.01 of the largest singular value) on the bound
     2 * (sum of the singular values left out), the inverse Tustin transform,
-    then square-root balanced truncation. The transfer function should be that
-    of MATLAB, which has not been checked; the states may differ. The error of the
-    model falls with ``dT``.
+    then square-root balanced truncation. The transfer function is that of
+    MATLAB; the states may differ. It was compared with ``imp2ss`` and ``balmr``
+    of an old release of the toolbox (1988-2004), run in GNU Octave: see
+    ``tests/toolbox``. The error of the model falls with ``dT``.
 
     MATLAB documentation
     --------------------

@@ -1,7 +1,11 @@
 """State-space models of retardation functions."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
+from numpy.typing import ArrayLike
 from scipy.linalg import expm
 
 from msspy.hydro.identification import _imp2ss, retardation2ss
@@ -13,15 +17,26 @@ A0 = np.array(
 B0 = np.array([1.0, 0, 1, 0])
 C0 = np.array([3.0, 0, 2, 0])
 
+# recorded by tests/toolbox/generate.m with imp2ss and balmr of MATLAB
+MATLAB = json.loads((Path(__file__).parent / "toolbox/retardation2ss.json").read_text())
+CASES = {case["name"]: case for case in MATLAB["cases"]}
+MODELS = [(name, m["order"]) for name, case in CASES.items() for m in case["models"]]
+
 
 def samples(dT: float) -> np.ndarray:
     return np.array([C0 @ expm(A0 * t) @ B0 for t in np.arange(0, 20, dT)])
 
 
-def response(A: np.ndarray, B: np.ndarray, C: np.ndarray, D: float) -> np.ndarray:
+def response(
+    A: np.ndarray,
+    B: np.ndarray,
+    C: np.ndarray,
+    D: float,
+    frequencies: ArrayLike = range(9),
+) -> np.ndarray:
     identity = np.eye(len(A))
     return np.array(
-        [(C @ np.linalg.solve(1j * w * identity - A, B)) + D for w in range(9)]
+        [(C @ np.linalg.solve(1j * w * identity - A, B)) + D for w in frequencies]
     )
 
 
@@ -71,6 +86,32 @@ def test_the_realization_reproduces_the_samples() -> None:
         found.append(C @ x)
         x = A @ x
     np.testing.assert_allclose(found, y, atol=1e-9)
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_the_discrete_model_is_that_of_imp2ss(name: str) -> None:
+    K, expected = np.array(CASES[name]["K"]), CASES[name]["imp2ss"]
+    A, B, C, D = _imp2ss(K / K.max(), 0.01)
+    assert len(A) == expected["states"]
+    assert pytest.approx(expected["D"]) == D
+    x, markov = B, []
+    for _ in expected["markov"]:
+        markov.append(C @ x)
+        x = A @ x
+    np.testing.assert_allclose(markov, expected["markov"], atol=1e-9)
+
+
+@pytest.mark.parametrize(("name", "order"), MODELS)
+def test_the_model_is_that_of_matlab(name: str, order: int) -> None:
+    case = CASES[name]
+    expected = next(m for m in case["models"] if m["order"] == order)
+    A, B, C, D = retardation2ss(case["K"], MATLAB["dT"], order)
+    assert len(A) == expected["states"]
+    assert D[0, 0] == pytest.approx(expected["D"], rel=1e-9)
+    # the states may differ from MATLAB's, the transfer function may not
+    found = response(A, B[:, 0], C[0], D[0, 0], MATLAB["frequencies"])
+    matlab = np.array(expected["real"]) + 1j * np.array(expected["imag"])
+    np.testing.assert_allclose(found, matlab, atol=1e-9 * np.abs(matlab).max())
 
 
 @pytest.mark.parametrize(
