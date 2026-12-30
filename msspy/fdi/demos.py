@@ -1,8 +1,13 @@
 """The demos of the FDI toolbox: heave of the FPSO, identified from its data."""
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
 from ..hydro.vessels import loadVessel
+from ..library.plotting import Figure
+from .plots import plotFDIRadMod
 from .radiation import FDIRadMod
 
 
@@ -52,3 +57,33 @@ def Demo_FDIRadMod_NA() -> dict:
     Revision:
     """
     return _demo(0)
+
+
+def plotDemo_FDIRadMod_WA(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
+    """Plot the model of ``Demo_FDIRadMod_WA`` against the data (figure 102)."""
+    return _plot(data, 1, basename, display)
+
+
+def plotDemo_FDIRadMod_NA(
+    data: Mapping, basename: str | Path | None = None, display: bool = True
+) -> dict[int, Figure]:
+    """Plot the model of ``Demo_FDIRadMod_NA`` (figures 102 and 103)."""
+    return _plot(data, 0, basename, display)
+
+
+def _plot(
+    data: Mapping, AinfFlag: int, basename: str | Path | None, display: bool
+) -> dict[int, Figure]:
+    return plotFDIRadMod(
+        data["W"],
+        data["A"],
+        data["B"],
+        data["Krad"],
+        data["Ainf_hat"],
+        {"AinfFlag": AinfFlag},
+        (3, 3),
+        basename=basename,
+        display=display,
+    )

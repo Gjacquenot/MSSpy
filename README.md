@@ -92,6 +92,7 @@ use it if your shell does not find `msspy`.
 | `msspy` | list the simulations, examples and demos, each with a short description |
 | `msspy NAME` | run one of them |
 | `msspy NAME --help` | describe it, and each option with its meaning, unit and default |
+| `msspy guiSIMhydroVessel` | open the [setup window](#run-a-simulation-from-cli) of `SIMhydroVessel` |
 | `python -m msspy.craft.auv_sim SIMname` | run a simulation from the module that defines it |
 
 Start with the list, then ask for the help of one program:
@@ -326,6 +327,21 @@ a program starts with other values than the function's defaults, to show more
 figures, they are in `SETTINGS` at the end of the module, as in
 [`msspy.craft.usv_sim`](msspy/craft/usv_sim.py).
 
+`SIMhydroVessel` also has the setup window of MATLAB, in
+[`msspy.hydro.gui`](msspy/hydro/gui.py):
+
+```bash
+msspy guiSIMhydroVessel
+```
+
+Open a vessel file (`.mat`) or an MSS-Capytaine `config.json`, edit the sea
+state, the initial state, the damping and the controller, then run the
+simulation, plot the hydrodynamic data or check the file. The window needs
+Tkinter, which comes with Python from python.org; on Debian and Ubuntu, install
+`python3-tk`. Its settings start from generic defaults, not from the preset of
+the vessel that `msspy SIMhydroVessel` uses: `supply.mat`, for instance, starts
+with the heading autopilot and not with DP.
+
 #### Run a simulation from Python API
 
 Each MSS script `SIMname.m` is a function `SIMname` that returns a dictionary of
@@ -460,8 +476,9 @@ Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.
 The first four are functions of [`msspy.demos`](msspy/demos.py), drawn by `plotKinDemo`,
 `plotStabDemo` and `plotWaveDemo` of the same module; `ManDemo` runs
 `exTurnCircle`, `exZigZag` or `exPullout`, whose plot functions draw its results.
-The last two are in [`msspy.fdi.demos`](msspy/fdi/demos.py) and draw nothing: their results are
-printed.
+The last two are in [`msspy.fdi.demos`](msspy/fdi/demos.py), and
+[`msspy.fdi.plots`](msspy/fdi/plots.py) draws their figures. With `--no-display`
+and no `--basename`, the identified model is printed.
 
 ## Differences from MATLAB
 
@@ -474,9 +491,11 @@ printed.
   plot nor print. The figures of
   the `SIM*` scripts, the examples and the demos are separate functions (see
   [Simulations](#simulations) and [Examples](#examples)), and so are those of
-  [`msspy.hydro.plots`](msspy/hydro/plots.py). The plots of the FDI toolbox are
-  not ported. The animations replay a simulation once it has run,
+  [`msspy.hydro.plots`](msspy/hydro/plots.py) and
+  [`msspy.fdi.plots`](msspy/fdi/plots.py). The animations replay a simulation once it has run,
   where `SIMeelume` of MATLAB draws the robot while it simulates.
+- The setup window of `guiSIMhydroVessel` has no "View geometry" button: MATLAB
+  calls the viewer of MSS-Capytaine there, which is not part of MSS.
 - `gdf2body`, `gdf_edit` and `gdf_waterline` take as arguments what MATLAB
   prompts for or sets in the script, and draw nothing: `plotGdf2body`,
   `plotGdf_edit` and `plotGdf_waterline` do. `gdf_waterline` cannot run in MSS
@@ -579,18 +598,18 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 
 ## Status of the port
 
-**Status:** 283 of the 303 `.m` files of MSS are ported, at upstream commit
-`bd7c314`. The 20 others are in the last column and below the table. Nothing is
+**Status:** 284 of the 303 `.m` files of MSS are ported, at upstream commit
+`bd7c314`. The 19 others are in the last column and below the table. Nothing is
 published on PyPI.
 
 | Upstream | Ported | Not yet ported |
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345`, `animateShip` | |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions, `displayVesselStructure` | `controlMethod` (a dialog), `isoctave`, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts, `displayHydroData`, `retardation2ss` | `guiSIMhydroVessel` (a GUI), `mss_interp2` (use SciPy) |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts, `displayHydroData`, `retardation2ss`, the setup window `guiSIMhydroVessel` | `mss_interp2` (use SciPy) |
 | `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume`, `displayVehicleData` | `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
-| `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
+| `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos and their plots | |
 | `mssExamples` | all examples and their figures | `exINS_*`, which only refer to the `SIMaidedINS*` scripts, and `displayMfileHeader` |
 | `mssDemos` | `KinDemo`, `ManDemo`, `StabDemo`, `WaveDemo` and their figures | |
 

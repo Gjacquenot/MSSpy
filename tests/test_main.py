@@ -19,8 +19,6 @@ SIMULATIONS = [name for name, found in FOUND.items() if found[0] == "Simulations
 
 # Examples and demos without figures
 NO_FIGURES = {
-    "Demo_FDIRadMod_NA",
-    "Demo_FDIRadMod_WA",
     "exAUVHydrostatics",
     "exBoxShapedShip",
     "exLQR",
@@ -37,7 +35,7 @@ def test_every_simulation_example_and_demo_is_listed(
 ) -> None:
     assert cli.main([]) == 0
     text = capsys.readouterr().out
-    for heading in ("Simulations:", "Examples:", "Demos:"):
+    for heading in ("Simulations:", "Examples:", "Demos:", "Windows:"):
         assert heading in text
     for name in FOUND:
         assert f"\n  {name} " in text
@@ -47,7 +45,9 @@ def test_every_simulation_example_and_demo_is_listed(
     assert "compareVessel" not in FOUND
 
 
-@pytest.mark.parametrize("name", FOUND)
+@pytest.mark.parametrize(
+    "name", [name for name, found in FOUND.items() if found[0] != "Windows"]
+)
 def test_every_program_has_help_and_its_figures(
     name: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
