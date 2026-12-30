@@ -392,6 +392,9 @@ def retardation2ss(
     if scale == 0:  # MATLAB divides by it
         scale = np.abs(K).max()
 
+    # MATLAB calls imp2ss(K, dT, 1, 1): dT is the sampling time and the two ones
+    # are the numbers of inputs and outputs. The tolerance is not passed, so it
+    # is the default of imp2ss, 0.01 of the largest singular value.
     Ad, Bd, Cd, Dd = _imp2ss(K / scale, 0.01)
     # inverse Tustin transform
     identity = np.eye(Ad.shape[0])
