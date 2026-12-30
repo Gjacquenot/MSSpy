@@ -18,7 +18,6 @@ and the `msspy` package found there does not contain it: install from source.
 - [What the repository contains](#what-the-repository-contains)
 - [Getting started](#getting-started)
   - [Install](#install)
-    - [Remove the virtual environment](#remove-the-virtual-environment)
   - [Get help: the entry points](#get-help-the-entry-points)
   - [Run a first demo](#run-a-first-demo)
 - [MSSpy library](#msspy-library)
@@ -70,9 +69,7 @@ pip install -e ".[plot]"
 This installs the package in a virtual environment, the folder `.venv` inside
 `MSSpy`. In a new terminal, run the `activate` line again before using `msspy`.
 
-#### Remove the virtual environment
-
-From the `MSSpy` folder:
+To remove the virtual environment, run this from the `MSSpy` folder:
 
 ```bash
 deactivate      # leave the environment
