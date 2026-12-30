@@ -75,7 +75,7 @@ SPHEROID = ("AUV_FUNCTION", "Modified PM", True, 1, 1.2, np.pi / 6, 5)
 # Each record with the plot function and the call that gives its data
 CASES = {
     "exEKF_1": ("exEKF", lambda: estimation.exEKF(rng=FakeRng())),
-    "exEKFparamterEstimation_1": (
+    "exEKFparameterEstimation_1": (
         "exEKFparameterEstimation",
         lambda: estimation.exEKFparameterEstimation(rng=FakeRng()),
     ),

@@ -125,7 +125,7 @@ def exEKFparameterEstimation(N: int = 4000, *, rng: RandomSource | None = None) 
 
     MATLAB documentation
     --------------------
-    From ``mssExamples/exEKFparamterEstimation.m``:
+    From ``mssExamples/exEKFparameterEstimation.m``:
 
     This script simulates a discrete-time extended Kalman
     filter (EKF) implementation demonstrating how the "predictor-corrector
