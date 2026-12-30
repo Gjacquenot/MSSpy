@@ -16,8 +16,12 @@ Date:      18 July 2016
 Revisions:
 """
 
+from collections.abc import Mapping
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+
+from .._matlab import mat2str, number
 
 Array = NDArray[np.float64]
 
@@ -138,3 +142,51 @@ def satlim(x: ArrayLike, x_min: ArrayLike, x_max: ArrayLike) -> Array:
     if np.any(x_min >= x_max):
         raise ValueError("Each element of x_min must be smaller than that of x_max")
     return np.clip(np.asarray(x, dtype=float), x_min, x_max)
+
+
+def displayVesselStructure(vessel: Mapping, display: bool = True) -> str:
+    """Print every field of a vessel structure, and return the text.
+
+    Scalars, strings and vectors take one line. A matrix is written on the
+    lines that follow its name, with 5 significant digits; MATLAB lays it out
+    its own way. Other values are shown as ``[Complex Value]``. With
+    ``display=False`` nothing is printed.
+
+    MATLAB documentation
+    --------------------
+    From ``GNC/utils/displayVesselStructure.m``:
+
+    displayVesselStructure prints all parameters in the vessel structure
+    """
+    lines = [
+        "Vessel Parameters:",
+        f"{'Field':<20} {'Value':<10}",
+        f"{'-' * 20} {'-' * 10}",
+    ]
+    for name, value in vessel.items():
+        if isinstance(value, str):
+            lines.append(f"{name:<20} {value:<10}")
+            continue
+        try:
+            array = np.asarray(value)
+        except ValueError:  # a list of arrays of different shapes, a cell array
+            array = np.empty((), dtype=object)
+        if array.dtype.kind not in "iuf":
+            lines.append(f"{name:<20} {'[Complex Value]':<10}")
+        elif array.size == 1 and array.ndim <= 2:
+            lines.append(f"{name:<20} {number(array.item()):<10}")
+        elif array.size == 0:
+            lines.append(f"{name:<20}")
+        elif array.ndim == 1 or (array.ndim == 2 and 1 in array.shape):
+            lines.append(f"{name:<20} {mat2str(array):<10}")
+        elif array.ndim == 2:
+            cells = [[number(float(x), 5) for x in row] for row in array]
+            width = max(len(cell) for row in cells for cell in row)
+            lines.append(f"{name:<20}")
+            lines += ["".join(f"   {cell:>{width}}" for cell in row) for row in cells]
+        else:
+            lines.append(f"{name:<20} {'[Complex Value]':<10}")
+    text = "\n".join(lines) + "\n"
+    if display:
+        print(text, end="")
+    return text

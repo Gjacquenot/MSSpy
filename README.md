@@ -350,7 +350,9 @@ position, Down velocity and the heave velocity `w`) point downwards, where
 MATLAB does so only for some. Panels that show several components together
 (North, East and Down, or `u`, `v` and `w`) keep the usual direction. Colors differ, legends are added where several
 curves share a panel, and the photo and particulars windows of the vehicle and
-the ship images are left out.
+the ship images are left out. `displayVehicleData` of
+[`msspy.library.plotting`](msspy/library/plotting.py) draws such a window; the
+photos are those of the MSS submodule.
 
 The three animations have functions too, `animateSIMname`, with the arguments of
 the plot functions. They return a Matplotlib animation, which you must keep in a
@@ -470,7 +472,8 @@ printed.
 - Functions that keep `persistent` variables are classes with the same name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
-- Functions compute and return data; they neither plot nor print. The figures of
+- Functions compute and return data; apart from the `display*` ones, they neither
+  plot nor print. The figures of
   the `SIM*` scripts, the examples and the demos are separate functions (see
   [Simulations](#simulations) and [Examples](#examples)), and so are those of
   [`msspy.hydro.plots`](msspy/hydro/plots.py). The plots of the FDI toolbox are
@@ -578,9 +581,9 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 | Upstream | Ported | Not yet ported |
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345`, `animateShip` | |
-| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts | GUI, `displayHydroData` (printing), `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
-| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume` | GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
+| `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions, `displayVesselStructure` | MATLAB dialog utilities, `obsolete` |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts, `displayHydroData` | GUI, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
+| `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume`, `displayVehicleData` | GUIs, `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
 | `mssExamples` | all examples and their figures | `exINS_*` only refer to the `SIMaidedINS*` scripts |

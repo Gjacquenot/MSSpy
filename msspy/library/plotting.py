@@ -223,3 +223,95 @@ def sea_state(environment: Mapping) -> str:
         rf"$H_s$ = {environment['Hs']:g} m and "
         rf"$\omega_0$ = {environment['w0']:g} rad/s"
     )
+
+
+def _image_path(imageFile: str | Path) -> Path | None:
+    """The file ``imageFile``, or that name among the images of MSS.
+
+    The images are not part of the package: they are found in the ``upstream``
+    submodule of a source checkout.
+    """
+    path = Path(imageFile)
+    if path.is_file():
+        return path
+    if path.parent == Path():
+        craft = Path(__file__).parents[2] / "upstream" / "MSS" / "CRAFT"
+        for kind in ("AUV", "USV", "SHIP", "ROV"):
+            candidate = craft / kind / "models" / "figs" / path
+            if candidate.is_file():
+                return candidate
+    return None
+
+
+def displayVehicleData(
+    vehicleName: str,
+    vehicleData: Mapping | Sequence,
+    imageFile: str | Path | None = None,
+    figNo: int = 1,
+    largePhoto: bool = False,
+    basename: str | Path | None = None,
+    display: bool = True,
+) -> dict[int, Figure]:
+    """A figure with the particulars of a vehicle and its picture.
+
+    ``vehicleData`` is a dictionary, or names and values in turn as in MATLAB.
+    ``imageFile`` is a path, or the name of an image of MSS such as
+    ``"remus100.jpg"``; the figure says so if it is not found.
+
+    MATLAB documentation
+    --------------------
+    From ``CRAFT/SHIP/models/utils/displayVehicleData.m``:
+
+    displayVehicleData(vehicleName, vehicleData, imageFile, figNo) displays
+    the vehicle main characteristics and an image of the vehicle.
+
+    Inputs:
+      vehicleName - A string representing the name of the vehicle
+      vehicleData - A cell array of key-value pairs representing the vehicle's
+                    characteristics
+      imageFile   - Vehicle image name or explicit path. Names are resolved in
+                    CRAFT/<type>/models/figs/ before searching the MATLAB path.
+      figNo       - Figure number
+      largePhoto  - Optional flag to use a larger image and figure window
+
+    Original author: Thor I. Fossen
+    Date:       2024-06-07
+    Revisions:
+      2026-10-26 Prefer craft image folders; retain path lookup for older callers.
+      2026-12-03 Fit large photos below the text when the window is resized.
+    """
+    if isinstance(vehicleData, Mapping):
+        entries = list(vehicleData.items())
+    elif len(vehicleData) % 2 == 0:
+        entries = list(zip(vehicleData[::2], vehicleData[1::2], strict=True))
+    else:
+        raise ValueError("vehicleData must hold a value for each name")
+    text = "\n".join(f"{name:<25} : {value}" for name, value in entries)
+    size = (6.6, 6.0) if largePhoto else (4.8, 4.2)
+    left, bottom, width, height = (
+        (0.08, 0.06, 0.84, 0.49) if largePhoto else (0.15, 0.10, 0.70, 0.33)
+    )
+    # the image goes below the text, however many lines there are
+    text_bottom = 0.81 - len(entries) * 11 * 1.45 / 72 / size[1]
+    height = max(0.05, min(height, text_bottom - 0.02 - bottom))
+
+    with figures(basename, display) as new:
+        figure = new(figNo, vehicleName, size)
+        figure.set_layout_engine("none")  # the positions are those of MATLAB
+        figure.set_facecolor("white")
+        plain = {"family": "monospace", "va": "top", "parse_math": False}
+        heading = f"MSS Toolbox\n{vehicleName}"
+        figure.text(0.06, 0.954, heading, size=13, weight="bold", **plain)
+        figure.text(0.06, 0.81, text, size=11, **plain)
+        if imageFile is not None:
+            path = _image_path(imageFile)
+            axes = figure.add_axes((left, bottom, width, height))
+            axes.set_axis_off()
+            if path is None:
+                missing = f"Image not found:\n{imageFile}"
+                axes.text(0, 0.5, missing, color="red", family="monospace")
+            else:
+                from matplotlib.image import imread
+
+                axes.imshow(imread(path))
+    return new.figures

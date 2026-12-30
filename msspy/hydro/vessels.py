@@ -12,6 +12,8 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.io import loadmat
 
+from .._matlab import mat2str
+
 Array = NDArray[np.float64]
 
 DATA = Path(__file__).parent / "vessel_data"
@@ -77,3 +79,68 @@ def hydrodynamicReference(vessel: Mapping) -> tuple[str, Array]:
     if reference.lower() == "waterline":
         return "Waterline", np.asarray(vessel["r_bG"], dtype=float).ravel()
     raise ValueError(f"Unsupported hydrodynamic reference {reference!r}")
+
+
+_PARTICULARS = (
+    ("Lpp", "Length (L)", "m"),
+    ("B", "Beam (B)", "m"),
+    ("T", "Draft (T)", "m"),
+    ("submergenceDepth", "Submergence depth", "m"),
+    ("m", "Mass (m)", "kg"),
+    ("rho", "Density of water (rho)", "kg/m^3"),
+    ("nabla", "Volume displacement (nabla)", "m^3"),
+    ("CG", "Center of gravity (r_bG)", "m"),
+    ("CB", "Center of buoyancy (r_bB)", "m"),
+    ("CF", "Center of flotation (r_bF)", "m"),
+    ("GM_T", "Transverse metacentric height (GM_T)", "m"),
+    ("GM_L", "Longitudinal metacentric height (GM_L)", "m"),
+)
+_MATRICES = (
+    ("M", "System inertia matrix M = MRB + MA"),
+    ("D", "Linear damping matrix D"),
+    ("G", "Restoring matrix G"),
+)
+
+
+def displayHydroData(vessel: Mapping, display: bool = True) -> str:
+    """Print the main particulars and the matrices M, D and G of a vessel.
+
+    Return the text. With ``display=False`` nothing is printed. The matrices
+    are those that the vessel has: run ``computeManeuveringModel`` for them.
+
+    MATLAB documentation
+    --------------------
+    From ``HYDRO/utils/displayHydroData.m``:
+
+    Display the available vessel particulars and maneuvering matrices.
+    """
+    lines = []
+    main = vessel.get("main")
+    if isinstance(main, Mapping):
+        lines.append("VESSEL MAIN CHARACTERISTICS")
+        for field, label, unit in _PARTICULARS:
+            if field not in main:
+                continue
+            value = np.asarray(main[field])
+            if value.dtype.kind in "iuf":
+                text = mat2str(value.ravel(order="F"), 5)
+                lines.append(f"{label:<43} {text} {unit}")
+    for field, title in _MATRICES:
+        if field not in vessel:
+            continue
+        matrix = np.atleast_2d(np.asarray(vessel[field], dtype=float))
+        while matrix.ndim > 2:  # as MATLAB's matrix(i,j), the first page
+            matrix = matrix[..., 0]
+        lines += ["", title]
+        for row in matrix:
+            cells = (
+                "         0 "
+                if x == 0
+                else f"{x:10.2e} ".replace("nan", "NaN").replace("inf", "Inf")
+                for x in row
+            )
+            lines.append("".join(cells))
+    text = "".join(f"{line}\n" for line in lines)
+    if display:
+        print(text, end="")
+    return text

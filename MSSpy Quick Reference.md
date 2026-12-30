@@ -194,6 +194,7 @@ from msspy.gnc.reference_models import (
     refModelPolyExp,  # polynomial or exponential transition between two values
 )
 from msspy.gnc.utils import (
+    displayVesselStructure,  # print the fields of a vessel structure
     rangeCheck,  # check that values lie within inclusive limits
     sat,  # symmetric saturation
     satlim,  # asymmetric saturation
@@ -364,6 +365,7 @@ The helpers that the plot functions share.
 
 ```python
 from msspy.library.plotting import (
+    displayVehicleData,  # a window with the particulars and photo of a vehicle
     figures,  # collect figures, then save them at 300 dpi and show them
     legend,  # legend at the upper right
     limit_lines,  # horizontal lines at +value and -value
@@ -581,7 +583,10 @@ from msspy.hydro.plots import (
     plotTF,  # RAOs, one figure per degree of freedom
     plotWD,  # mean wave-drift coefficients
 )
-from msspy.hydro.vessels import loadVessel  # load a vessel structure
+from msspy.hydro.vessels import (
+    displayHydroData,  # print the particulars and M, D and G
+    loadVessel,  # load a vessel structure
+)
 ```
 
 Each plot function takes a vessel and returns its figures by number. `plotBv` and
