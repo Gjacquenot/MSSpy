@@ -572,10 +572,29 @@ from msspy.hydro.drag import (
 )
 from msspy.hydro.maneuvering import computeManeuveringModel  # A_eq, B_eq and Bv
 from msspy.hydro.periods import DPperiods  # periods of a vessel under DP
+from msspy.hydro.plots import (
+    plotAB_eq,  # A or B with its equivalent value
+    plotABC,  # A, B or C against frequency and speed
+    plotBv,  # potential and viscous damping
+    plotHydroVesselData,  # all the data of a vessel
+    plotRAO,  # motion and force RAOs at chosen headings
+    plotTF,  # RAOs, one figure per degree of freedom
+    plotWD,  # mean wave-drift coefficients
+)
 from msspy.hydro.vessels import loadVessel  # load a vessel structure
 ```
 
-Not ported: `plotAB_eq`, `plotABC`, `plotBv`, `plotTF`, `plotWD`.
+Each plot function takes a vessel and returns its figures by number. `plotBv` and
+`plotAB_eq` need one that `computeManeuveringModel` returned:
+
+```python
+from msspy.hydro.maneuvering import computeManeuveringModel
+from msspy.hydro.plots import plotBv
+from msspy.hydro.vessels import loadVessel
+
+vessel = computeManeuveringModel(loadVessel("supply.mat"))
+figures = plotBv(vessel, basename="out/supply")
+```
 
 ### Hydrodynamic utilities (m-files)
 
@@ -586,14 +605,36 @@ from msspy.hydro.identification import (
     invfreqs,  # fit a transfer function to a frequency response
     retardation,  # radiation retardation function from damping data
 )
+from msspy.hydro.plots import (
+    plot_speedterms,  # speed-dependent A and B
+    plotAterms,  # retardation functions and their fits
+)
 ```
 
 Not ported: `retardation2ss`, which needs a MATLAB toolbox.
 
 ### WAMIT geometry utilities (m-files)
 
-Not ported: `gdf2body`, `gdf_edit`, `gdf_waterline`, `plot_tecplot`,
-`plot_wamitgdf`, `plot_wamitidf`.
+```python
+from msspy.hydro.gdf import (
+    gdf2body,  # move a GDF file to the CG and set its gravity
+    gdf_edit,  # close the waterline curve of a GDF file
+    gdf_waterline,  # cut a GDF file at a draft
+    plot_panel,  # add one panel to 3-D axes
+    plot_tecplot,  # plot a Tecplot panel file
+    plot_wamitgdf,  # plot a GDF file and its waterline points
+    plot_wamitidf,  # plot the free-surface panels of an IDF file
+    plotGdf2body,
+    plotGdf_edit,
+    plotGdf_waterline,
+    read_gdf,  # read a low-order GDF file
+)
+```
+
+File names can be given without their suffix. `gdf2body`, `gdf_edit` and
+`gdf_waterline` write a new file and return its panels, which the function of the
+same name with `plot` draws. Only low-order GDF files are read: those of the FPSO
+and the semisubmersible in MSS describe the hull with patches.
 
 ## Frequency-domain identification (FDI) of radiation models (m-files)
 

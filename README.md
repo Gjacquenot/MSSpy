@@ -148,7 +148,7 @@ The other [simulations](#simulations), the [examples](#examples) and the
 | [`msspy.library`](msspy/library) | kinematics, rigid-body and added-mass modeling, numerical integration, filters, waves, wind and ocean currents, maneuvering, and the helpers of the figures ([`msspy.library.plotting`](msspy/library/plotting.py)) |
 | [`msspy.gnc`](msspy/gnc) | guidance, control, reference models, paths, control allocation |
 | [`msspy.ins`](msspy/ins) | inertial navigation and attitude estimation |
-| [`msspy.hydro`](msspy/hydro) | hydrodynamic data of vessels and state-space models |
+| [`msspy.hydro`](msspy/hydro) | hydrodynamic data of vessels and their plots, WAMIT geometry files, state-space models |
 | [`msspy.fdi`](msspy/fdi) | identification of radiation models from frequency-domain data |
 
 To create a simulation, take a vehicle model, which returns the time derivative
@@ -193,6 +193,18 @@ chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
 | [`msspy.hydro.wamit_config`](msspy/hydro/wamit_config.py) | `config_parameters("fpso")`, `("semisub")`, `("tanker")` |
 | [`msspy.gnc.nomoto`](msspy/gnc/nomoto.py) | `nomoto` |
 | [`msspy.library.wave_response`](msspy/library/wave_response.py) | `waveresponse345` |
+| [`msspy.hydro.plots`](msspy/hydro/plots.py) | `plotHydroVesselData`, `plotRAO`, `plotTF`, `plotWD`, `plotABC`, `plotAB_eq`, `plotBv`, `plotAterms`, `plot_speedterms` |
+| [`msspy.hydro.gdf`](msspy/hydro/gdf.py) | `gdf2body`, `gdf_edit`, `gdf_waterline`, `plot_wamitgdf`, `plot_wamitidf`, `plot_tecplot`, `plot_panel` |
+
+The plot functions of hydrodynamic data take a vessel. This draws the force RAOs,
+the added mass, the damping and the wave drift of the tanker:
+
+```python
+from msspy.hydro.plots import plotHydroVesselData
+from msspy.hydro.vessels import loadVessel
+
+figures = plotHydroVesselData(loadVessel("tanker.mat"), basename="out/tanker")
+```
 
 ### Simulations
 
@@ -460,9 +472,14 @@ printed.
   object where MATLAB would use `clear`.
 - Functions compute and return data; they neither plot nor print. The figures of
   the `SIM*` scripts, the examples and the demos are separate functions (see
-  [Simulations](#simulations) and [Examples](#examples)). The plots of the
-  toolboxes are not ported. The animations replay a simulation once it has run,
+  [Simulations](#simulations) and [Examples](#examples)), and so are those of
+  [`msspy.hydro.plots`](msspy/hydro/plots.py). The plots of the FDI toolbox are
+  not ported. The animations replay a simulation once it has run,
   where `SIMeelume` of MATLAB draws the robot while it simulates.
+- `gdf2body`, `gdf_edit` and `gdf_waterline` take as arguments what MATLAB
+  prompts for or sets in the script, and draw nothing: `plotGdf2body`,
+  `plotGdf_edit` and `plotGdf_waterline` do. `gdf_waterline` cannot run in MSS
+  as published; here it clips the panels at the waterline.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   [`msspy.hydro.vessels.loadVessel`](msspy/hydro/vessels.py) reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
@@ -562,7 +579,7 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345`, `animateShip` | |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions | MATLAB dialog and printing utilities, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters` | GUI and plotting, GDF geometry scripts, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts | GUI, `displayHydroData` (printing), `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
 | `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume` | GUIs, `displayVehicleData` (printing), `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
