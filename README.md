@@ -29,6 +29,9 @@ and the `msspy` package found there does not contain it: install from source.
     - [Setup window of a hydrodynamic vessel](#setup-window-of-a-hydrodynamic-vessel)
   - [Examples](#examples)
   - [Demos](#demos)
+  - [Create your own scenario](#create-your-own-scenario)
+    - [Write a mission for a vehicle](#write-a-mission-for-a-vehicle)
+    - [Start from your own hull](#start-from-your-own-hull)
 - [Differences from MATLAB](#differences-from-matlab)
 - [Development](#development)
   - [Set up for development](#set-up-for-development)
@@ -51,6 +54,9 @@ and the `msspy` package found there does not contain it: install from source.
 The [MSSpy Quick Reference](MSSpy%20Quick%20Reference.md) lists the functions by
 topic, with their imports, as the
 [MSS Quick Reference](https://github.com/cybergalactic/MSS/blob/master/MSS%20Quick%20Reference.md) does for MATLAB.
+The theory behind the models and algorithms is in Fossen's
+[Handbook of Marine Craft Hydrodynamics and Motion Control](https://wiley.fossen.biz/)
+and the [MSS references](https://github.com/cybergalactic/MSS/blob/master/DOCS/REFERENCES.md).
 
 ## Getting started
 
@@ -151,39 +157,8 @@ The other [simulations](#simulations), the [examples](#examples) and the
 | [`msspy.hydro`](msspy/hydro) | hydrodynamic data of vessels and their plots ([`msspy.hydro.plots`](msspy/hydro/plots.py)), WAMIT configurations ([`msspy.hydro.wamit_config`](msspy/hydro/wamit_config.py)) and geometry files ([`msspy.hydro.gdf`](msspy/hydro/gdf.py)), hulls of [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine) cases ([`msspy.hydro.geometry`](msspy/hydro/geometry.py)), state-space models |
 | [`msspy.fdi`](msspy/fdi) | identification of radiation models from frequency-domain data |
 
-To create a simulation, take a vehicle model, which returns the time derivative
-of its state, and integrate it. Here the REMUS 100 AUV turns for a minute with
-its rudder at 10 degrees:
-
-```python
-import numpy as np
-
-from msspy.craft.auv import remus100
-from msspy.library.numerical_methods import rk4
-
-h = 0.05  # time step (s)
-x = np.zeros(12)  # velocities, then position and Euler angles
-x[0] = 1.0  # surge speed (m/s)
-ui = [np.deg2rad(10), 0.0, 1000.0]  # rudder and stern plane (rad), propeller (rpm)
-
-states = []
-for _ in range(int(60 / h)):
-    x = rk4(lambda x: remus100(x, ui)[0], h, x)
-    states.append(x)
-
-north, east, down = np.array(states)[:, 6:9].T
-```
-
-Guidance laws and controllers go in the same loop. Those with an internal state
-are objects to create once, such as this line-of-sight guidance law:
-
-```python
-from msspy.gnc.guidance import LOSchi, Waypoints
-
-waypoints = Waypoints(x=[0, 50, 100], y=[0, 0, 40])
-guidance = LOSchi()
-chi_ref, y_e = guidance(2.0, 1.0, 20.0, 10.0, waypoints)
-```
+[Create your own scenario](#create-your-own-scenario) shows how to put these
+pieces together.
 
 The plot functions of hydrodynamic data take a vessel. This draws the force RAOs,
 the added mass, the damping and the wave drift of the tanker:
@@ -240,7 +215,7 @@ Each name links to the module that defines it.
 
 | Name | Simulation | Figures | Run time |
 |---|---|---|---|
-| [`SIMotter`](msspy/craft/usv_sim.py) | The Otter USV carrying a payload | 6 | 45 s |
+| [`SIMotter`](msspy/craft/usv_sim.py) | Heading control or path following of the Otter USV with a payload | 6 | 45 s |
 | [`SIMsurveyUSV`](msspy/craft/usv_sim.py) | Station keeping of the survey USV, without and with a gyro | 1 | 15 s |
 | [`SIMskywalkerX8`](msspy/craft/uav_sim.py) | Path following of the Skywalker X8 in wind | 1 | 15 s |
 
@@ -437,10 +412,141 @@ The last two are in [`msspy.fdi.demos`](msspy/fdi/demos.py), and
 [`msspy.fdi.plots`](msspy/fdi/plots.py) draws their figures. With `--no-display`
 and no `--basename`, the identified model is printed.
 
+### Create your own scenario
+
+To change only the settings of a ready-made simulation, use its
+[options](#run-a-simulation-from-cli) or the
+[arguments of its function](#run-a-simulation-from-python-api). Beyond that,
+write your own mission for a vehicle of the library, or start from your own
+hull.
+
+#### Write a mission for a vehicle
+
+A scenario is a loop. At each time step, guidance gives a reference, the
+controller turns it into actuator commands, and the vehicle model, which returns
+the time derivative of its state, is integrated. Guidance laws and controllers
+that have a memory, such as `ALOSpsi`, are objects: create them once, before the
+loop.
+
+Here the REMUS 100 AUV follows four waypoints at 10 m depth in an ocean current,
+with gains chosen for this example. Save it as `scenario.py` and run
+`python scenario.py`:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+from msspy.craft.auv import remus100
+from msspy.gnc.guidance import ALOSpsi, Waypoints
+from msspy.library.kinematics import ssa
+from msspy.library.numerical_methods import rk4
+
+# 1. The mission and the environment
+waypoints = Waypoints(x=[0, 100, 100, 0], y=[0, 0, 100, 100])  # north, east (m)
+z_d = 10.0  # depth to hold (m)
+Vc, betaVc = 0.3, np.deg2rad(90)  # current: speed (m/s), heading it flows to (rad)
+h, T_final = 0.05, 160.0  # time step and duration (s)
+
+# 2. The initial state, and the objects that have a memory
+x = np.zeros(12)  # u v w p q r, north east down, roll pitch yaw
+x[0], x[8] = 1.0, z_d
+guidance = ALOSpsi()
+
+# 3. The loop: guidance, control, then the vehicle
+log = []
+for k in range(int(T_final / h)):
+    q, r, north, east, depth, theta, psi = x[[4, 5, 6, 7, 8, 10, 11]]
+    psi_ref, y_e, _, _ = guidance(north, east, 15, 0.002, h, 10, waypoints)
+    delta_r = -1.0 * ssa(psi - psi_ref) - 2.0 * r  # rudder for the heading
+    theta_d = 0.1 * (depth - z_d)  # pitch that brings the depth back
+    delta_s = 1.5 * ssa(theta - theta_d) + 2.0 * q  # stern plane for the pitch
+    delta_r, delta_s = np.clip([delta_r, delta_s], -np.deg2rad(20), np.deg2rad(20))
+    ui = [delta_r, delta_s, 1200]  # rudder, stern plane (rad), propeller (rpm)
+
+    log.append([k * h, north, east, depth, y_e])
+    x = rk4(lambda x: remus100(x, ui, Vc, betaVc)[0], h, x)
+
+# 4. The results
+t, north, east, depth, y_e = np.array(log).T
+figure, (track, down, error) = plt.subplots(3, figsize=(7, 10), layout="constrained")
+track.plot(east, north)
+track.plot(waypoints.y, waypoints.x, "ko--")
+track.set(xlabel="East (m)", ylabel="North (m)", aspect="equal")
+down.plot(t, depth)
+down.set(ylabel="Depth (m)")
+down.invert_yaxis()
+error.plot(t, y_e)
+error.set(xlabel="Time (s)", ylabel="Cross-track error (m)")
+plt.show()
+```
+
+To change the scenario, edit the waypoints, the current or the gains. Another
+vehicle has other inputs `ui`, which `help` describes, and its `*_sim.py` module
+shows how MSS controls it.
+[`SIMremus100`](msspy/craft/auv_sim.py) also adds wave loads to this vehicle.
+
+#### Start from your own hull
+
+This is the route of the MSS guide
+[How to Build Your Own Marine Craft Simulator](https://github.com/cybergalactic/MSS/blob/master/DOCS/BUILD-YOUR-OWN-SIMULATOR.md):
+
+1. Compute the hydrodynamic data of your hull with
+   [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine), installed
+   separately, which writes `myVessel.mat`. To try the next steps without a hull
+   of your own, copy its `vessels/testShip/testShip.mat` to that name. For WAMIT
+   results, `wamit2vessel` of [`msspy.hydro.wamit`](msspy/hydro/wamit.py)
+   returns the same structure: save it with
+   `scipy.io.savemat("myVessel.mat", {"vessel": vessel})`.
+2. Check the data in the [setup window](#setup-window-of-a-hydrodynamic-vessel):
+   open the file, plot the hydrodynamic data and run a first simulation.
+3. Simulate it from Python. `msspy SIMhydroVessel` takes only the vessels of
+   the package; for your file, ask for the generic settings and edit them:
+
+```python
+from msspy.craft.hydrovessel_sim import SIMhydroVessel, plotSIMhydroVessel
+from msspy.hydro.config import hydroVesselConfig
+
+cfg = hydroVesselConfig("myVessel.mat", True)  # True: generic settings, for your file
+cfg["environment"]["Vc"] = 0.3  # speed of the ocean current (m/s)
+cfg["control"]["mode"] = "DPsystem"  # or "headingAutopilot"
+cfg["simulation"]["T_final"] = 100  # duration (s)
+
+data = SIMhydroVessel(cfg)
+plotSIMhydroVessel(data, basename="out/myVessel")
+```
+
+   The damping inputs in `cfg["damping"]` must suit your hull: if a time
+   constant is too long for it, the error says which value to stay under.
+
+4. Add the propulsion and the control of your craft. `hydroVessel` returns the
+   time derivative of the state under the forces that you give it. This
+   continues the script above:
+
+```python
+import numpy as np
+
+from msspy.craft.hydrovessel import hydroVessel
+from msspy.library.numerical_methods import rk4
+
+vessel = data["vessel"]  # the model that SIMhydroVessel built from your file
+h = 0.02
+x = np.zeros(12)  # u v w p q r, north east down, roll pitch yaw
+for _ in range(int(60 / h)):
+    tau = np.array([20e3, 0, 0, 0, 0, 50e3])  # from your actuators (N, Nm)
+    x = rk4(hydroVessel, h, x, tau, vessel, 0.3, np.deg2rad(30))  # current
+```
+
+The [`otter`](msspy/craft/usv.py) and [`lauvMarie`](msspy/craft/auv.py) models
+show how to extend this generic model for a craft. Validate your model against
+measurements before you rely on it.
+
 ## Differences from MATLAB
 
 - MATLAB row and column vectors are 1-D NumPy arrays; multiple outputs are tuples.
 - Indices (waypoints, path samples) start at 0.
+- MATLAB opens a setup window for `SIMlauvMarie`, `SIMnpsauv`, `SIMremus100`,
+  `SIMotter`, `SIMaidedINSeuler` and `SIMaidedINSquat`; here their choices are
+  options and arguments.
 - Functions that keep `persistent` variables are classes with the same name.
   Create the object once, then call it with the MATLAB arguments. Create a new
   object where MATLAB would use `clear`.
@@ -586,8 +692,18 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 - the two `Contents.m`, `mssCraft`, `mssHelp` and `mssPath`, which list files and
   set up the MATLAB path
 
+The one Python script of MSS, `mssExamples/python/exOptimalTrajectoryCasadi.py`,
+is not part of this package either.
+
 ## License
 
-MIT, see [LICENSE](LICENSE). Please cite MSS when using this port:
+MIT, see [LICENSE](LICENSE). As with MSS, use it at your own risk: it comes
+without warranty, and you are responsible for validating its results.
 
-> Fossen, Thor I. (2026). *Marine Systems Simulator (MSS)* [Computer software]. https://github.com/cybergalactic/MSS
+Please cite MSS when using this port:
+
+> Fossen, Thor I. (2026). *Marine Systems Simulator (MSS)* [Computer software]. GitHub. https://github.com/cybergalactic/MSS
+
+If you use `msspy.fdi`, the port of the FDI toolbox, also cite:
+
+> Perez, T. and T. I. Fossen (2009). A Matlab Tool for Parametric Identification of Radiation-Force Models of Ships and Offshore Structures. *Modeling, Identification and Control*, 30(1), 1-15. https://doi.org/10.4173/mic.2009.1.1
