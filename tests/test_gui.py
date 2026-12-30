@@ -290,6 +290,35 @@ def test_browse(window: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     assert states(window) == {"normal"}
 
 
+def test_view_geometry(window: Any, tmp_path: Path) -> None:
+    def state() -> str:
+        return str(window.buttonGeometry.cget("state"))
+
+    window.open(DATA / "supply.mat")  # a vessel file has no geometry
+    assert state() == "disabled"
+
+    case = tmp_path / "buoy" / "config.json"
+    case.parent.mkdir()
+    case.write_text(json.dumps({"body_name": "buoy", "geometry_file": "hull.gdf"}))
+    window.open(case)  # without its export, only the geometry can be viewed
+    assert state() == "normal" and states(window) == {"disabled"}
+    window.viewGeometry()
+    title, message = window.dialogs[-1]
+    assert title == "Unable to view hull geometry" and "hull.gdf" in message
+
+    (case.parent / "hull.gdf").write_text(
+        "title\n1 9.81\n0 0\n1\n0 0 0\n1 0 0\n1 1 -1\n0 1 -1\n"
+    )
+    window.dialogs.clear()
+    window.viewGeometry()
+    figure = window.geometryFigures[1]
+    window.viewGeometry()  # replaces the figure
+    assert window.geometryFigures[1] is not figure and not window.dialogs
+
+    window.open(DATA / "supply.mat")
+    assert state() == "disabled"
+
+
 def test_closing_while_it_runs(window: Any) -> None:
     window.open(DATA / "supply.mat")
     window.runSimulation = lambda vessel, cfg: window.close()

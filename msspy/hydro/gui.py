@@ -15,6 +15,7 @@ import numpy as np
 from .._matlab import mat2str, number
 from .check import checkHydroVessel
 from .config import hydroVesselConfig
+from .geometry import plotVesselGeometry
 from .plots import plotHydroVesselData
 from .vessels import DATA, loadVessel, resolveHydroVesselFile
 
@@ -308,8 +309,10 @@ class _SetupWindow:
             raise RuntimeError(f"Cannot open a window: {error}") from error
         self.runSimulation = runSimulation
         self.selectedMatFile = ""
+        self.selectedConfigFile = ""  # an MSS-Capytaine case, for its geometry
         self.start = DATA
         self.hydroFigures: dict = {}
+        self.geometryFigures: dict = {}
         self.closed = False
         self.texts = {
             box: tk.StringVar(self.root)
@@ -382,7 +385,8 @@ class _SetupWindow:
         self.ttk.Label(panel, textvariable=self.status, wraplength=300).grid(
             row=1, column=0, columnspan=3, sticky="w", pady=4
         )
-        self.buttonHydrodynamics = button("Plot hydrodynamics", self.plot, 2, 0, 3)
+        self.buttonGeometry = button("View geometry", self.viewGeometry, 2, 0)
+        self.buttonHydrodynamics = button("Plot hydrodynamics", self.plot, 2, 1, 2)
         self.buttonCheck = button("Check MAT-file", self.check, 3, 0)
         self.buttonRun = button("Run simulation", self.run, 3, 1)
         button("Close", self.close, 3, 2)
@@ -454,7 +458,9 @@ class _SetupWindow:
         self._box(heading, 5, "Constant surge force (N)", "tauX")
 
     def _enable(self, enabled: bool) -> None:
-        """Enable what needs a vessel, if one is selected."""
+        """Enable what needs a vessel or a case, if one is selected."""
+        geometry = enabled and bool(self.selectedConfigFile)
+        self.buttonGeometry.configure(state="normal" if geometry else "disabled")
         enabled = enabled and bool(self.selectedMatFile)
         for widget in self.settings:
             choice = isinstance(widget, self.ttk.Combobox)
@@ -507,6 +513,7 @@ class _SetupWindow:
             self._error("Unable to load vessel", error)
             return
         self.selectedMatFile = matFile
+        self.selectedConfigFile = str(selection) if extension == ".json" else ""
         self.start = selection.parent
         self.root.title(f"{_TITLE} - {label}")
         self.status.set(status)
@@ -525,6 +532,14 @@ class _SetupWindow:
         (T, dofs), (delta, angles) = _DAMPING["T_1236" in cfg["damping"]]
         self.aperiodicText.set(f"{T} [s]: [{dofs}]")
         self.deltaText.set(f"{delta}: [{angles}]")
+
+    def viewGeometry(self) -> None:
+        try:
+            _close(self.geometryFigures)
+            with _interactive():
+                self.geometryFigures = plotVesselGeometry(self.selectedConfigFile)
+        except Exception as error:
+            self._error("Unable to view hull geometry", error)
 
     def plot(self) -> None:
         try:
