@@ -609,14 +609,13 @@ from msspy.hydro.identification import (
     imp2svd,  # singular values of the Hankel matrix of an impulse response
     invfreqs,  # fit a transfer function to a frequency response
     retardation,  # radiation retardation function from damping data
+    retardation2ss,  # state-space model of a retardation function
 )
 from msspy.hydro.plots import (
     plot_speedterms,  # speed-dependent A and B
     plotAterms,  # retardation functions and their fits
 )
 ```
-
-Not ported: `retardation2ss`, which needs a MATLAB toolbox.
 
 ### WAMIT geometry utilities (m-files)
 
