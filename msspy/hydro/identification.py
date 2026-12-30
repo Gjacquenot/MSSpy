@@ -4,7 +4,7 @@ from collections.abc import Mapping
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.linalg import eigh, hankel, solve, solve_continuous_lyapunov, svd, svdvals
+from scipy.linalg import hankel, svdvals
 
 Array = NDArray[np.float64]
 
@@ -296,113 +296,6 @@ def retardation(
     values = B * np.cos(np.outer(t, w))
     values[:, 0] = B[0]
     return 2 / np.pi * (w[1] - w[0]) * values @ weights
-
-
-def _imp2ss(y: Array, tol: float) -> tuple[Array, Array, Array, float]:
-    """Discrete-time realization of the impulse response ``y``, after Kung.
-
-    ``y[0]`` is the direct term. The order is the smallest for which twice the
-    sum of the Hankel singular values that are left out is at most ``tol`` times
-    the largest one.
-    """
-    H = hankel(y[1:])
-    U, values, Vt = svd(H)
-    left_out = 2 * np.cumsum(values[::-1])[::-1]
-    n = int(np.sum(left_out > tol * values[0]))
-    U, root, Vt = U[:, :n], np.sqrt(values[:n]), Vt[:n]
-    shifted = np.vstack((H[1:], np.zeros(H.shape[1])))
-    A = (U.T @ shifted @ Vt.T) / np.outer(root, root)
-    return A, root * Vt[:, 0], U[0] * root, float(y[0])
-
-
-def _square_root(P: Array) -> Array:
-    """``L`` with ``L @ L.T == P``, for a positive semidefinite ``P``."""
-    values, vectors = eigh((P + P.T) / 2)
-    return vectors * np.sqrt(np.clip(values, 0, None))
-
-
-def _balanced_truncation(
-    A: Array, B: Array, C: Array, order: int
-) -> tuple[Array, Array, Array]:
-    """Square-root balanced truncation of a stable continuous-time SISO model."""
-    Lp = _square_root(solve_continuous_lyapunov(A, -np.outer(B, B)))
-    Lq = _square_root(solve_continuous_lyapunov(A.T, -np.outer(C, C)))
-    U, values, Vt = svd(Lq.T @ Lp)
-    # states that the input cannot reach or the output cannot see are dropped
-    r = min(order, int(np.sum(values > values[0] * values.size * 1e-14)))
-    left = (Lq @ U[:, :r]).T / np.sqrt(values[:r])[:, None]
-    right = (Lp @ Vt[:r].T) / np.sqrt(values[:r])
-    return left @ A @ right, left @ B, C @ right
-
-
-def retardation2ss(
-    K: ArrayLike, dT: float, order: int
-) -> tuple[Array, Array, Array, Array]:
-    """State-space model ``(A, B, C, D)`` of a retardation function.
-
-    ``K`` holds its samples every ``dT`` seconds, from time 0, until it has
-    died out. The model has ``order`` states, or fewer if the samples do not
-    carry that many. ``D`` is not zero: it is close to ``dT * K[0] / 2``.
-
-    MATLAB does this with ``imp2ss`` and ``balmr`` of the Robust Control
-    Toolbox. The same two steps are written here from the published methods:
-    the realization of Kung from the Hankel matrix, with the default tolerance
-    of ``imp2ss`` (0.01 of the largest singular value) on the bound
-    2 * (sum of the singular values left out), the inverse Tustin transform,
-    then square-root balanced truncation. The transfer function should be that
-    of MATLAB, which has not been checked; the states may differ. The error of the
-    model falls with ``dT``.
-
-    MATLAB documentation
-    --------------------
-    From ``HYDRO/utils/retardation2ss.m``:
-
-    RETARDATION2SS (MSS Hydro)
-
-    Sys = retardation2ss(K,Ts,order,PlotFlag) estimates a state-space realization
-    from a single DOF retardation function via realization theory.
-    The functions uses the Kung's SVD algorithm implemented in
-    imp2ss.m of the robust control toolbox followed by order reduction
-    via Square-root balanced truncation balmr.m
-
-    Inputs:
-     K     - Samples of the retardation function
-     dT    - Sampling period [s]
-     order - Order of the LTI system approximation.
-
-    Output:
-     [A,B,C,D] - State-space model
-
-     Original author: Tristan Perez
-     Date:      2007-08-13
-     Revisions: 2007-08-24 modified to match Hydro syntax
-    _________________________________________________________________________
-
-    MSS HYDRO is a Matlab toolbox for guidance, navigation and control.
-    The toolbox is part of the Marine Systems Simulator (MSS).
-    """
-    K = np.asarray(K, dtype=float).ravel()
-    if K.size < 2 or not np.any(K[1:]):
-        raise ValueError("K must hold samples that are not all zero")
-    if not dT > 0:
-        raise ValueError("dT must be positive")
-    if order < 1:
-        raise ValueError("order must be at least 1")
-    scale = K.max()
-    if scale == 0:  # MATLAB divides by it
-        scale = np.abs(K).max()
-
-    Ad, Bd, Cd, Dd = _imp2ss(K / scale, 0.01)
-    # inverse Tustin transform
-    identity = np.eye(Ad.shape[0])
-    inverse = solve(identity + Ad, identity)
-    A = 2 / dT * (Ad - identity) @ inverse
-    B = 2 / np.sqrt(dT) * inverse @ Bd
-    C = 2 / np.sqrt(dT) * Cd @ inverse
-    D = Dd - Cd @ inverse @ Bd
-
-    A, B, C = _balanced_truncation(A, B, C, order)
-    return A, B[:, None], dT * scale * C[None, :], np.array([[dT * scale * D]])
 
 
 def ABCtransform(vessel: Mapping, striptheory: str) -> tuple[Array, Array]:

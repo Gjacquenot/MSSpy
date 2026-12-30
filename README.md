@@ -483,9 +483,6 @@ printed.
   prompts for or sets in the script, and draw nothing: `plotGdf2body`,
   `plotGdf_edit` and `plotGdf_waterline` do. `gdf_waterline` cannot run in MSS
   as published; here it clips the panels at the waterline.
-- `retardation2ss` needs no toolbox: the two functions of the Robust Control
-  Toolbox that it calls are written from the published methods. Its results have
-  not been compared with MATLAB's.
 - A vessel is a dictionary with the fields of the MATLAB structure.
   [`msspy.hydro.vessels.loadVessel`](msspy/hydro/vessels.py) reads a `.mat` file. The files of the
   `CRAFT` models and of the `hydroVesselConfig` presets are part of the package
@@ -585,7 +582,7 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 |---|---|---|
 | `LIBRARY` | kinematics, modeling, environment, numerical methods, signal filters, motion sickness, constants, `vesselPeriods`, maneuvering tests, `waveresponse345`, `animateShip` | |
 | `GNC` | guidance, control, reference models, paths, navigation, allocation, `lqtracker`, `nomoto`, unit conversions, `displayVesselStructure` | MATLAB dialog utilities, `obsolete` |
-| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts, `displayHydroData`, `retardation2ss` | GUI, `mss_interp2` (use SciPy) |
+| `HYDRO` | `wamit2vessel`, `computeManeuveringModel`, `checkHydroVessel`, `DPperiods`, `Hoerner`, `cylinderDrag`, transfer function and retardation tools, `hydroVesselConfig`, `vessel2ss`, the WAMIT `config_parameters`, the data plots, the GDF geometry scripts, `displayHydroData` | GUI, `mss_interp2` (use SciPy), `retardation2ss` (needs a MATLAB toolbox) |
 | `CRAFT` | `DSRV`, `remus100`, `npsauv`, merchant and naval ships, `rig`, `otter_legacy`, `surveyUSV`, `skywalkerX8`, `osv`, `otter`, `lauvMarie`, `blueROV2`, `blueROV2Heavy`, `hydroVessel`, `eelume` and its kinematics utilities, the `SIM*` simulation scripts and their figures, ship data scripts and naval vessel RAOs, the animations of `SIMclarke83`, `SIMnavalvessel` and `SIMeelume`, `displayVehicleData` | GUIs, `shipsOrient` (plotting fragment) |
 | `INS` | `functions`, the `SIM*` simulation scripts and their figures | |
 | `FDI_TOOLBOX` | `FDIRadMod`, `EditAB`, `ident_retardation_FD`, `ident_retardation_FDna`, `fit_siso_fresp`, the two demos | plots |
