@@ -31,46 +31,7 @@ def invfreqs(
     squares. With it, a damped Gauss-Newton search minimizes the output error
     and keeps the denominator stable. Return ``(b, a)`` with a[0] = 1.
 
-    MATLAB documentation
-    --------------------
-    From ``HYDRO/utils/invfreqs.m``:
-
-    INVFREQS Analog filter least squares fit to frequency response data.
-      [B,A] = INVFREQS(H,W,nb,na) gives real numerator and denominator
-      coefficients B and A of orders nb and na respectively, where
-      H is the desired complex frequency response of the system at frequency
-      points W, and W contains the frequency values in radians/s.
-      INVFREQS yields a filter with real coefficients.  This means that it is
-      sufficient to specify positive frequencies only; the filter fits the data
-      conj(H) at -W, ensuring the proper frequency domain symmetry for a real
-      filter.
-
-      [B,A]=INVFREQS(H,W,nb,na,Wt) allows the fit-errors to the weighted
-      versus frequency.  LENGTH(Wt)=LENGTH(W)=LENGTH(H).
-      Determined by minimization of sum |B-H*A|^2*Wt over the freqs in W.
-
-      [B,A] = INVFREQS(H,W,nb,na,Wt,ITER) does another type of fit:
-      Sum |B/A-H|^2*Wt is minimized with respect to the coefficients in B and
-      A by numerical search in at most ITER iterations.  The A-polynomial is
-      then constrained to be stable.  [B,A]=INVFREQS(H,W,nb,na,Wt,ITER,TOL)
-      stops the iterations when the norm of the gradient is less than TOL.
-      The default value of TOL is 0.01.  The default value of Wt is all ones.
-      This default value is also obtained by Wt=[].
-
-      [B,A]=INVFREQS(H,W,nb,na,Wt,ITER,TOL,'trace') provides a textual
-      progress report of the iteration.
-
-      [B,A] = INVFREQS(H,W,'complex',NB,NA,...) creates a complex filter.  In
-      this case, no symmetry is enforced.
-
-      See also FREQZ, FREQS, INVFREQZ.
-
-      Original author(s): J.O. Smith and J.N. Little, 4-23-86
-                 J.N. Little, 4-27-88, revised
-                 Lennart Ljung, 9-21-92, rewritten
-                 T. Krauss, 10-22-92, trace mode made optional
-      Copyright 1988-2004 The MathWorks, Inc.
-      $Revision: 1.7.4.2 $  $Date: 2004/12/26 22:16:07 $
+    This is a port of MATLAB's ``invfreqs.m``, ``HYDRO/utils/invfreqs.m`` in MSS.
     """
     g = np.asarray(g, dtype=complex).ravel()
     w = np.asarray(w, dtype=float).ravel()
