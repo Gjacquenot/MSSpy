@@ -6,10 +6,12 @@
     python -m msspy SIMfrigate               # simulate and show the figures
     python -m msspy exEKF --basename out/ekf --no-display
     python -m msspy SIMremus100 --help       # the options of one program
+    python -m msspy guiSIMhydroVessel        # the setup window of SIMhydroVessel
 
 The same command is installed as ``msspy``.
 """
 
+import argparse
 import difflib
 import functools
 import importlib
@@ -19,7 +21,7 @@ from collections.abc import Callable, Iterator
 from types import ModuleType
 from typing import Any
 
-from .craft import PROGRAM, description, run, simulations_of
+from .craft import PROGRAM, description, docstring_of, run, simulations_of
 
 # The modules with runnable functions, by the heading of their list
 MODULES = {
@@ -45,8 +47,9 @@ MODULES = {
         "examples.waves",
     ),
     "Demos": ("demos", "fdi.demos"),
+    "Windows": ("hydro.gui",),
 }
-_PREFIXES = {"Examples": "ex", "Demos": ""}
+_PREFIXES = {"Examples": "ex", "Demos": "", "Windows": "gui"}
 
 
 def _runnable(
@@ -65,6 +68,24 @@ def _runnable(
             yield name, function, {}
 
 
+def open_window(
+    function: Callable[[], None], name: str, argv: list | None = None
+) -> int:
+    """Open the window of a program; it has no option but ``--help``."""
+    parser = argparse.ArgumentParser(
+        prog=f"{PROGRAM} {name}",
+        description=docstring_of(function)[0],
+        formatter_class=argparse.RawTextHelpFormatter,
+    )
+    parser.parse_args(argv)
+    try:
+        function()
+    except (ImportError, RuntimeError) as error:  # no Tkinter, or no screen
+        print(f"{PROGRAM} {name}: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def programs() -> dict:
     """Map each name to ``(heading, description, runner)``, in the listed order.
 
@@ -76,7 +97,12 @@ def programs() -> dict:
         for module_name in modules:
             module = importlib.import_module(f"{__package__}.{module_name}")
             for name, function, settings in _runnable(module, heading):
-                runner = functools.partial(run, function, settings=settings, name=name)
+                if heading == "Windows":
+                    runner = functools.partial(open_window, function, name)
+                else:
+                    runner = functools.partial(
+                        run, function, settings=settings, name=name
+                    )
                 section[name] = (heading, description(function), runner)
         found.update(sorted(section.items(), key=lambda item: item[0].lower()))
     return found

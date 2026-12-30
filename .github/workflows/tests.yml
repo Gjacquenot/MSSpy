@@ -33,7 +33,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
-      - run: pytest --cov-fail-under=90
+      # a virtual screen, for the tests of the setup window
+      - run: sudo apt-get update && sudo apt-get install -y xvfb
+      - run: xvfb-run -a pytest --cov-fail-under=90
       - name: Publish coverage summary
         if: matrix.python-version == '3.13'
         run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"

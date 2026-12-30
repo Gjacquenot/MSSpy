@@ -1,7 +1,8 @@
 """6-DOF vessel simulation in waves and current, from MSS ``SIMhydroVessel.m``.
 
-The GUI is replaced by ``hydroVesselConfig``, and
-``plotSIMhydroVessel`` draws the figures.
+``SIMhydroVessel`` takes its settings from ``hydroVesselConfig``, and
+``plotSIMhydroVessel`` draws the figures. The setup window of MATLAB, which calls
+``runCase``, is ``msspy.hydro.gui.guiSIMhydroVessel``.
 """
 
 from collections.abc import Mapping
@@ -13,8 +14,9 @@ from .._simulation import RandomSource, records, time_vector
 from ..gnc.control import PIDnonlinearMIMO, headingAutopilot
 from ..hydro.config import hydroVesselConfig
 from ..hydro.maneuvering import computeManeuveringModel
-from ..hydro.vessels import loadVessel
+from ..hydro.vessels import displayHydroData, hydrodynamicReference, loadVessel
 from ..library.kinematics import ssa
+from ..library.modeling import modalFromMDG
 from ..library.numerical_methods import rk4
 from ..library.plotting import (
     BLUE,
@@ -195,7 +197,8 @@ def _from_vessel_file(
 ) -> dict:
     """A vessel in waves and current, under DP or heading control.
 
-    The setup window of MATLAB is replaced by ``hydroVesselConfig``.
+    The settings are the preset of the vessel; ``guiSIMhydroVessel`` opens the
+    window in which they are edited.
 
     Parameters
     ----------
@@ -319,6 +322,50 @@ def plotSIMhydroVessel(
         )
         axes.plot(t, data["waveElevation"], color=BLUE)
     return new.figures
+
+
+def runCase(
+    vessel: Mapping, cfg: Mapping, plotFigures: Mapping | None = None
+) -> dict[int, Figure]:
+    """What the setup window does when asked to run, as ``SIMhydroVessel.m``.
+
+    Simulate, replace the figures ``plotFigures`` of the last run by new ones,
+    then print the modal properties and the data of the vessel.
+    """
+    print(f"Vessel MAT-file: {vessel['matFile']}")
+    print(f"Hydrodynamic reference: {hydrodynamicReference(vessel)[0]}")
+    data = SIMhydroVessel(cfg)
+    if plotFigures:
+        import matplotlib.pyplot as plt
+
+        for figure in plotFigures.values():
+            plt.close(figure)
+    plotFigures = plotSIMhydroVessel(data)
+    model = data["vessel"]
+    print(_modal_table(model))
+    displayHydroData(model)
+    return plotFigures
+
+
+def _modal_table(vessel: Mapping) -> str:
+    """What ``modalFromMDG(M, D, G, 1)`` prints in MATLAB."""
+    values = modalFromMDG(vessel["M"], vessel["D"], vessel["G"])
+    T1, T2, T6, w3, w4, w5, zeta3, zeta4, zeta5, T3 = values
+    submerged = np.isnan(w3)
+    rule = "-" * 66
+    lines = ["", rule, "MODAL PROPERTIES OF THE VESSEL MODEL", rule]
+    lines.append("Aperiodic mode      Time constant [s]")
+    lines += [f"Surge, T1                 {T1:10.4f}"]
+    lines += [f"Sway,  T2                 {T2:10.4f}"]
+    if submerged:
+        lines.append(f"Heave, T3                 {T3:10.4f}")
+    lines.append(f"Yaw,   T6                 {T6:10.4f}")
+    lines += ["", "Oscillatory mode    Frequency [rad/s]    Damping ratio [-]"]
+    if not submerged:
+        lines.append(f"Heave, w3                 {w3:10.4f}            {zeta3:10.4f}")
+    lines.append(f"Roll,  w4                 {w4:10.4f}            {zeta4:10.4f}")
+    lines.append(f"Pitch, w5                 {w5:10.4f}            {zeta5:10.4f}")
+    return "\n".join(lines) + "\n"
 
 
 # What the command line calls, to take the name of a vessel
