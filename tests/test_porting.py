@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # MATLAB files whose documentation has no Python function to go with
 NO_DOCUMENTATION = {
     "HYDRO/utils/freqs.m",  # msspy evaluates the polynomials itself
+    "HYDRO/utils/invfreqs.m",  # the docstring only says it is a port
     "HYDRO/utils/plotSIMhydroVessel.m",  # it has no header
 }
 
