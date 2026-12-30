@@ -19,6 +19,9 @@ SIMULATIONS = [name for name, found in FOUND.items() if found[0] == "Simulations
 
 # Examples and demos without figures
 NO_FIGURES = {
+    "exINS_AHRS",
+    "exINS_Euler",
+    "exINS_MEKF",
     "exAUVHydrostatics",
     "exBoxShapedShip",
     "exLQR",

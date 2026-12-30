@@ -54,6 +54,9 @@ MODULES = (
 
 # Examples that draw no figure
 NO_FIGURES = {
+    "exINS_AHRS",
+    "exINS_Euler",
+    "exINS_MEKF",
     "exAUVHydrostatics",
     "exBoxShapedShip",
     "exShipHydrostatics",

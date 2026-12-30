@@ -1,4 +1,4 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 import numpy as np
 import pytest
@@ -17,6 +17,7 @@ from msspy.examples import (
     vehicle_control,
     waves,
 )
+from msspy.ins import sim
 
 Array = NDArray[np.float64]
 
@@ -408,6 +409,23 @@ def test_exRegularWaveEstimation_matches_octave() -> None:
     ):
         assert result.pop("name") == recorded.pop("name")
         assert_matches(result, recorded)
+
+
+@pytest.mark.parametrize(
+    ("example", "replacement"),
+    [
+        (estimation.exINS_AHRS, "SIMaidedINSeuler"),
+        (estimation.exINS_Euler, "SIMaidedINSeuler"),
+        (estimation.exINS_MEKF, "SIMaidedINSquat"),
+    ],
+)
+def test_replaced_examples_name_their_simulation(
+    example: Callable[[], dict], replacement: str
+) -> None:
+    message = example()["message"]
+    assert message.startswith(f"{example.__name__}.m has been replaced by ")
+    assert replacement in message
+    assert hasattr(sim, replacement)
 
 
 def test_example_argument_checks() -> None:

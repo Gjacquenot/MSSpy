@@ -42,6 +42,54 @@ def _generator(rng: RandomSource | None) -> RandomSource:
     return np.random.default_rng(1) if rng is None else rng
 
 
+def exINS_AHRS() -> dict:
+    """Replaced by ``SIMaidedINSeuler``, which this example only names.
+
+    Return the ``message`` that the MATLAB script prints. The simulation is in
+    ``msspy.ins.sim``. For an INS aided by an AHRS, run it with
+    ``attitudeMethod="ahrs"``.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exINS_AHRS.m``:
+
+    disp('exINS_AHRS.m has been replaced by SIMaidedINSeuler')
+    """
+    return {"message": "exINS_AHRS.m has been replaced by SIMaidedINSeuler"}
+
+
+def exINS_Euler() -> dict:
+    """Replaced by ``SIMaidedINSeuler``, which this example only names.
+
+    Return the ``message`` that the MATLAB script prints. The simulation is in
+    ``msspy.ins.sim``. Its defaults are an INS aided by position and compass
+    measurements.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exINS_Euler.m``:
+
+    disp('exINS_Euler.m has been replaced by SIMaidedINSeuler')
+    """
+    return {"message": "exINS_Euler.m has been replaced by SIMaidedINSeuler"}
+
+
+def exINS_MEKF() -> dict:
+    """Replaced by ``SIMaidedINSquat``, which this example only names.
+
+    Return the ``message`` that the MATLAB script prints. The simulation is in
+    ``msspy.ins.sim``. Its defaults are an INS aided by position and magnetometer
+    measurements.
+
+    MATLAB documentation
+    --------------------
+    From ``mssExamples/exINS_MEKF.m``:
+
+    disp('exINS_MEKF.m has been replaced by SIMaidedINSquat.m')
+    """
+    return {"message": "exINS_MEKF.m has been replaced by SIMaidedINSquat.m"}
+
+
 def exEKF(
     T_final: float = 100,
     f_s: float = 10,

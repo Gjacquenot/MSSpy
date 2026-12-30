@@ -48,7 +48,7 @@ and the `msspy` package found there does not contain it: install from source.
 |---|---|---|
 | [Library](#the-library) | models of ships, a semisubmersible, AUVs, ROVs, USVs, a UAV and a snake robot; kinematics, modeling and numerical integration; waves, wind and ocean currents; guidance and control; inertial navigation and attitude estimation; hydrodynamic data of vessels and identification of their radiation models | `import msspy` |
 | [Simulations](#simulations) | 26 closed-loop simulations, with their figures | `msspy SIMname` |
-| [Examples](#examples) | 53 short programs, each on one method | `msspy exName` |
+| [Examples](#examples) | 53 short programs, each on one method, and the 3 `exINS_*` of MSS that name their replacement | `msspy exName` |
 | [Demos](#demos) | 6 demonstrations: kinematics, maneuvers, stability, waves and radiation models | `msspy KinDemo`, ... |
 
 The [MSSpy Quick Reference](MSSpy%20Quick%20Reference.md) lists the functions by
@@ -361,7 +361,9 @@ the simulations (see
 [Run a simulation from Python API](#run-a-simulation-from-python-api)).
 `exAUVHydrostatics`,
 `exBoxShapedShip`, `exShipHydrostatics`, `exLQR`, `exLQtrack`, `exObsCtr`,
-`exQuest` and `exRegularWaveEstimation` draw nothing.
+`exQuest` and `exRegularWaveEstimation` draw nothing. As in MSS, `exINS_AHRS`,
+`exINS_Euler` and `exINS_MEKF` only name the `SIMaidedINS*` simulation that
+replaced them.
 
 Run an example by its name, with the arguments of its function as options.
 Without figures, or with `--no-display` and no `--basename`, the fields of the
@@ -380,7 +382,7 @@ angles: `--help` marks these options as required.
 
 | Module | Functions |
 |---|---|
-| [`msspy.examples.estimation`](msspy/examples/estimation.py) | `exEKF`, `exEKFparameterEstimation`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
+| [`msspy.examples.estimation`](msspy/examples/estimation.py) | `exEKF`, `exEKFparameterEstimation`, `exINS_AHRS`, `exINS_Euler`, `exINS_MEKF`, `exINSwaveFilter`, `exKF`, `exKalmanWavefilterAutopilot`, `exOtterEKF`, `exPassiveObs`, `exPassiveWavefilterAutopilot`, `exPassiveWavefilterDP`, `exQuest`, `exWaveFreqObserver` |
 | [`msspy.examples.control`](msspy/examples/control.py) | `exFeedback`, `exIntWindup`, `exKT`, `exLQFinHor`, `exLQR`, `exLQtrack`, `exObsCtr`, `exQuadProg`, `exRefMod`, `exSMC`, `exSTA` |
 | [`msspy.examples.analysis`](msspy/examples/analysis.py) | `exFFT`, `exLinspec`, `exMDS`, `exMSI`, `exNomoto`, `exRegularWaveEstimation`, `exResonance` |
 | [`msspy.examples.hydrostatics`](msspy/examples/hydrostatics.py) | `exAUVHydrostatics`, `exBoxShapedShip`, `exLoadCondition`, `exPlotGM`, `exShipHydrostatics` |
@@ -681,14 +683,13 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 
 ## Status of the port
 
-284 of the 303 `.m` files of MSS are ported, at upstream commit `bd7c314`. These
-19 are not:
+287 of the 303 `.m` files of MSS are ported, at upstream commit `bd7c314`. These
+16 are not:
 
 - `GNC`: `controlMethod` (a dialog), `isoctave` and the 6 files of `obsolete`
 - `HYDRO`: `mss_interp2` (use SciPy)
 - `CRAFT`: `shipsOrient` (a plotting fragment)
-- `mssExamples`: the 3 `exINS_*`, which only refer to the `SIMaidedINS*`
-  scripts, and `displayMfileHeader`
+- `mssExamples`: `displayMfileHeader`
 - the two `Contents.m`, `mssCraft`, `mssHelp` and `mssPath`, which list files and
   set up the MATLAB path
 

@@ -458,6 +458,9 @@ from msspy.examples.control import (
 from msspy.examples.estimation import (
     exEKF,  # extended Kalman filter of a nonlinear system
     exEKFparameterEstimation,  # state and parameter estimation
+    exINS_AHRS,  # replaced by SIMaidedINSeuler
+    exINS_Euler,  # replaced by SIMaidedINSeuler
+    exINS_MEKF,  # replaced by SIMaidedINSquat
     exINSwaveFilter,  # wave filtering of INS measurements
     exKalmanWavefilterAutopilot,  # Kalman wave filtering and heading control
     exKF,  # discrete-time Kalman filter
@@ -506,8 +509,8 @@ from msspy.examples.waves import (
 )
 ```
 
-The `exINS_*` scripts have no function of their own: use the `SIMaidedINS*`
-simulators above.
+As in MSS, the `exINS_*` functions only name the `SIMaidedINS*` simulator above
+that replaced them.
 
 ## HYDRO
 
