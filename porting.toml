@@ -1038,6 +1038,21 @@ target = "msspy/examples/estimation.py"
 blob = "f1c2272c8cb026ebbd1b7d7089a835bf2c6e813a"
 
 [[port]]
+source = "mssExamples/exINS_AHRS.m"
+target = "msspy/examples/estimation.py"
+blob = "d18277e3d21dd1e450cf9b588bf9e7d025dee7f2"
+
+[[port]]
+source = "mssExamples/exINS_Euler.m"
+target = "msspy/examples/estimation.py"
+blob = "63c1d9edf7228f49344a69e1dda8936bba1d209e"
+
+[[port]]
+source = "mssExamples/exINS_MEKF.m"
+target = "msspy/examples/estimation.py"
+blob = "92145349cbe311dc85c75ec85779c149897bd423"
+
+[[port]]
 source = "mssExamples/exINSwaveFilter.m"
 target = "msspy/examples/estimation.py"
 blob = "673ccefe46ce014c4d6fa2ce36659d46947c2295"
