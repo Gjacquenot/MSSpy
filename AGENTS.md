@@ -93,8 +93,8 @@ it.
 
 ## Port a MATLAB function
 
-1. Read the header of the file for a copyright or license notice. MSS is under
-   the MIT license, but not every file in it: see [Licenses](#licenses).
+1. Read the header of the file for a copyright or license notice: see
+   [Licenses](#licenses).
 2. Add calls of the original to the matching `tests/golden/generate_*.m`, then
    run `octave-cli tests/golden/generate.m` from the repository root. Commit the
    JSON files that it writes; never edit them by hand. Where the original draws
@@ -147,12 +147,8 @@ Update it in the same change as the code.
 
 ## Licenses
 
-The package is under the MIT license, like MSS. One question is open, to be
-settled before the package is published:
-`msspy.craft.ship_data.forceRAO_navalvessel` and its data come from a file under
-the GPL, version 3 or later.
-
-Do not add code under other licenses, or translate code of MATLAB toolboxes.
+The package is under the MIT license, like MSS. Do not add code under other
+licenses, or translate code of MATLAB toolboxes.
 
 ## Do not commit
 

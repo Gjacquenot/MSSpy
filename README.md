@@ -681,7 +681,7 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 
 ## Status of the port
 
-284 of the 299 `.m` files of MSS are ported, at upstream commit `30c6959`. These
+284 of the 299 `.m` files of MSS are ported, at upstream commit `07ff961`. These
 15 are not:
 
 - `GNC`: `controlMethod` (a dialog), `isoctave` and the 6 files of `obsolete`
