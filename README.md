@@ -1,5 +1,6 @@
 # MSSpy: Marine Systems Simulator in Python
 
+[![Documentation](https://readthedocs.org/projects/msspy/badge/?version=latest)](https://msspy.readthedocs.io)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FGjacquenot%2FMSSpy%2Fbadges%2Fcoverage.json)](https://github.com/Gjacquenot/MSSpy/actions/workflows/coverage.yml)
 
 `msspy` is a Python library to **create and simulate the dynamic behavior of
@@ -11,6 +12,9 @@ It is an **unofficial** port of the
 [Marine Systems Simulator (MSS)](https://github.com/cybergalactic/MSS), a
 MATLAB/Octave library by Thor I. Fossen. This project is not affiliated with or
 endorsed by the MSS author. MATLAB and Octave are not needed to use it.
+
+The documentation, with the API of each module, is at
+<https://msspy.readthedocs.io>.
 
 `msspy` is both the distribution and the import name. This port is not on PyPI,
 and the `msspy` package found there does not contain it: install from source.
