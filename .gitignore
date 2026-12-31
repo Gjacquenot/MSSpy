@@ -12,3 +12,7 @@ htmlcov/
 octave-workspace
 out/
 *_anim.gif
+# the documentation, and the pages that its build writes
+docs/_build/
+docs/api/
+docs/guide/

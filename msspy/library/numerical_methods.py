@@ -35,7 +35,7 @@ def euler2(xdot: ArrayLike, x: ArrayLike, h: float) -> Array:
 
 
 def rk4(Function: Callable[..., Any], h: float, x: ArrayLike, *args: Any) -> Array:
-    """Return the next state of x_dot = Function(x, *args) using Runge-Kutta 4.
+    """Return the next state of ``x_dot = Function(x, *args)`` using Runge-Kutta 4.
 
     MATLAB documentation
     --------------------

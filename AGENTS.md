@@ -29,6 +29,7 @@ difference is written under "Differences from MATLAB" in the README.
 | `upstream/MSS/` | The MATLAB original, a git submodule pinned to one commit |
 | `porting.toml` | Each ported upstream file, its target and its git hash |
 | `notebooks/` | The notebook to try online; the `package` workflow runs it |
+| `docs/`, `.readthedocs.yaml` | The Sphinx documentation; `docs/api/` and `docs/guide/` are written by the build |
 | `binder/`, `.devcontainer/` | The environments of Binder and GitHub Codespaces |
 | `tests/golden/` | Octave scripts and the reference data that they record |
 | `tests/toolbox/` | Reference data that needs a MATLAB toolbox; CI does not run its script |
@@ -69,6 +70,7 @@ Optional system packages:
 | One test file | `pytest --no-cov tests/test_kinematics.py` |
 | Lint, and fix what can be fixed | `ruff check --fix` |
 | Format | `ruff format` |
+| Build the documentation | `sphinx-build -W -b html docs docs/_build/html` |
 | Record the reference data | `octave-cli tests/golden/generate.m` |
 | Compare with upstream | `python tools/upstream_status.py` |
 | Try a program | `msspy SIMremus100 --no-display --basename out/remus` |
@@ -150,6 +152,9 @@ Update it in the same change as the code.
   `msspy.x.y`. Keep the counts and "Status of the port" right.
 - `MSSpy Quick Reference.md`: add new public functions.
 - `notebooks/`: commit notebooks without their outputs.
+- Docstrings and the README are also built into the documentation, where a
+  Sphinx warning fails CI. In a docstring, put code with `*` or `_` at the end of
+  a word in double backticks.
 
 ## Licenses
 
