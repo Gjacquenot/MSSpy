@@ -1,0 +1,13 @@
+{
+  "name": "MSSpy",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -e '.[plot,test,lint]' ipykernel 'ipywidgets>=8'",
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["notebooks/quickstart.ipynb"]
+    },
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter"]
+    }
+  }
+}
