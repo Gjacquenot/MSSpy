@@ -1,13 +1,31 @@
 [build-system]
-requires = ["hatchling"]
+# 1.27: license given as an SPDX expression
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "msspy"
-version = "0.0.1"
+dynamic = ["version", "readme"]
 description = "Unofficial Python port of the Marine Systems Simulator (MSS)"
-readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Guillaume Jacquenot" }]
+keywords = [
+    "marine craft", "hydrodynamics", "guidance", "navigation", "control",
+    "simulation", "ship", "AUV", "USV",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
@@ -22,7 +40,26 @@ msspy = "msspy.__main__:main"
 
 [project.urls]
 Repository = "https://github.com/Gjacquenot/MSSpy"
+Issues = "https://github.com/Gjacquenot/MSSpy/issues"
 Upstream = "https://github.com/cybergalactic/MSS"
+
+[tool.hatch.version]
+path = "msspy/__init__.py"
+
+# The description on PyPI is the README, with its links pointing to GitHub
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((#[^)]*)\)'
+replacement = '](https://github.com/Gjacquenot/MSSpy\1)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://)([^)]+)\)'
+replacement = '](https://github.com/Gjacquenot/MSSpy/blob/main/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["msspy"]
