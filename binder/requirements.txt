@@ -1,0 +1,3 @@
+# What https://mybinder.org installs to run the notebooks
+.[plot]
+ipywidgets>=8

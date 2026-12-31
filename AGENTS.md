@@ -28,6 +28,8 @@ difference is written under "Differences from MATLAB" in the README.
 | `msspy/__main__.py` | Entry point of `msspy` and `python -m msspy` |
 | `upstream/MSS/` | The MATLAB original, a git submodule pinned to one commit |
 | `porting.toml` | Each ported upstream file, its target and its git hash |
+| `notebooks/` | The notebook to try online; the `package` workflow runs it |
+| `binder/`, `.devcontainer/` | The environments of Binder and GitHub Codespaces |
 | `tests/golden/` | Octave scripts and the reference data that they record |
 | `tests/toolbox/` | Reference data that needs a MATLAB toolbox; CI does not run its script |
 | `tools/upstream_status.py` | Lists the upstream changes that affect the port |
@@ -146,6 +148,7 @@ Update it in the same change as the code.
   `tests/test_readme.py`). Outside code blocks, a module is a link named
   `msspy.x.y`. Keep the counts and "Status of the port" right.
 - `MSSpy Quick Reference.md`: add new public functions.
+- `notebooks/`: commit notebooks without their outputs.
 
 ## Licenses
 

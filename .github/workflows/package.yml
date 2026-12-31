@@ -71,13 +71,23 @@ jobs:
           pip install matplotlib
           python tools/check_install.py
 
+  notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"  # that of binder/runtime.txt
+      - run: pip install -r binder/requirements.txt nbclient ipykernel
+      - run: jupyter execute notebooks/quickstart.ipynb
+
   tests:
     if: github.event_name == 'release'
     uses: ./.github/workflows/tests.yml
 
   publish:
     if: github.event_name == 'release'
-    needs: [wheel, tests]
+    needs: [wheel, notebook, tests]
     runs-on: ubuntu-latest
     environment:
       name: pypi
