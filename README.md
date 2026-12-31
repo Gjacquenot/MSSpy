@@ -1,4 +1,4 @@
-# msspy: Marine Systems Simulator in Python
+# MSSpy: Marine Systems Simulator in Python
 
 `msspy` is a Python library to **create and simulate the dynamic behavior of
 marine systems**: ships, offshore vessels, underwater vehicles, surface craft,
