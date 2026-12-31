@@ -1,200 +1,151 @@
-"""Frequency and impulse response tools, ported from MSS ``HYDRO/utils``."""
+"""Frequency and impulse response tools of MSS ``HYDRO/utils`` and ``FDI_TOOLBOX``."""
 
 from collections.abc import Mapping
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.linalg import eigh, hankel, solve, solve_continuous_lyapunov, svd, svdvals
+from scipy.linalg import (
+    eigh,
+    hankel,
+    lstsq,
+    solve,
+    solve_continuous_lyapunov,
+    svd,
+    svdvals,
+)
 
 Array = NDArray[np.float64]
 
 
-def _stabilize(a: Array) -> Array:
-    """Reflect the roots of ``a`` in the right half plane."""
-    v = np.roots(a)
-    v = np.where(v.real > 0, -v, v)
-    return np.atleast_1d(np.poly(v)).real
+def _real_ls(A: NDArray[np.complex128], y: NDArray[np.complex128], w: Array) -> Array:
+    """The real ``x`` minimizing ``sum(w**2 * abs(A x - y)**2)``."""
+    A, y = w[:, None] * A, w * y
+    return lstsq(np.vstack((A.real, A.imag)), np.concatenate((y.real, y.imag)))[0]
 
 
-def invfreqs(
-    g: ArrayLike,
-    w: ArrayLike,
-    nb: int,
-    na: int,
-    wt: ArrayLike | None = None,
-    maxiter: int | None = None,
-    tol: float = 0.01,
-) -> tuple[Array, Array]:
-    """Fit ``b(s)/a(s)`` of orders ``nb`` and ``na`` to the response ``g(j w)``.
+def _stable_den(a: Array) -> tuple[Array, bool]:
+    """Mirror unstable poles, and move those on the imaginary axis just left.
 
-    Without ``maxiter`` the equation error is minimized by linear least
-    squares. With it, a damped Gauss-Newton search minimizes the output error
-    and keeps the denominator stable. Return ``(b, a)`` with a[0] = 1.
-
-    This is a port of MATLAB's ``invfreqs.m``, ``HYDRO/utils/invfreqs.m`` in MSS.
+    Return the denominator and whether all its roots are in the left half plane.
     """
-    g = np.asarray(g, dtype=complex).ravel()
-    w = np.asarray(w, dtype=float).ravel()
-    wf = np.ones(w.size) if wt is None else np.ravel(wt).astype(float)
-    if g.size != w.size or wf.size != w.size:
-        raise ValueError("g, w and wt must have the same length")
-    wf = np.sqrt(wf)
-    OM = (1j * w) ** np.arange(max(na, nb) + 1)[:, None]
-    OMb = OM[nb::-1].T  # descending powers
-    OMa = OM[na::-1].T
-    OMd = OM[na - 1 :: -1].T if na else OM[:0].T
-
-    D = np.hstack((OMd * g[:, None], -OMb)) * wf[:, None]
-    R = (D.conj().T @ D).real
-    Vd = (D.conj().T @ (-g * OM[na] * wf)).real
-    th = np.linalg.solve(R, Vd)
-    a, b = np.concatenate(([1.0], th[:na])), th[na:]
-    if maxiter is None:
-        return b, a
-
-    def response(b: Array, a: Array) -> NDArray[np.complex128]:
-        return (OMb @ b) / (OMa @ a)
-
-    def cost(GC: NDArray[np.complex128]) -> float:
-        e = (GC - g) * wf
-        return np.vdot(e, e).real
-
-    a = _stabilize(a)
-    GC = response(b, a)
-    Vcap = cost(GC)
-    t = np.concatenate((a[1:], b))
-    gndir = 2 * tol + 1
-    iteration, stuck = 0, False
-    while np.linalg.norm(gndir) > tol and iteration < maxiter and not stuck:
-        iteration += 1
-        denominator = (OMa @ a)[:, None]
-        D3 = np.hstack((OMd * (-GC[:, None] / denominator), OMb / denominator))
-        D3 = D3 * wf[:, None]
-        R = (D3.conj().T @ D3).real
-        Vd = (D3.conj().T @ ((GC - g) * wf)).real
-        gndir = np.linalg.solve(R, Vd)
-
-        step, trials, V1 = 1.0, 0, Vcap + 1
-        while Vcap < V1 and trials < 20:
-            t1 = t - step * gndir
-            if trials == 19:
-                t1 = t.copy()
-            a, b = np.concatenate(([1.0], t1[:na])), t1[na:]
-            a = _stabilize(a)
-            t1[:na] = a[1:]
-            GC = response(b, a)
-            V1 = cost(GC)
-            step /= 2
-            trials += 1
-            if trials == 10:  # try a gradient direction instead
-                gndir = Vd / np.linalg.norm(R, 2) * len(R)
-                step = 1.0
-            if trials == 20:
-                stuck = True
-        t, Vcap = t1, V1
-    return b, a
+    p = np.roots(a)
+    # Recheck after reconstruction: clustered poles are sensitive to the
+    # rounding of high-order polynomial coefficients
+    ok = bool(np.all(p.real < 0))
+    for _ in range(8):
+        if ok:
+            break
+        p = -np.maximum(np.abs(p.real), np.sqrt(np.finfo(float).eps)) + 1j * p.imag
+        a = np.atleast_1d(np.poly(p).real)
+        p = np.roots(a)
+        ok = bool(np.all(p.real < 0))
+    return a, ok
 
 
 def fit_siso_fresp(
     Omega: ArrayLike,
     Fresp: ArrayLike,
-    Weight: ArrayLike,
+    Weight: ArrayLike | None,
     ord_num: int,
     ord_den: int,
     method: int,
     iter: int = 30,
-) -> tuple[Array, Array, Array, bool]:
+) -> tuple[Array, Array, NDArray[np.complex128], bool]:
     """Fit a transfer function. Return ``(Num, Den, Fresp_hat, stable)``.
 
-    ``method`` is 1 (linear least squares), 2 (iteratively reweighted least
-    squares) or 3 (Gauss-Newton output error).
+    ``Weight`` holds one nonnegative weight per frequency, or is ``None`` for
+    unit weights. ``method`` is 1 (linear least squares), 2 (iteratively
+    reweighted least squares) or 3 (Gauss-Newton output error). ``iter`` is the
+    number of fits of method 2, or the most updates of method 3.
 
     MATLAB documentation
     --------------------
-    From ``HYDRO/utils/fit_siso_fresp.m``:
-
-    Function to fit a continuous SISO TF to
-    a frequency response data based on invfreqs.m
-
-    The non parametric
-    data H(jw) is used to estimate the parameters of a parametric model
-    H(s) = P(s)/Q(s), and the parameters of P(s) and Q(s) are estimated
-    from a LS problem:
-
-    Theta_opt = argmin Sum_i |Kw(jwi)-P(Theta,jwi)/Q(Theta,jwi)|^2
-
-    Use:
-    [Num,Den,Fresp_hat]=fit_siso_fresp(Omega,Fresp,Weight,ord_num,ord_den,method,iter)
-
-    inputs:
-    Omega -  vector of freqs rad/sec
-    Fresp -  complex freq response of the system to approximate
-    Weight-  vector of weightings for LS
-    ord_num- order of numerator
-    ord_den- order of denominator
-    iter   - number of iterations
-    method - =1 Levy (quasi linearization) Theta_opt = argmin Sum_i |Q(Theta,jwi)
-    Kw(jwi)-P(Theta,jwi)|^2
-             =2 iterative Levy with Den from previous iterations as previous weight
-             =3 NL LS based on Gauss-Newton
-
-    The method 2 is faster than 3 and gives the same results.
-    s
-    Original author: Tristan Perez
-    Date:   2007.8.4
-    _________________________________________________________________________
-
-    MSS HYDRO is a Matlab toolbox for guidance, navigation and control.
-    The toolbox is part of the Marine Systems Simulator (MSS).
-
     From ``FDI_TOOLBOX/fit_siso_fresp.m``:
 
-    Function to fit a continuous SISO TF to
-    a frequency response data.
+    FIT_SISO_FRESP Fit a real continuous-time transfer function P(s)/Q(s).
+    Omega is a vector of frequencies (rad/s) and Fresp contains H(j*Omega).
+    Weight contains nonnegative least-squares weights, or [] for unit weights.
+    ord_num and ord_den specify the orders of P and Q. Q is monic.
 
-    The functions is based on invfreqs.m of Matlab Signal Processing
-    Toolbox.
+    Method 1: Levy equation error, minimizing sum(Weight .* abs(P-H.*Q).^2).
+    Method 2: Iterative Levy, reweighting by 1/abs(Q_previous)^2.
+              As in the original routine, the first fit uses unit weights.
+    Method 3: Gauss-Newton output error with stable poles and backtracking.
+    iter is the number of fits for method 2 or maximum updates for method 3.
 
-    The non parametric
-    data H(jw) is used to estimate the parameters of a parametric model
-    H(s) = P(s)/Q(s), and the parameters of P(s) and Q(s) are estimated
-    from a LS problem:
+    Num and Den are row vectors in descending powers of s. Fresp_hat has
+    the shape of Omega. stable is true if all poles have negative real parts.
 
-    Theta_opt = argmin Sum_i |Kw(jwi)-P(Theta,jwi)/Q(Theta,jwi)|^2
-
-    Use:
-    [Num,Den,Fresp_hat]=fit_siso_fresp(Omega,Fresp,Weight,ord_num,ord_den,method,iter)
-
-    inputs:
-    Omega -  vector of freqs rad/sec
-    Fresp -  complex freq response of the system to approximate
-    Weight-  vector of weightings for LS
-    ord_num- order of numerator
-    ord_den- order of denominator
-    iter   - number of iterations
-    method - =1 Levy (quasi linearization) Theta_opt = argmin Sum_i |Q(Theta,jwi)
-    Kw(jwi)-P(Theta,jwi)|^2
-            =2 iterative Levy with Den from previous iterations as previous weight
-            =3 NL LS based on Gauss-Newton
-
-    The method 2 is faster than 3 and gives the same results.
-
-    Original author: Tristan Perez
-    Date:   2007.8.4
+    Original function by Tristan Perez, 2007-08-04.
+    2026-12-31: Implemented the three fits using MATLAB/Octave matrix operations.
     """
-    Omega = np.asarray(Omega, dtype=float).ravel()
-    if method == 1:
-        Num, Den = invfreqs(Fresp, Omega, ord_num, ord_den, Weight)
-    elif method == 2:
-        Weight = np.ones(Omega.size)
-        for _ in range(iter):
-            Num, Den = invfreqs(Fresp, Omega, ord_num, ord_den, Weight)
-            Weight = 1 / np.abs(np.polyval(Den, 1j * Omega)) ** 2
-    elif method == 3:
-        Num, Den = invfreqs(Fresp, Omega, ord_num, ord_den, Weight, iter)
-    else:
+    s = 1j * np.asarray(Omega, dtype=float).ravel()
+    H = np.asarray(Fresp, dtype=complex).ravel()
+    if s.size != H.size or not s.size:
+        raise ValueError("Omega and Fresp must have the same nonzero length")
+    if method not in (1, 2, 3):
         raise ValueError("method must be 1, 2 or 3")
-    Fresp_hat = np.polyval(Num, 1j * Omega) / np.polyval(Den, 1j * Omega)
+    Weight = np.asarray([] if Weight is None else Weight)
+    if not Weight.size or method == 2:
+        Weight = np.ones(s.size)
+    if (
+        Weight.size != s.size
+        or np.iscomplexobj(Weight)
+        or not np.all(np.isfinite(Weight) & (Weight >= 0))
+        or not np.any(Weight)
+    ):
+        raise ValueError(
+            "Weight must hold one nonnegative finite value per frequency, not all zero"
+        )
+    w = np.sqrt(Weight.ravel().astype(float))
+
+    # Each row is P(s) - H(s) Q(s), with the leading term of Q moved to the
+    # right-hand side
+    P = s[:, None] ** np.arange(ord_num, -1, -1)
+    Q = s[:, None] ** np.arange(ord_den - 1, -1, -1)
+    A = np.hstack((P, -H[:, None] * Q))
+    y = H * s**ord_den
+    n = ord_num + 1
+
+    def split(x: Array) -> tuple[Array, Array]:
+        return x[:n], np.concatenate(([1.0], x[n:]))
+
+    Num, Den = split(_real_ls(A, y, w))
+    if method == 2:
+        for _ in range(1, iter):
+            scale = np.abs(np.polyval(Den, s))
+            Num, Den = split(
+                _real_ls(A, y, 1 / np.maximum(scale, np.spacing(scale.max())))
+            )
+    elif method == 3:
+        Den, ok = _stable_den(Den)
+        if not ok:
+            raise ValueError("no stable initial fit: try a lower model order")
+        D = np.polyval(Den, s)
+        Num = _real_ls(P / D[:, None], H, w)
+        for _ in range(iter):
+            T = np.polyval(Num, s) / D
+            residual = H - T
+            cost = np.linalg.norm(w * residual)
+            # derivatives of P/Q with respect to numerator and denominator
+            J = np.hstack((P, -T[:, None] * Q)) / D[:, None]
+            step = _real_ls(J, residual, w)
+            trial = np.inf
+            for alpha in 2.0 ** -np.arange(13):
+                b = Num + alpha * step[:n]
+                a, ok = _stable_den(Den + np.concatenate(([0], alpha * step[n:])))
+                if not ok:
+                    trial = np.inf
+                    continue
+                d = np.polyval(a, s)
+                trial = np.linalg.norm(w * (H - np.polyval(b, s) / d))
+                if trial < cost:
+                    Num, Den, D = b, a, d
+                    break
+            if not trial < cost or cost - trial <= 1e-10 * cost:
+                break
+
+    Fresp_hat = (np.polyval(Num, s) / np.polyval(Den, s)).reshape(np.shape(Omega))
     stable = bool(np.all(np.roots(Den).real < 0))
     return Num, Den, Fresp_hat, stable
 

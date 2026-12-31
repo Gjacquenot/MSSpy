@@ -82,20 +82,55 @@ end
 record(outdir, 'check_case', 5, ...
        {{'supply.mat'}, {'otter_80kg.mat'}, {'blueROV2.mat'}, {'LAUV_marie.mat'}});
 
-% transfer function fits of a noisy-free third-order system and a damping curve
+% transfer function fits of a noisy-free third-order system, a damping curve and
+% an unstable system, whose poles the Gauss-Newton fit mirrors
+addpath(fullfile(mss, 'FDI_TOOLBOX'));
 w = (0.1:0.1:6)';
 s = 1i * w;
 H = polyval([2 1], s) ./ polyval([1 2 3 1], s) + 0.01 * cos(3 * w);
-function [b, a] = invfreqs_case(varargin)
-  [b, a] = invfreqs(varargin{:});
-end
-function [Num, Den, re, im, stable] = fit_case(varargin)
-  [Num, Den, Fresp_hat, stable] = fit_siso_fresp(varargin{:});
+U = 1 ./ polyval([1 -0.4 2], s);
+function [Num, Den, re, im, stable] = fit_case(w, H_re, H_im, varargin)
+  [Num, Den, Fresp_hat, stable] = fit_siso_fresp(w, H_re + 1i * H_im, varargin{:});
   re = real(Fresp_hat); im = imag(Fresp_hat);
 end
 record(outdir, 'fit_case', 5, ...
-       {{w, H, ones(size(w)), 1, 3, 1, 0}, {w, H, ones(size(w)), 1, 3, 2, 5}, ...
-        {w, H, ones(size(w)), 2, 3, 3, 20}, {w, H, 1 ./ (1 + w), 2, 3, 1, 0}});
+       {{w, real(H), imag(H), ones(size(w)), 1, 3, 1, 0}, ...
+        {w, real(H), imag(H), [], 1, 3, 2, 5}, ...
+        {w, real(H), imag(H), ones(size(w)), 2, 3, 3, 20}, ...
+        {w, real(H), imag(H), 1 ./ (1 + w), 2, 3, 1, 0}, ...
+        {w, real(U), imag(U), ones(size(w)), 0, 2, 3, 20}});
+
+% gdf_waterline on panels that cross the waterline in every way, and on the
+% tanker, of which every 25th panel is recorded
+function [panels, count] = waterline_case(quads, draft, every)
+  file = [tempname() '.gdf'];
+  if ischar(quads)
+    copyfile(quads, file);
+  else
+    fid = fopen(file, 'w');
+    fprintf(fid, 'Test hull\n1.0 9.80665\n0 1\n%d\n', size(quads, 1));
+    fprintf(fid, [repmat(' %.17g', 1, 12) '\n'], quads.');
+    fclose(fid);
+  end
+  gdf_waterline(file, draft, false);
+  fid = fopen([file(1:end-4) 'new.gdf']);
+  for i = 1:4, header = fgetl(fid); end
+  panels = reshape(fscanf(fid, '%f'), 12, []).';
+  fclose(fid);
+  count = size(panels, 1);
+  panels = panels(1:every:end, :);
+end
+% with a draft of 5 m and a lowest vertex at z = -5, z is left as it is
+quads = [0 4 -5,  10 4 -5,  10 4 0,   0 4 0;    % wholly below
+         0 4 -5,  10 4 -5,  10 4 5,   0 4 5;    % two vertices below
+         0 4 -5,  10 4 5,   5 4 8,    0 4 5;    % one: a triangle
+         0 4 -5,  10 4 -5,  10 4 5,   0 4 -1;   % three: five corners
+         0 4 -5,  10 4 0,   10 4 5,   0 4 5;    % a vertex on the waterline
+         0 4 -3,  10 4 3,   5 4 -1,   5 4 -1;   % a triangle, crossing
+         0 4 0,   10 4 0,   10 4 5,   0 4 5;    % an edge on the waterline
+         0 4 1,   10 4 1,   10 4 6,   0 4 6];   % wholly above
+tanker = fullfile(mss, 'HYDRO', 'vessels_wamit', 'tanker_wamitData', 'tanker.gdf');
+record(outdir, 'waterline_case', 2, {{quads, 5, 1}, {quads, 3, 1}, {tanker, 7, 25}});
 
 t = (0:0.5:10)';
 B = exp(-w) .* w.^2;

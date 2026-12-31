@@ -310,7 +310,7 @@ def _wave_and_sawtooth(
     t = time_vector(T_final, h)
     white_noise = rng.standard_normal(t.size)
     omega_0, lam, K_wave = 1.0, 0.1, 1
-    # Tustin's method. Upstream spells it 'tutsin', which c2d does not accept.
+    # Tustin's method
     num, den, _ = cont2discrete(
         ([K_wave, 0], [1, 2 * omega_0 * lam, omega_0**2]), h, method="bilinear"
     )

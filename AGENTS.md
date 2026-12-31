@@ -147,12 +147,10 @@ Update it in the same change as the code.
 
 ## Licenses
 
-The package is under the MIT license, like MSS. Two questions are open, to be
+The package is under the MIT license, like MSS. One question is open, to be
 settled before the package is published:
-
-- `msspy.craft.ship_data.forceRAO_navalvessel` and its data come from a file
-  under the GPL, version 3 or later.
-- `msspy.hydro.identification.invfreqs` is a port of a MathWorks function.
+`msspy.craft.ship_data.forceRAO_navalvessel` and its data come from a file under
+the GPL, version 3 or later.
 
 Do not add code under other licenses, or translate code of MATLAB toolboxes.
 

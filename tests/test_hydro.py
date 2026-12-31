@@ -147,21 +147,56 @@ def test_checkHydroVessel_reports_problems(
 
 def test_fit_siso_fresp_matches_octave() -> None:
     for case in load("fit_case"):
-        Omega, H, *rest = case["args"]
-        # complex responses are recorded as their real parts only
-        s = 1j * np.asarray(Omega)
-        H = np.polyval([2, 1], s) / np.polyval([1, 2, 3, 1], s) + 0.01 * np.cos(
-            3 * np.asarray(Omega)
-        )
+        Omega, real, imag, *rest = case["args"]
+        H = np.array(real) + 1j * np.array(imag)
         Num, Den, Fresp_hat, stable = identification.fit_siso_fresp(Omega, H, *rest)
         assert_outputs((Num, Den, Fresp_hat.real, Fresp_hat.imag, stable), case["out"])
 
 
-def test_fit_siso_fresp_method() -> None:
-    with pytest.raises(ValueError, match="method"):
-        identification.fit_siso_fresp([1, 2], [1, 1], [1, 1], 0, 1, 4)
-    with pytest.raises(ValueError, match="same length"):
-        identification.invfreqs([1], [1, 2], 0, 1)
+def test_fit_siso_fresp_keeps_the_shape_of_the_frequencies() -> None:
+    w = np.linspace(0.1, 3, 8).reshape(2, 4)
+    H = 1 / (1j * w.ravel() + 1)
+    Num, Den, Fresp_hat, stable = identification.fit_siso_fresp(w, H, None, 0, 1, 1)
+    np.testing.assert_allclose(np.r_[Num, Den], [1, 1, 1])
+    assert Fresp_hat.shape == w.shape and stable
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        (([1, 2], [1, 1], [1, 1], 0, 1, 4), "method"),
+        (([1, 2], [1], None, 0, 1, 1), "same nonzero length"),
+        (([], [], None, 0, 1, 1), "same nonzero length"),
+        (([1, 2], [1, 1], [1], 0, 1, 1), "Weight"),
+        (([1, 2], [1, 1], [1, -1], 0, 1, 1), "Weight"),
+        (([1, 2], [1, 1], [0, 0], 0, 1, 1), "Weight"),
+        (([1, 2], [1, 1], [1, np.inf], 0, 1, 1), "Weight"),
+    ],
+)
+def test_fit_siso_fresp_checks_its_arguments(arguments: tuple, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        identification.fit_siso_fresp(*arguments)
+
+
+def test_fit_siso_fresp_needs_stable_poles(monkeypatch: pytest.MonkeyPatch) -> None:
+    w = np.linspace(0.1, 3, 8)
+    H = 1 / (1j * w + 1)
+    stable_den = identification._stable_den
+    calls = []
+
+    def first_only(a: np.ndarray) -> tuple:
+        calls.append(a)
+        return a, len(calls) == 1 and stable_den(a)[1]
+
+    # no step is accepted, so the initial fit is kept
+    monkeypatch.setattr(identification, "_stable_den", first_only)
+    Num, Den, _, stable = identification.fit_siso_fresp(w, H, None, 0, 1, 3)
+    np.testing.assert_allclose(np.r_[Num, Den], [1, 1, 1])
+    assert stable and len(calls) == 14  # the initial fit and 13 step lengths
+
+    monkeypatch.setattr(identification, "_stable_den", lambda a: (a, False))
+    with pytest.raises(ValueError, match="lower model order"):
+        identification.fit_siso_fresp(w, H, None, 0, 1, 3)
 
 
 @pytest.mark.parametrize("name", ["retardation", "imp2svd", "abc_case"])
