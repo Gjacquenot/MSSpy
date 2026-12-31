@@ -31,6 +31,8 @@ dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.7"]
+# A new major release of Sphinx can add warnings, so upgrade it on purpose.
+docs = ["sphinx>=8,<10", "furo>=2024.8.6", "myst-parser>=4"]
 test = ["pytest>=8", "pytest-cov>=6", "matplotlib>=3.7"]
 # Minor releases of ruff can add rules, so upgrade it on purpose.
 lint = ["ruff>=0.17,<0.18"]
@@ -66,7 +68,7 @@ packages = ["msspy"]
 
 # Keep the upstream submodule out of the source distribution.
 [tool.hatch.build.targets.sdist]
-include = ["/msspy", "/tests", "/tools", "/porting.toml", "/README.md", "/LICENSE"]
+include = ["/msspy", "/tests", "/tools", "/docs", "/porting.toml", "/README.md", "/LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
