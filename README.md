@@ -16,6 +16,7 @@ and the `msspy` package found there does not contain it: install from source.
 ## Table of Contents
 
 - [What the repository contains](#what-the-repository-contains)
+  - [Related software](#related-software)
 - [Getting started](#getting-started)
   - [Try it online](#try-it-online)
   - [Install](#install)
@@ -60,6 +61,14 @@ topic, with their imports, as the
 The theory behind the models and algorithms is in Fossen's
 [Handbook of Marine Craft Hydrodynamics and Motion Control](https://wiley.fossen.biz/)
 and the [MSS references](https://github.com/cybergalactic/MSS/blob/master/DOCS/REFERENCES.md).
+
+### Related software
+
+| Repository | Purpose |
+|---|---|
+| [**MSS**](https://github.com/cybergalactic/MSS) | Marine Systems Simulator for MATLAB and GNU Octave, which MSSpy ports |
+| [**MSSpy**](https://github.com/Gjacquenot/MSSpy) | Python port of MSS by G. Jacquenot (2027), this repository |
+| [**MSS-Capytaine**](https://github.com/cybergalactic/MSS-Capytaine) | Open-source Python add-on for computing hydrodynamic data for MSS; MSSpy loads the vessel files it writes |
 
 ## Getting started
 
@@ -732,7 +741,7 @@ PyPI does not let a version be uploaded again, so check the artifact first.
 
 ## Status of the port
 
-284 of the 299 `.m` files of MSS are ported, at upstream commit `07ff961`. These
+284 of the 299 `.m` files of MSS are ported, at upstream commit `afbf14a`. These
 15 are not:
 
 - `GNC`: `controlMethod` (a dialog), `isoctave` and the 6 files of `obsolete`
