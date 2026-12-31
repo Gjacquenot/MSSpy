@@ -77,7 +77,8 @@ Optional system packages:
 Before a change is done, `ruff check`, `ruff format --check` and `pytest` pass.
 CI runs them on Linux with Python 3.11 and 3.13 and fails below 90% coverage.
 Its `golden` job records the reference data again with Octave and tests against
-it.
+it. The `coverage` workflow replaces the `badges` branch with the value of the
+README badge: do not commit to that branch.
 
 ## Code conventions
 

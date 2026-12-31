@@ -1,5 +1,7 @@
 # MSSpy: Marine Systems Simulator in Python
 
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FGjacquenot%2FMSSpy%2Fbadges%2Fcoverage.json)](https://github.com/Gjacquenot/MSSpy/actions/workflows/coverage.yml)
+
 `msspy` is a Python library to **create and simulate the dynamic behavior of
 marine systems**: ships, offshore vessels, underwater vehicles, surface craft,
 an unmanned aircraft and a snake robot, with their guidance, navigation and
@@ -651,7 +653,9 @@ pytest
 ### Code quality
 
 `pytest` prints a coverage report with the lines that no test runs. CI fails
-below 90% coverage.
+below 90% coverage. The badge at the top of this page shows the coverage of
+`main`, which the [`coverage`](.github/workflows/coverage.yml) workflow writes to
+the `badges` branch.
 
 ```bash
 ruff check --fix
