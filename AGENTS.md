@@ -31,6 +31,7 @@ difference is written under "Differences from MATLAB" in the README.
 | `tests/golden/` | Octave scripts and the reference data that they record |
 | `tests/toolbox/` | Reference data that needs a MATLAB toolbox; CI does not run its script |
 | `tools/upstream_status.py` | Lists the upstream changes that affect the port |
+| `tools/check_install.py` | Checks an installed wheel; the `package` workflow runs it |
 
 ## Set up
 
@@ -69,6 +70,7 @@ Optional system packages:
 | Record the reference data | `octave-cli tests/golden/generate.m` |
 | Compare with upstream | `python tools/upstream_status.py` |
 | Try a program | `msspy SIMremus100 --no-display --basename out/remus` |
+| Build the wheel | `python -m build`; see "Release a version" in the README |
 
 Before a change is done, `ruff check`, `ruff format --check` and `pytest` pass.
 CI runs them on Linux with Python 3.11 and 3.13 and fails below 90% coverage.

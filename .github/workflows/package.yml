@@ -1,0 +1,91 @@
+name: package
+
+# Builds the wheel and the source archive, and checks the installed wheel.
+# A published GitHub release also uploads them to PyPI.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Check that the release tag is the package version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python -c 'import runpy; print(runpy.run_path("msspy/__init__.py")["__version__"])')
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::the tag is $TAG, but the version of msspy is $version"
+            exit 1
+          fi
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  wheel:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python-version: "3.11"}
+          - {os: ubuntu-latest, python-version: "3.13"}
+          - {os: windows-latest, python-version: "3.13"}
+          - {os: macos-latest, python-version: "3.13"}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - name: Check the wheel with its dependencies only
+        run: |
+          pip install dist/*.whl
+          python tools/check_install.py
+      - name: Check its figures, with Matplotlib
+        run: |
+          pip install matplotlib
+          python tools/check_install.py
+
+  tests:
+    if: github.event_name == 'release'
+    uses: ./.github/workflows/tests.yml
+
+  publish:
+    if: github.event_name == 'release'
+    needs: [wheel, tests]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+    permissions:
+      id-token: write  # PyPI trusted publishing: no token is stored
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
