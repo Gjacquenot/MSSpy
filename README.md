@@ -40,6 +40,7 @@ and the `msspy` package found there does not contain it: install from source.
   - [Porting a function](#porting-a-function)
   - [Following upstream](#following-upstream)
 - [Status of the port](#status-of-the-port)
+- [How to cite](#how-to-cite)
 - [License](#license)
 
 ## What the repository contains
@@ -693,15 +694,33 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 The one Python script of MSS, `mssExamples/python/exOptimalTrajectoryCasadi.py`,
 is not part of this package either.
 
+## How to cite
+
+If you use MSSpy in scientific publications, please cite both the original Marine
+Systems Simulator (MSS) by Fossen (2026) and its Python port, MSSpy, by
+Jacquenot (2027).
+
+```bibtex
+@software{Fossen2026_MSS,
+  author = {Fossen, Thor I.},
+  title  = {Marine Systems Simulator ({MSS})},
+  year   = {2026},
+  url    = "https://github.com/cybergalactic/MSS"
+}
+
+@software{Jacquenot2027_MSSpy,
+  author = {Jacquenot, Guillaume},
+  title  = {{MSSpy}: Python Port of the Marine Systems Simulator ({MSS})},
+  year   = {2027},
+  url    = "https://github.com/Gjacquenot/MSSpy"
+}
+```
+
+If you use [`msspy.fdi`](msspy/fdi), the port of the FDI toolbox, also cite:
+
+> Perez, T. and T. I. Fossen (2009). A Matlab Tool for Parametric Identification of Radiation-Force Models of Ships and Offshore Structures. *Modeling, Identification and Control*, 30(1), 1-15. https://doi.org/10.4173/mic.2009.1.1
+
 ## License
 
 MIT, see [LICENSE](LICENSE). As with MSS, use it at your own risk: it comes
 without warranty, and you are responsible for validating its results.
-
-Please cite MSS when using this port:
-
-> Fossen, Thor I. (2026). *Marine Systems Simulator (MSS)* [Computer software]. GitHub. https://github.com/cybergalactic/MSS
-
-If you use `msspy.fdi`, the port of the FDI toolbox, also cite:
-
-> Perez, T. and T. I. Fossen (2009). A Matlab Tool for Parametric Identification of Radiation-Force Models of Ships and Offshore Structures. *Modeling, Identification and Control*, 30(1), 1-15. https://doi.org/10.4173/mic.2009.1.1
