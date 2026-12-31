@@ -1,0 +1,53 @@
+name: coverage
+
+# Writes the test coverage of main to coverage.json on the badges branch, which
+# the badge of the README shows through shields.io. A separate workflow, since it
+# needs to write to the repository.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coverage
+  cancel-in-progress: true
+
+jobs:
+  badge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[test]"
+      # a virtual screen, for the tests of the setup window
+      - run: sudo apt-get update && sudo apt-get install -y xvfb
+      - run: xvfb-run -a pytest
+      # The branch holds this one file, in one commit that is replaced each time
+      - name: Publish the value on the badges branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          total=$(coverage report --format=total)
+          if [ "$total" -ge 90 ]; then color=brightgreen
+          elif [ "$total" -ge 75 ]; then color=yellow
+          else color=red
+          fi
+          branch=$(mktemp -d)
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' \
+            "$total" "$color" > "$branch/coverage.json"
+          git -C "$branch" init -q -b badges
+          git -C "$branch" add coverage.json
+          git -C "$branch" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm "Coverage of $GITHUB_SHA"
+          git -C "$branch" push -q --force \
+            "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" badges
