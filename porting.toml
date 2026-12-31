@@ -1340,7 +1340,7 @@ blob = "957f84737c739ae267ce41488e75869a62586974"
 [[port]]
 source = "CRAFT/SHIP/models/navalVesselRAOs/forceRAO_navalvessel.m"
 target = "msspy/craft/ship_data.py"
-blob = "ca54bb2b0614698ed935aeed2f546b2cfe3ef879"
+blob = "86b575bf985478446a7068f2a3ff66274c64013c"
 
 [[port]]
 source = "CRAFT/SHIP/models/navalVesselRAOs/forceRAO_navalvessel.mat"
