@@ -227,72 +227,66 @@ def gdf_edit(filename: str | Path, eps_z: float = 0.05, eps_dist: float = 0.1) -
     }
 
 
-def _distinct(polygon: list) -> list:
-    """The polygon without repeated consecutive vertices."""
-    return [
-        p
-        for i, p in enumerate(polygon)
-        if not np.allclose(p, polygon[i - 1], atol=1e-9)
-    ]
+def _clip_panel(quad: Array) -> list[Array]:
+    """The part of a panel (4, 3) with z <= 0, as one or two panels."""
+    _, first = np.unique(quad, axis=0, return_index=True)
+    vertices = quad[np.sort(first)]  # a triangle repeats a vertex
+    polygon = []
+    a = vertices[-1]
+    for b in vertices:
+        if a[2] * b[2] < 0:  # only strict crossings, so no vertex comes twice
+            xy = (a[2] * b[:2] - b[2] * a[:2]) / (a[2] - b[2])
+            polygon.append(np.array([*xy, 0.0]))
+        if b[2] <= 0:
+            polygon.append(b)
+        a = b
+    if len(polygon) in (3, 4):
+        return [np.array([*polygon, polygon[-1]][:4])]
+    if len(polygon) == 5:  # split along an internal diagonal
+        return [
+            np.array(polygon[:4]),
+            np.array([polygon[0], polygon[3], polygon[4], polygon[4]]),
+        ]
+    raise ValueError("Expected a convex triangular or quadrilateral panel")
 
 
-def _below_waterline(polygon: list) -> list:
-    """Clip a polygon to z <= 0, keeping the order of its vertices."""
-    clipped = []
-    for i, end in enumerate(polygon):
-        start = polygon[i - 1]
-        if (start[2] <= 0) != (end[2] <= 0):
-            fraction = start[2] / (start[2] - end[2])
-            clipped.append(start + fraction * (end - start))
-        if end[2] <= 0:
-            clipped.append(end)
-    return clipped
-
-
-def gdf_waterline(filename: str | Path, draft: float) -> dict:
-    """Remove the panels above the draft ``draft``, into ``<name>new.gdf``.
+def gdf_waterline(filename: str | Path, draft: float = 7.0) -> dict:
+    """Clip the panels at the draft ``draft`` (m), into ``<name>new.gdf``.
 
     The z axis is moved so that the waterline, ``draft`` above the lowest
-    vertex, is z = 0. Panels across it are clipped. The numbering of the
-    vertices is not checked. Return ``filename``, ``original`` (with the new z),
-    ``panels``, ``ISY`` and ``draft``.
-
-    The MATLAB script clips with functions that MSS does not include, and drops
-    a vertex of a clipped panel that has five. Here such a panel is split in two.
+    vertex, is z = 0. Panels above it are removed, and those across it are
+    clipped: one with five corners is split in two. The panels must be convex
+    and numbered counterclockwise as seen from the fluid, which is not checked.
+    Return ``filename``, ``original`` (the panels read), ``panels``, ``ISX``,
+    ``ISY`` and ``draft``.
 
     MATLAB documentation
     --------------------
     From ``HYDRO/utils/gdf/gdf_waterline.m``:
 
-    GDF_WATERLINE script for generation of a new Wamit low-order GDF file
-    where points above the waterline are removed.
+    GDF_WATERLINE Clip low-order WAMIT panels at a specified draft (m).
+      gdf_waterline uses the MSS tanker at 7 m draft and writes tankernew.gdf
+      in the current folder. An existing local tanker.gdf takes precedence.
+      panels = gdf_waterline('ship.gdf',5,false) writes shipnew.gdf without
+      plotting. Each output row contains four consecutive (x,y,z) vertices.
+      The baseline is the lowest vertex. Input panels must be convex and
+      ordered counterclockwise as viewed from the fluid.
 
     Original author: Thor I. Fossen
-    _________________________________________________________________________
-
-    MSS HYDRO is a Matlab toolbox for guidance, navigation and control.
-    The toolbox is part of the Marine Systems Simulator (MSS).
+    2026-12-31: Read and clip panels without external geometry functions.
     """
+    if not (np.ndim(draft) == 0 and np.isfinite(draft) and draft > 0):
+        raise ValueError("draft must be a finite positive number")
     data = read_gdf(filename)
-    original = data["panels"].reshape(-1, 4, 3).copy()
-    original[:, :, 2] -= original[:, :, 2].min() + draft
+    shifted = data["panels"].reshape(-1, 4, 3).copy()
+    shifted[:, :, 2] -= shifted[:, :, 2].min() + draft
 
     new = []
-    for quad in original:
-        below = int(np.sum(quad[:, 2] < 0))
-        if below == 4:
-            new.append(quad)
-        elif below:
-            polygon = _distinct(_below_waterline(_distinct(list(quad))))
-            if len(polygon) == 3:
-                new.append([*polygon, polygon[-1]])
-            elif len(polygon) == 4:
-                new.append(polygon)
-            elif len(polygon) == 5:
-                new.append(polygon[:4])
-                new.append([polygon[0], polygon[3], polygon[4], polygon[4]])
-    if not new:
-        raise ValueError(f"No panel is below the draft {draft:g} m")
+    for quad in shifted:
+        z = quad[:, 2]
+        if np.all(z >= 0):
+            continue
+        new += [quad] if np.all(z <= 0) else _clip_panel(quad)
     panels = np.array(new).reshape(-1, 12)
 
     target = Path(f"{_stem(filename)}new.gdf")
@@ -302,11 +296,12 @@ def gdf_waterline(filename: str | Path, draft: float) -> dict:
         data["header"][2],
         f"{len(panels)}",
     ]
-    _write_gdf(target, header, panels, " %6.3f" * 12, 12)
+    _write_gdf(target, header, panels, " %.17g" * 12, 12)
     return {
         "filename": target,
-        "original": original.reshape(-1, 12),
+        "original": data["panels"],
         "panels": panels,
+        "ISX": data["ISX"],
         "ISY": data["ISY"],
         "draft": draft,
     }
@@ -671,6 +666,8 @@ def plotGdf_waterline(
             (1, "original", "b", "Original hull"),
             (2, "panels", "g", f"Below the draft of {data['draft']:g} m"),
         ):
-            shown = {"panels": data[key], "ISY": data["ISY"]}
-            _wamitgdf(new, shown, title, color, number, 0, 0)
+            quads = _quads(data[key], data["ISY"] == 1)
+            if data["ISX"] == 1:
+                quads = np.concatenate((quads, quads * [-1, 1, 1]))
+            _surface(new, number, quads, color, title)
     return new.figures

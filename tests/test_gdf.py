@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from golden_utils import assert_matches, load
 
 from msspy.hydro.gdf import (
     gdf2body,
@@ -125,27 +126,21 @@ def test_gdf_edit_closes_the_waterline(tmp_path: Path) -> None:
     assert set(plotGdf_edit(out, display=False)) == {1, 2, 3, 4}
 
 
-@pytest.mark.parametrize(
-    ("panel", "panels_left"),
-    [
-        (wall(-5, 0), 1),  # wholly below
-        (wall(-5, 5), 1),  # two vertices below: a quadrilateral
-        ([[0, 4, -5], [10, 4, 5], [5, 4, 8], [0, 4, 5]], 1),  # one: a triangle
-        ([[0, 4, -5], [10, 4, -5], [10, 4, 5], [0, 4, -1]], 2),  # three: 5 corners
-    ],
-)
-def test_gdf_waterline_clips_the_panels(
-    tmp_path: Path, panel: list, panels_left: int
-) -> None:
-    # the lowest vertex and a draft of 5 m leave z as it is
-    write(tmp_path / "hull.gdf", [panel, wall(1, 6)])
-    out = gdf_waterline(tmp_path / "hull", draft=5)
-    assert len(out["panels"]) == panels_left
-    assert out["panels"][:, 2::3].max() <= 0
-    _, normal = area_and_normal(np.array(panel, dtype=float))
-    for new in out["panels"]:
-        assert area_and_normal(new)[1] == pytest.approx(normal)  # same orientation
-    assert read_gdf(out["filename"])["panels"].shape == (panels_left, 12)
+def test_gdf_waterline_matches_octave(tmp_path: Path) -> None:
+    for case in load("waterline_case"):
+        quads, draft, every = case["args"]
+        if isinstance(quads, str):
+            if not (TANKER / "tanker.gdf").exists():
+                continue  # submodule not checked out
+            (tmp_path / "hull.gdf").write_bytes((TANKER / "tanker.gdf").read_bytes())
+        else:
+            write(tmp_path / "hull.gdf", quads)
+        out = gdf_waterline(tmp_path / "hull", draft)
+        panels, count = case["out"]
+        assert len(out["panels"]) == count
+        assert_matches(out["panels"][::every], np.reshape(panels, (-1, 12)))
+        written = read_gdf(out["filename"])["panels"]
+        np.testing.assert_array_equal(written, out["panels"])
 
 
 def test_gdf_waterline_keeps_the_area_below_water(tmp_path: Path) -> None:
@@ -159,10 +154,26 @@ def test_gdf_waterline_keeps_the_area_below_water(tmp_path: Path) -> None:
     assert set(plotGdf_waterline(out, display=False)) == {1, 2}
 
 
-def test_gdf_waterline_needs_something_below_water(tmp_path: Path) -> None:
+@pytest.mark.parametrize("draft", [0, -1, np.inf, [1, 2]])
+def test_gdf_waterline_needs_a_positive_draft(tmp_path: Path, draft: object) -> None:
     write(tmp_path / "hull.gdf", [wall(0, 2)])
-    with pytest.raises(ValueError, match="No panel is below"):
-        gdf_waterline(tmp_path / "hull", draft=0)
+    with pytest.raises(ValueError, match="draft"):
+        gdf_waterline(tmp_path / "hull", draft)
+
+
+def test_gdf_waterline_needs_convex_panels(tmp_path: Path) -> None:
+    zigzag = [[0, 4, -5], [10, 4, 5], [20, 4, -5], [30, 4, 5]]
+    write(tmp_path / "hull.gdf", [zigzag])
+    with pytest.raises(ValueError, match="convex"):
+        gdf_waterline(tmp_path / "hull", draft=5)
+
+
+def test_plotGdf_waterline_mirrors_in_x_and_y(tmp_path: Path) -> None:
+    text = write(tmp_path / "hull.gdf", [wall(-3, 2)]).read_text()
+    (tmp_path / "hull.gdf").write_text(text.replace("0 1  ISX", "1 1  ISX"))
+    out = gdf_waterline(tmp_path / "hull", draft=2)
+    drawn = plotGdf_waterline(out, display=False)
+    assert [len(f.axes[0].collections[0]._faces) for f in drawn.values()] == [4, 4]
 
 
 @needs_tanker

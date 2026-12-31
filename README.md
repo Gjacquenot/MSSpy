@@ -575,12 +575,10 @@ measurements before you rely on it.
   any `config.json`, also outside the MSS-Capytaine folders.
 - `gdf2body`, `gdf_edit` and `gdf_waterline` take as arguments what MATLAB
   prompts for or sets in the script, and draw nothing: `plotGdf2body`,
-  `plotGdf_edit` and `plotGdf_waterline` do. `gdf_waterline` cannot run in MSS
-  as published; here it clips the panels at the waterline.
+  `plotGdf_edit` and `plotGdf_waterline` do. `gdf_waterline` needs a file name:
+  the tanker, which MATLAB takes by default, is not part of the package.
 - `SIMosv` allocates thrust with SciPy's SLSQP instead of `fmincon`, and
   `SIMskywalkerX8` trims with least squares instead of `fminsearch`.
-- `exINSwaveFilter` and `exWaveFreqObserver` discretize the wave filter with
-  Tustin's method. MATLAB writes `'tutsin'` there, which `c2d` should reject.
 - `retardation2ss` needs no toolbox: the two functions of the Robust Control
   Toolbox that it calls are written from the published methods. Its transfer
   function has been compared with those of an old release of the toolbox
@@ -603,7 +601,7 @@ measurements before you rely on it.
   model order that MATLAB asks for are keyword arguments; by default all data
   and the automatic order are used. `vessel2ss` returns the model and saves no
   file. Fits of high order are ill-conditioned: check the response, not the
-  coefficients.
+  coefficients. With method 3, such a fit can also end elsewhere than in Octave.
 
 ## Development
 
@@ -683,11 +681,10 @@ A weekly GitHub Actions job (`upstream`) compares `porting.toml` with upstream
 
 ## Status of the port
 
-287 of the 303 `.m` files of MSS are ported, at upstream commit `bd7c314`. These
-16 are not:
+284 of the 299 `.m` files of MSS are ported, at upstream commit `30c6959`. These
+15 are not:
 
 - `GNC`: `controlMethod` (a dialog), `isoctave` and the 6 files of `obsolete`
-- `HYDRO`: `mss_interp2` (use SciPy)
 - `CRAFT`: `shipsOrient` (a plotting fragment)
 - `mssExamples`: `displayMfileHeader`
 - the two `Contents.m`, `mssCraft`, `mssHelp` and `mssPath`, which list files and

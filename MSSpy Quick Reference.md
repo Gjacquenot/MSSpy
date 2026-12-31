@@ -610,7 +610,6 @@ figures = plotBv(vessel, basename="out/supply")
 from msspy.hydro.identification import (
     ABCtransform,  # complete hydrodynamic matrices in MSS axes
     imp2svd,  # singular values of the Hankel matrix of an impulse response
-    invfreqs,  # fit a transfer function to a frequency response
     retardation,  # radiation retardation function from damping data
     retardation2ss,  # state-space model of a retardation function
 )
