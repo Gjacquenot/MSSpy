@@ -8,6 +8,11 @@ marine systems**: ships, offshore vessels, underwater vehicles, surface craft,
 an unmanned aircraft and a snake robot, with their guidance, navigation and
 control. It comes with ready-made simulations, examples and demos.
 
+![A REMUS 100 AUV follows four waypoints in an ocean current](https://msspy.readthedocs.io/en/latest/_images/mission.gif)
+
+The REMUS 100 AUV follows four waypoints in an ocean current. This is the script
+of [Write a mission for a vehicle](#write-a-mission-for-a-vehicle), replayed.
+
 It is an **unofficial** port of the
 [Marine Systems Simulator (MSS)](https://github.com/cybergalactic/MSS), a
 MATLAB/Octave library by Thor I. Fossen. This project is not affiliated with or
@@ -17,10 +22,34 @@ The documentation, with the API of each module, is at
 <https://msspy.readthedocs.io>.
 
 `msspy` is both the distribution and the import name. This port is not on PyPI,
-and the `msspy` package found there does not contain it: install from source.
+and the `msspy` package found there does not contain it: install it from GitHub,
+as below.
+
+## Quick start
+
+With Python 3.11 or later, in a [virtual environment](#install):
+
+```bash
+pip install "msspy[plot] @ https://github.com/Gjacquenot/MSSpy/archive/main.tar.gz"
+```
+
+Then run the heading autopilot of a frigate, and draw its figure:
+
+```python
+from msspy.craft.ship_sim import SIMfrigate, plotSIMfrigate
+
+data = SIMfrigate()  # the simulation of SIMfrigate.m of MSS
+plotSIMfrigate(data)
+```
+
+![Yaw rate, yaw angle and rudder angle of the frigate](https://msspy.readthedocs.io/en/latest/_images/quickstart.png)
+
+`msspy SIMfrigate` does the same from the command line. To change the code of
+`msspy`, [install it from source](#install) instead.
 
 ## Table of Contents
 
+- [Quick start](#quick-start)
 - [What the repository contains](#what-the-repository-contains)
   - [Related software](#related-software)
 - [Getting started](#getting-started)
@@ -678,7 +707,9 @@ own code too. The library itself is not yet clean under `mypy`.
 
 [Sphinx](https://www.sphinx-doc.org) makes the guide from this README and the
 quick reference, and the API pages from the docstrings, so there is no page to
-edit by hand. A new section of the README goes in the list of pages of
+edit by hand. The two pictures at the top of this page are drawn during that
+build, by the code of [Quick start](#quick-start) and of
+[Write a mission for a vehicle](#write-a-mission-for-a-vehicle). A new section of the README goes in the list of pages of
 [`docs/conf.py`](docs/conf.py).
 
 ```bash
