@@ -593,6 +593,8 @@ track.legend()
 down.set(ylabel="Depth (m)")
 down.invert_yaxis()
 angle.set(xlabel="Time (s)", ylabel="Pitch (deg)")
+down.grid(True)
+angle.grid(True)
 plt.show()
 ```
 
@@ -693,6 +695,8 @@ track.set(xlabel="East (m)", ylabel="North (m)", aspect="equal")
 track.legend()
 roll.set(ylabel="Roll (deg)")
 pitch.set(xlabel="Time (s)", ylabel="Pitch (deg)")
+roll.grid(True)
+pitch.grid(True)
 plt.show()
 ```
 
