@@ -801,7 +801,7 @@ PyPI does not let a version be uploaded again, so check the artifact first.
 
 ## Status of the port
 
-284 of the 299 `.m` files of MSS are ported, at upstream commit `afbf14a`. These
+284 of the 299 `.m` files of MSS are ported, at upstream commit `cf36e67`. These
 15 are not:
 
 - `GNC`: `controlMethod` (a dialog), `isoctave` and the 6 files of `obsolete`
