@@ -10,8 +10,9 @@ control. It comes with ready-made simulations, examples and demos.
 
 ![A REMUS 100 AUV follows four waypoints in an ocean current](https://msspy.readthedocs.io/en/latest/_images/mission.gif)
 
-The REMUS 100 AUV follows four waypoints in an ocean current. This is the script
-of [Write a mission for a vehicle](#write-a-mission-for-a-vehicle), replayed.
+The REMUS 100 AUV follows four waypoints in an ocean current. This is the mission
+of [Write a mission for an underwater vehicle](#write-a-mission-for-an-underwater-vehicle)
+in calm water, replayed.
 
 It is an **unofficial** port of the
 [Marine Systems Simulator (MSS)](https://github.com/cybergalactic/MSS), a
@@ -67,8 +68,8 @@ plotSIMfrigate(data)
   - [Examples](#examples)
   - [Demos](#demos)
   - [Create your own scenario](#create-your-own-scenario)
-    - [Write a mission for a vehicle](#write-a-mission-for-a-vehicle)
-    - [Add waves to the mission](#add-waves-to-the-mission)
+    - [Write a mission for an underwater vehicle](#write-a-mission-for-an-underwater-vehicle)
+    - [Write a mission for a surface vehicle](#write-a-mission-for-a-surface-vehicle)
     - [Start from your own hull](#start-from-your-own-hull)
 - [Conventions](#conventions)
   - [Frames and vehicle pose](#frames-and-vehicle-pose)
@@ -493,17 +494,24 @@ To change only the settings of a ready-made simulation, use its
 write your own mission for a vehicle of the library, or start from your own
 hull.
 
-#### Write a mission for a vehicle
-
-A scenario is a loop. At each time step, guidance gives a reference, the
+A mission is a loop. At each time step, guidance gives a reference, the
 controller turns it into actuator commands, and the vehicle model, which returns
 the time derivative of its state, is integrated. Guidance laws and controllers
-that have a memory, such as `ALOSpsi`, are objects: create them once, before the
-loop.
+that have a memory, such as `ALOSpsi`, are objects: create them once for each
+run, before the loop. The two missions below run in calm water and in waves, and
+plot both. Waves act on a hull through its force RAOs (response amplitude
+operators): `waveForceRAO` gives the first-order loads, which oscillate, and
+`waveDriftRAO` the mean drift loads. Keep the `waves` that `waveForceRAO`
+returns, as it holds the phase of each wave component. The seeded `rng` gives the
+same sea on each run, and [Conventions](#conventions) gives the directions and
+signs.
 
-Here the REMUS 100 AUV follows four waypoints at 10 m depth in an ocean current,
-with gains chosen for this example. Save it as `scenario.py` and run
-`python scenario.py`:
+#### Write a mission for an underwater vehicle
+
+Here the REMUS 100 AUV follows four waypoints at 3 m depth in an ocean current,
+with gains chosen for this example, in calm water and in a sea of 1 m
+significant wave height. Save it as `underwater.py` and run
+`python underwater.py`:
 
 ```python
 import matplotlib.pyplot as plt
@@ -511,133 +519,190 @@ import numpy as np
 
 from msspy.craft.auv import remus100
 from msspy.gnc.guidance import ALOSpsi, Waypoints
-from msspy.library.kinematics import ssa
-from msspy.library.numerical_methods import rk4
-
-# 1. The mission and the environment
-waypoints = Waypoints(x=[0, 100, 100, 0], y=[0, 0, 100, 100])  # north, east (m)
-z_d = 10.0  # depth to hold (m)
-Vc, betaVc = 0.3, np.deg2rad(90)  # current: speed (m/s), heading it flows to (rad)
-h, T_final = 0.05, 160.0  # time step and duration (s)
-
-# 2. The initial state, and the objects that have a memory
-x = np.zeros(12)  # u v w p q r, north east down, roll pitch yaw
-x[0], x[8] = 1.0, z_d
-guidance = ALOSpsi()
-
-# 3. The loop: guidance, control, then the vehicle
-log = []
-for k in range(int(T_final / h)):
-    q, r, north, east, depth, theta, psi = x[[4, 5, 6, 7, 8, 10, 11]]
-    psi_ref, y_e, _, _ = guidance(north, east, 15, 0.002, h, 10, waypoints)
-    delta_r = -1.0 * ssa(psi - psi_ref) - 2.0 * r  # rudder for the heading
-    theta_d = 0.1 * (depth - z_d)  # pitch that brings the depth back
-    delta_s = 1.5 * ssa(theta - theta_d) + 2.0 * q  # stern plane for the pitch
-    delta_r, delta_s = np.clip([delta_r, delta_s], -np.deg2rad(20), np.deg2rad(20))
-    ui = [delta_r, delta_s, 1200]  # rudder, stern plane (rad), propeller (rpm)
-
-    log.append([k * h, north, east, depth, y_e])
-    x = rk4(lambda x: remus100(x, ui, Vc, betaVc)[0], h, x)
-
-# 4. The results
-t, north, east, depth, y_e = np.array(log).T
-figure, (track, down, error) = plt.subplots(3, figsize=(7, 10), layout="constrained")
-track.plot(east, north)
-track.plot(waypoints.y, waypoints.x, "ko--")
-track.set(xlabel="East (m)", ylabel="North (m)", aspect="equal")
-down.plot(t, depth)
-down.set(ylabel="Depth (m)")
-down.invert_yaxis()
-error.plot(t, y_e)
-error.set(xlabel="Time (s)", ylabel="Cross-track error (m)")
-plt.show()
-```
-
-To change the scenario, edit the waypoints, the current or the gains. Another
-vehicle has other inputs `ui`, which `help` describes, and its `*_sim.py` module
-shows how MSS controls it.
-[`SIMremus100`](msspy/craft/auv_sim.py) also adds wave loads to this vehicle.
-
-#### Add waves to the mission
-
-Waves act on a hull through its force RAOs (response amplitude operators). This
-continues the script above, in the same file: it runs the mission 3 m below the
-surface, in calm water and in a sea of 1 m significant wave height, and compares
-depth and pitch. Close the window of the first figure to go on.
-
-```python
 from msspy.hydro.vessels import loadVessel
-from msspy.library.kinematics import Hmtrx
+from msspy.library.kinematics import Hmtrx, ssa
+from msspy.library.numerical_methods import rk4
 from msspy.library.wave_response import (
     waveDriftRAO,
     waveForceRAO,
     waveInitialization,
 )
 
-# 5. The sea state, and the wave loads on this hull
+# 1. The mission and the current
+waypoints = Waypoints(x=[0, 100, 100, 0], y=[0, 0, 100, 100])  # north, east (m)
+z_d = 3.0  # depth to hold (m)
+Vc, betaVc = 0.3, np.deg2rad(90)  # current: speed (m/s), heading it flows to (rad)
+h, T_final = 0.05, 160.0  # time step and duration (s)
+
+# 2. The sea state, and the wave data of this hull
 sea = {"Hs": 1.0, "w0": 1.5, "spectrumType": "JONSWAP"}  # height (m), peak (rad/s)
 sea |= {"numFreqIntervals": 100, "spreadingFlag": True, "numDirections": 24}
 beta_wave = np.deg2rad(140)  # the waves travel towards this direction, from North
 vessel = loadVessel("remus100.mat")  # wave force RAOs, given at the CG
-_, waves = waveInitialization(vessel, sea, rng=np.random.default_rng(1))
+_, sea_waves = waveInitialization(vessel, sea, rng=np.random.default_rng(1))
 H = Hmtrx(vessel["r_bG"])  # lever arm from CO to CG
-z_d = 3.0  # waves fade with depth, so swim close to the surface (m)
 
 
-def remus_in_waves(x, ui, tau_wave):
+def model(x, ui, tau_wave):
     """The vehicle model, with the wave loads at CO added."""
     xdot, _, M = remus100(x, ui, Vc, betaVc)
     xdot[:6] += np.linalg.solve(M, tau_wave)
     return xdot
 
 
-def run(waves):
-    """The loop of above. With waves=None, the water is calm."""
-    guidance = ALOSpsi()
-    x = np.zeros(12)
+def run(waves=None):
+    """The loop: guidance, control, then the vehicle. No waves: calm water."""
+    x = np.zeros(12)  # u v w p q r, north east down, roll pitch yaw
     x[0], x[8] = 1.0, z_d
+    guidance = ALOSpsi()  # it has a memory: a new object for each run
     log = []
     for k in range(int(T_final / h)):
         u, v, q, r = x[[0, 1, 4, 5]]
         north, east, depth, theta, psi = x[[6, 7, 8, 10, 11]]
         psi_ref, _, _, _ = guidance(north, east, 15, 0.002, h, 10, waypoints)
-        delta_r = -1.0 * ssa(psi - psi_ref) - 2.0 * r
-        delta_s = 1.5 * ssa(theta - 0.1 * (depth - z_d)) + 2.0 * q
+        delta_r = -1.0 * ssa(psi - psi_ref) - 2.0 * r  # rudder for the heading
+        theta_d = 0.1 * (depth - z_d)  # pitch that brings the depth back
+        delta_s = 1.5 * ssa(theta - theta_d) + 2.0 * q  # stern plane for the pitch
         delta_r, delta_s = np.clip([delta_r, delta_s], -np.deg2rad(20), np.deg2rad(20))
+        ui = [delta_r, delta_s, 1200]  # rudder, stern plane (rad), propeller (rpm)
 
         tau_wave = np.zeros(6)
-        if waves is not None:  # U is the speed, which sets the encounter frequency
-            U = np.hypot(u, v)
+        if waves is not None:
+            U = np.hypot(u, v)  # the speed sets the encounter frequency
             tau1, _, waves = waveForceRAO(k * h, waves, U, psi, beta_wave, depth)
             tau2, waves = waveDriftRAO(waves, psi, beta_wave, depth)
             tau_wave = H.T @ (tau1 + tau2)  # from CG to CO
 
-        log.append([k * h, north, east, depth, np.rad2deg(theta)])
-        x = rk4(remus_in_waves, h, x, [delta_r, delta_s, 1200], tau_wave)
+        log.append([k * h, north, east, psi, depth, np.rad2deg(theta)])
+        x = rk4(model, h, x, ui, tau_wave)
     return np.array(log).T
 
 
-calm, rough = run(None), run(waves)
-figure, (down, pitch) = plt.subplots(2, figsize=(7, 6), layout="constrained")
-for (t, _, _, depth, theta), label in ((rough, "waves"), (calm, "calm water")):
-    down.plot(t, depth, label=label)
-    pitch.plot(t, theta, label=label)
+# 3. The results, in calm water and in waves
+calm, rough = run(), run(sea_waves)
+t, north, east, psi, depth, pitch = calm
+
+figure, (track, down, angle) = plt.subplots(3, figsize=(7, 10), layout="constrained")
+for (time, n, e, _, d, a), label in ((rough, "waves"), (calm, "calm water")):
+    track.plot(e, n, label=label)
+    down.plot(time, d)
+    angle.plot(time, a)
+track.plot(waypoints.y, waypoints.x, "ko--")
+track.set(xlabel="East (m)", ylabel="North (m)", aspect="equal")
+track.legend()
 down.set(ylabel="Depth (m)")
 down.invert_yaxis()
-down.legend()
+angle.set(xlabel="Time (s)", ylabel="Pitch (deg)")
+plt.show()
+```
+
+In these waves the depth stays within 0.3 m of its set value and the pitch
+swings between about −2° and 1°. Waves
+fade with depth, which is why `waveForceRAO` takes it: raise `z_d` to see their
+effect shrink.
+
+To change the scenario, edit the waypoints, the current, the sea state or the
+gains. Another vehicle has other inputs `ui`, which `help` describes, and its
+`*_sim.py` module shows how MSS controls it.
+[`SIMremus100`](msspy/craft/auv_sim.py) simulates a longer 3-D mission of this
+vehicle, with waves too.
+
+#### Write a mission for a surface vehicle
+
+Here the Otter USV, 2 m long, follows the same waypoints. Its two propellers give
+a surge force and a yaw moment. The sea has a significant wave height of 0.25 m,
+large for such a craft. Save it as `surface.py` and run `python surface.py`:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+from msspy.craft.usv import otter
+from msspy.gnc.guidance import ALOSpsi, Waypoints
+from msspy.hydro.vessels import loadVessel
+from msspy.library.kinematics import Hmtrx, ssa
+from msspy.library.numerical_methods import rk4
+from msspy.library.wave_response import (
+    waveDriftRAO,
+    waveForceRAO,
+    waveInitialization,
+)
+
+# 1. The mission and the current
+waypoints = Waypoints(x=[0, 100, 100, 0], y=[0, 0, 100, 100])  # north, east (m)
+Vc, betaVc = 0.3, np.deg2rad(90)  # current: speed (m/s), heading it flows to (rad)
+h, T_final = 0.05, 150.0  # time step and duration (s)
+
+# 2. The sea state, and the wave data of this hull
+sea = {"Hs": 0.25, "w0": 3.0, "spectrumType": "JONSWAP"}  # a 2 m craft: small waves
+sea |= {"numFreqIntervals": 100, "spreadingFlag": True, "numDirections": 24}
+beta_wave = np.deg2rad(140)  # the waves travel towards this direction, from North
+vessel = loadVessel("otter_80kg.mat")  # wave force RAOs, given at the CG
+_, sea_waves = waveInitialization(vessel, sea, rng=np.random.default_rng(1))
+H = Hmtrx(vessel["main"]["CG"])  # lever arm from CO to CG
+
+# 3. The vehicle: two propellers at the stern
+vehicle = otter()
+_, _, _, B_prop, n_min, n_max = vehicle()  # thrust matrix, shaft speed limits
+
+
+def model(x, n, tau_wave):
+    """The vehicle model, with the wave loads at CO added."""
+    xdot, _, M, *_ = vehicle(x, n, V_c=Vc, beta_c=betaVc)
+    xdot[:6] += np.linalg.solve(M, tau_wave)
+    return xdot
+
+
+def run(waves=None):
+    """The loop: guidance, control, then the vehicle. No waves: calm water."""
+    x = np.zeros(12)  # u v w p q r, north east down, roll pitch yaw
+    n = np.zeros(2)  # shaft speeds of the left and right propellers (rad/s)
+    guidance = ALOSpsi()  # it has a memory: a new object for each run
+    log = []
+    for k in range(int(T_final / h)):
+        u, v, r, north, east, roll, theta, psi = x[[0, 1, 5, 6, 7, 9, 10, 11]]
+        psi_ref, _, _, _ = guidance(north, east, 10, 0.002, h, 5, waypoints)
+        tau_X = 100.0  # constant surge force (N)
+        tau_N = -40.0 * ssa(psi - psi_ref) - 80.0 * r  # yaw moment (Nm)
+        squared = np.linalg.solve(B_prop, [tau_X, tau_N])  # n |n| of each one
+        n_c = np.clip(np.sign(squared) * np.sqrt(np.abs(squared)), n_min, n_max)
+
+        tau_wave = np.zeros(6)
+        if waves is not None:
+            U = np.hypot(u, v)  # the speed sets the encounter frequency
+            tau1, _, waves = waveForceRAO(k * h, waves, U, psi, beta_wave)
+            tau2, waves = waveDriftRAO(waves, psi, beta_wave)
+            tau_wave = H.T @ (tau1 + tau2)  # from CG to CO
+
+        log.append([k * h, north, east, psi, np.rad2deg(roll), np.rad2deg(theta)])
+        x = rk4(model, h, x, n, tau_wave)
+        n += h / 0.1 * (n_c - n)  # the propellers answer in 0.1 s
+    return np.array(log).T
+
+
+# 4. The results, in calm water and in waves
+calm, rough = run(), run(sea_waves)
+
+figure, (track, roll, pitch) = plt.subplots(3, figsize=(7, 10), layout="constrained")
+for (t, north, east, _, phi, theta), label in ((rough, "waves"), (calm, "calm water")):
+    track.plot(east, north, label=label)
+    roll.plot(t, phi)
+    pitch.plot(t, theta)
+track.plot(waypoints.y, waypoints.x, "ko--")
+track.set(xlabel="East (m)", ylabel="North (m)", aspect="equal")
+track.legend()
+roll.set(ylabel="Roll (deg)")
 pitch.set(xlabel="Time (s)", ylabel="Pitch (deg)")
 plt.show()
 ```
 
-`waveForceRAO` gives the first-order wave loads, which oscillate, and
-`waveDriftRAO` the mean drift loads. Both take the wave direction and the heading
-as in [Conventions](#conventions). Keep the `waves` that `waveForceRAO` returns:
-it holds the phase of each wave component. The seeded `rng` gives the same sea on
-each run.
-
-A surface vessel needs no `depth`. For the hydrodynamic vessels,
-[`SIMhydroVessel`](msspy/craft/hydrovessel_sim.py) applies these loads itself:
-set `Hs`, `w0` and `beta_wave` in `cfg["environment"]`, as in the next script.
+In these waves, roll and pitch reach 5° to 7° while the path hardly changes. A
+surface vehicle gives no `depth` to the wave functions.
+[`SIMotter`](msspy/craft/usv_sim.py) moves the payload of this vehicle off
+centre, offers other guidance laws, and takes the waves as an option. For the hydrodynamic vessels,
+[`SIMhydroVessel`](msspy/craft/hydrovessel_sim.py) applies the wave loads itself:
+set `Hs`, `w0` and `beta_wave` in `cfg["environment"]`, where the script below
+sets the current.
 
 #### Start from your own hull
 
@@ -886,7 +951,7 @@ own code too. The library itself is not yet clean under `mypy`.
 quick reference, and the API pages from the docstrings, so there is no page to
 edit by hand. The two pictures at the top of this page are drawn during that
 build, by the code of [Quick start](#quick-start) and of
-[Write a mission for a vehicle](#write-a-mission-for-a-vehicle). A new section of the README goes in the list of pages of
+[Write a mission for an underwater vehicle](#write-a-mission-for-an-underwater-vehicle). A new section of the README goes in the list of pages of
 [`docs/conf.py`](docs/conf.py).
 
 ```bash

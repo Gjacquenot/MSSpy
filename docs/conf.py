@@ -219,7 +219,7 @@ def draw_pictures() -> None:
     run_code("Quick start")
     plt.gcf().savefig(out / "quickstart.png", dpi=100)
 
-    mission = run_code("Write a mission for a vehicle")
+    mission = run_code("Write a mission for an underwater vehicle")
     animation = animateShip(
         mission["north"],
         mission["east"],
