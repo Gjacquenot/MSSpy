@@ -12,7 +12,7 @@ def test_every_section_of_the_readme_is_in_a_page() -> None:
     headings, section = conf["headings"], conf["section"]
 
     # the first page, the sections of the other pages, and what the sidebar replaces
-    titles = ["What the repository contains", "Table of Contents"]
+    titles = ["Quick start", "What the repository contains", "Table of Contents"]
     titles += [title for _, _, of_page in conf["PAGES"] for title in of_page]
     documented = {
         heading

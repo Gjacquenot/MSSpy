@@ -2,13 +2,15 @@
 
 The guide is not written twice: its pages are cut out of ``README.md`` and the
 quick reference each time the documentation is built, and there is one page per
-module of the package. Both are in folders that git ignores.
+module of the package. The pictures of the first page are drawn by the code of
+the README. All of this is in folders that git ignores.
 """
 
 import inspect
 import pkgutil
 import re
 import shutil
+import warnings
 from pathlib import Path
 
 import msspy
@@ -16,6 +18,8 @@ import msspy
 DOCS = Path(__file__).parent
 ROOT = DOCS.parent
 REPOSITORY = "https://github.com/Gjacquenot/MSSpy"
+# where the README finds the pictures that the build draws
+PICTURES = "https://msspy.readthedocs.io/en/latest/_images/"
 QUICK_REFERENCE = "MSSpy Quick Reference.md"
 
 project = "MSSpy"
@@ -134,7 +138,8 @@ def relink(text: str, page: str, anchors: dict[str, str]) -> str:
 def write_guide() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     # the page that holds each anchor of the README
-    anchors = {}
+    first = ("quick-start", "what-the-repository-contains")
+    anchors = {anchor: f"../index#{anchor}" for anchor in first}
     for page, title, titles in PAGES:
         for name in titles:
             for _, _, heading in headings("\n".join(section(readme, name)[1])):
@@ -177,7 +182,57 @@ def write_guide() -> None:
     )
     for page, _, _ in PAGES:
         text = re.sub(rf"\]\({page}\.md(?=[#)])", f"](guide/{page}.md", text)
+    # the pictures of this build, not those of the published site
+    text = text.replace(PICTURES, "guide/")
     (out / "introduction.txt").write_text(text, encoding="utf-8")
+
+
+# ---- The pictures, from the code of the README ----------------------------
+
+
+def run_code(title: str) -> dict:
+    """Run the Python code of a section of the README, and return its names."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    lines = "\n".join(section(readme, title)[1])
+    code = re.search(r"^```python\n(.*?)^```", lines, re.MULTILINE | re.DOTALL)[1]
+    names: dict = {}
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=".*non-interactive")  # plt.show
+        exec(compile(code, f"README.md, {title}", "exec"), names)
+    return names
+
+
+def draw_pictures() -> None:
+    """Draw ``mission.gif`` and ``quickstart.png``, which the README shows."""
+    import matplotlib
+
+    matplotlib.use("Agg")  # no window
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import PillowWriter
+
+    from msspy.library.animation import FPS, GIF_DPI, animateShip
+
+    out = DOCS / "guide"
+
+    plt.close("all")
+    run_code("Quick start")
+    plt.gcf().savefig(out / "quickstart.png", dpi=100)
+
+    mission = run_code("Write a mission for a vehicle")
+    animation = animateShip(
+        mission["north"],
+        mission["east"],
+        shipSize=0.08,
+        time=mission["t"],
+        title="REMUS 100",
+        display=False,
+    )
+    figure = animation._fig  # to add the waypoints to the animated path
+    figure.set_size_inches(6, 6)
+    waypoints = mission["waypoints"]
+    figure.axes[0].plot(waypoints.y, waypoints.x, "ko--", linewidth=1, zorder=1)
+    animation.save(out / "mission.gif", writer=PillowWriter(fps=FPS), dpi=GIF_DPI)
+    plt.close("all")
 
 
 # ---- The API, from the docstrings -----------------------------------------
@@ -255,5 +310,6 @@ def format_docstring(
 def setup(app: object) -> None:
     write_api()
     write_guide()
+    draw_pictures()
     # before napoleon, which reads the sections of the docstrings
     app.connect("autodoc-process-docstring", format_docstring, priority=400)

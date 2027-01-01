@@ -152,6 +152,9 @@ Update it in the same change as the code.
   `msspy.x.y`. Keep the counts and "Status of the port" right.
 - `MSSpy Quick Reference.md`: add new public functions.
 - `notebooks/`: commit notebooks without their outputs.
+- The documentation build runs the code of "Quick start" and of "Write a mission
+  for a vehicle" in the README to draw the pictures of its first page; the README
+  shows them from the published site.
 - Docstrings and the README are also built into the documentation, where a
   Sphinx warning fails CI. In a docstring, put code with `*` or `_` at the end of
   a word in double backticks.
