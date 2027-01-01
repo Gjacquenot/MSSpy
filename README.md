@@ -68,7 +68,12 @@ plotSIMfrigate(data)
   - [Demos](#demos)
   - [Create your own scenario](#create-your-own-scenario)
     - [Write a mission for a vehicle](#write-a-mission-for-a-vehicle)
+    - [Add waves to the mission](#add-waves-to-the-mission)
     - [Start from your own hull](#start-from-your-own-hull)
+- [Conventions](#conventions)
+  - [Frames and vehicle pose](#frames-and-vehicle-pose)
+  - [Sea state and wave direction](#sea-state-and-wave-direction)
+  - [Wave response](#wave-response)
 - [Differences from MATLAB](#differences-from-matlab)
 - [Development](#development)
   - [Set up for development](#set-up-for-development)
@@ -176,7 +181,8 @@ msspy SIMremus100 --help
 The names tell what they are: `SIMname` is one of the [simulations](#simulations),
 `exName` one of the [examples](#examples), `guiSIMhydroVessel` the
 [setup window](#setup-window-of-a-hydrodynamic-vessel), and the rest are the
-[demos](#demos).
+[demos](#demos). The frames, units and signs of the arguments are in
+[Conventions](#conventions).
 
 In Python, `help` describes a function, its arguments and what it returns:
 
@@ -552,6 +558,87 @@ vehicle has other inputs `ui`, which `help` describes, and its `*_sim.py` module
 shows how MSS controls it.
 [`SIMremus100`](msspy/craft/auv_sim.py) also adds wave loads to this vehicle.
 
+#### Add waves to the mission
+
+Waves act on a hull through its force RAOs (response amplitude operators). This
+continues the script above, in the same file: it runs the mission 3 m below the
+surface, in calm water and in a sea of 1 m significant wave height, and compares
+depth and pitch. Close the window of the first figure to go on.
+
+```python
+from msspy.hydro.vessels import loadVessel
+from msspy.library.kinematics import Hmtrx
+from msspy.library.wave_response import (
+    waveDriftRAO,
+    waveForceRAO,
+    waveInitialization,
+)
+
+# 5. The sea state, and the wave loads on this hull
+sea = {"Hs": 1.0, "w0": 1.5, "spectrumType": "JONSWAP"}  # height (m), peak (rad/s)
+sea |= {"numFreqIntervals": 100, "spreadingFlag": True, "numDirections": 24}
+beta_wave = np.deg2rad(140)  # the waves travel towards this direction, from North
+vessel = loadVessel("remus100.mat")  # wave force RAOs, given at the CG
+_, waves = waveInitialization(vessel, sea, rng=np.random.default_rng(1))
+H = Hmtrx(vessel["r_bG"])  # lever arm from CO to CG
+z_d = 3.0  # waves fade with depth, so swim close to the surface (m)
+
+
+def remus_in_waves(x, ui, tau_wave):
+    """The vehicle model, with the wave loads at CO added."""
+    xdot, _, M = remus100(x, ui, Vc, betaVc)
+    xdot[:6] += np.linalg.solve(M, tau_wave)
+    return xdot
+
+
+def run(waves):
+    """The loop of above. With waves=None, the water is calm."""
+    guidance = ALOSpsi()
+    x = np.zeros(12)
+    x[0], x[8] = 1.0, z_d
+    log = []
+    for k in range(int(T_final / h)):
+        u, v, q, r = x[[0, 1, 4, 5]]
+        north, east, depth, theta, psi = x[[6, 7, 8, 10, 11]]
+        psi_ref, _, _, _ = guidance(north, east, 15, 0.002, h, 10, waypoints)
+        delta_r = -1.0 * ssa(psi - psi_ref) - 2.0 * r
+        delta_s = 1.5 * ssa(theta - 0.1 * (depth - z_d)) + 2.0 * q
+        delta_r, delta_s = np.clip([delta_r, delta_s], -np.deg2rad(20), np.deg2rad(20))
+
+        tau_wave = np.zeros(6)
+        if waves is not None:  # U is the speed, which sets the encounter frequency
+            U = np.hypot(u, v)
+            tau1, _, waves = waveForceRAO(k * h, waves, U, psi, beta_wave, depth)
+            tau2, waves = waveDriftRAO(waves, psi, beta_wave, depth)
+            tau_wave = H.T @ (tau1 + tau2)  # from CG to CO
+
+        log.append([k * h, north, east, depth, np.rad2deg(theta)])
+        x = rk4(remus_in_waves, h, x, [delta_r, delta_s, 1200], tau_wave)
+    return np.array(log).T
+
+
+calm, rough = run(None), run(waves)
+figure, (down, pitch) = plt.subplots(2, figsize=(7, 6), layout="constrained")
+for (t, _, _, depth, theta), label in ((rough, "waves"), (calm, "calm water")):
+    down.plot(t, depth, label=label)
+    pitch.plot(t, theta, label=label)
+down.set(ylabel="Depth (m)")
+down.invert_yaxis()
+down.legend()
+pitch.set(xlabel="Time (s)", ylabel="Pitch (deg)")
+plt.show()
+```
+
+`waveForceRAO` gives the first-order wave loads, which oscillate, and
+`waveDriftRAO` the mean drift loads. Both take the wave direction and the heading
+as in [Conventions](#conventions). Keep the `waves` that `waveForceRAO` returns:
+it holds the phase of each wave component. The seeded `rng` gives the same sea on
+each run.
+
+A surface vessel needs no `depth`. For the hydrodynamic vessels,
+[`SIMhydroVessel`](msspy/craft/hydrovessel_sim.py) applies these loads itself:
+set `Hs`, `w0` and `beta_wave` in `cfg["environment"]`, as in the next script.
+
 #### Start from your own hull
 
 This is the route of the MSS guide
@@ -606,6 +693,96 @@ for _ in range(int(60 / h)):
 The [`otter`](msspy/craft/usv.py) and [`lauvMarie`](msspy/craft/auv.py) models
 show how to extend this generic model for a craft. Validate your model against
 measurements before you rely on it.
+
+## Conventions
+
+They are those of MSS and of Fossen's Handbook. Units are SI, and angles are in
+radians unless a name says otherwise.
+
+### Frames and vehicle pose
+
+- **NED**, the inertial frame: x to the North, y to the East, z down.
+- **BODY**, fixed to the craft: x forward, y to starboard, z down. Its origin
+  **CO** is the point about which the equations of motion are written. It is not
+  always the centre of gravity **CG**: `r_bG` is the vector from CO to CG.
+
+| Vector | Components | Meaning | Frame |
+|---|---|---|---|
+| `eta` | `x, y, z, phi, theta, psi` | North, East and Down position (m); roll, pitch and yaw angles | NED |
+| `nu` | `u, v, w, p, q, r` | surge, sway and heave velocity (m/s); roll, pitch and yaw rate (rad/s), of CO | BODY |
+| `tau` | `X, Y, Z, K, M, N` | forces (N) and moments (Nm) at CO | BODY |
+
+- **Signs:** positive roll puts the starboard side down, positive pitch the bow
+  up, and positive yaw turns the bow from North towards East. Depth `z` and heave
+  velocity `w` are positive downwards.
+- **Rotation:** the Euler angles are applied in the order yaw, pitch, roll.
+  `Rzyx(phi, theta, psi)` of
+  [`msspy.library.kinematics`](msspy/library/kinematics.py) turns BODY vectors
+  into NED, so the position rate is `Rzyx(...) @ nu[:3]` and the angle rates are
+  `Tzyx(phi, theta) @ nu[3:]`, which is singular at a pitch of ±90°.
+- **Quaternions** avoid that singularity. They are `[eta, eps1, eps2, eps3]`,
+  the scalar part first. `remus100` also takes a state with them in place of the
+  Euler angles, which has 13 entries.
+- `ssa(angle)` maps an angle, such as a heading error, to [−π, π).
+- **Order of the state vector:** it depends on the model. `remus100`, `otter` and
+  `hydroVessel` use `x = [nu, eta]`, `northernClipper` uses `[x, y, psi, u, v, r]`,
+  `mariner` uses `[u, v, r, x, y, psi, delta]` and `DSRV` uses
+  `[w, q, x, z, theta]`. Read `help()` of the model.
+- **Ocean current:** `Vc` is its speed (m/s) and `betaVc` the direction it flows
+  **towards**, from North towards East. A vertical current is positive downwards.
+
+### Sea state and wave direction
+
+- **Sea state:** `Hs` is the significant wave height (m), four times the square
+  root of the area under the spectrum, and `w0` its peak frequency (rad/s). The
+  spectrum S(ω) is in m²s.
+- **Direction:** `beta_wave` is the direction the waves travel **towards**, from
+  North towards East. Weather reports give the direction waves come from, which
+  differs by 180°.
+- **Relative direction** β = `beta_wave − psi`:
+
+| β | The waves travel | Sea |
+|---|---|---|
+| 0° | the way the craft heads | following |
+| 90° | to starboard | beam, from port |
+| 180° | against the craft | head |
+| 270° | to port | beam, from starboard |
+
+- **Spreading:** with `spreadingFlag`, the energy is spread over directions μ
+  within ±90° of `beta_wave`, with the weight (2/π) cos² μ.
+- **Wave components:** the sea is a sum of regular waves, each of amplitude
+  `a = sqrt(2 S(ω) M(μ) Δω Δμ)`, where M is the spreading weight, and of random
+  phase. The wave elevation is positive **upwards**, unlike z.
+- **Encounter frequency:** ω_e = ω − ω² U cos(β) / g, in deep water, for a craft
+  at forward speed U. It keeps its sign: it is negative when the craft overtakes
+  the waves.
+
+### Wave response
+
+- **Tables:** `vessel["forceRAO"]` holds wave loads and `vessel["motionRAO"]`
+  motions, both per metre of wave amplitude: N/m and Nm/m, or m/m and rad/m.
+  Each has the frequencies `w` (rad/s) and, per degree of freedom, `amp` and
+  `phase` (rad), one row per frequency and one column per direction of
+  `vessel["headings"]`, which is β from 0° to 350° in steps of 10°.
+- **Phase:** for a wave elevation `a cos(φ)`, the response is
+  `a · amp · cos(φ + phase)`; a positive phase leads the wave. The components are
+  those of `tau` and `eta`, with their signs. So in very long waves, which a
+  craft follows like a water particle, heave has an amplitude of 1 m/m and a
+  phase of 180° (up is negative z), and surge in a following sea a phase of −90°.
+- **Reference point:** the tables refer to the point that
+  `vessel["hydrodynamic_reference"]` names: CG for `s175`, `supply` and
+  `remus100`, and the waterline origin of WAMIT for `tanker`, `fpso` and
+  `semisub`. With `r` the vector from CO to that point, the loads at CO are
+  `Hmtrx(r).T @ tau`.
+- **Functions** of [`msspy.library.wave_response`](msspy/library/wave_response.py),
+  after `waveInitialization`:
+  `waveForceRAO` returns the first-order loads; `waveDriftRAO` the mean drift
+  loads in surge, sway and yaw, from coefficients per squared wave amplitude;
+  and `waveMotionRAO`, for a model initialized with `"motion"`, the wave-frequency
+  `eta`, `nu` and acceleration, to add to those of the manoeuvring model.
+- **Depth:** for a submerged craft, give `depth` (m, positive down). Below the
+  depth at which the tables were computed, the first-order loads fade as
+  exp(−k Δd) and the drift loads as exp(−2k Δd), with k = ω²/g.
 
 ## Differences from MATLAB
 

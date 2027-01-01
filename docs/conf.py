@@ -62,6 +62,7 @@ PAGES = (
     ("simulations", "Simulations", ["Simulations"]),
     ("examples", "Examples and demos", ["Examples", "Demos"]),
     ("scenario", "Create your own scenario", ["Create your own scenario"]),
+    ("conventions", "Conventions", ["Conventions"]),
     ("differences", "Differences from MATLAB", ["Differences from MATLAB"]),
     ("development", "Development", ["Development"]),
     (

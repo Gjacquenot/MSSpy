@@ -10,6 +10,7 @@ guide/library
 guide/simulations
 guide/examples
 guide/scenario
+guide/conventions
 guide/differences
 ```
 
