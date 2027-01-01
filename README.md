@@ -701,7 +701,8 @@ surface vehicle gives no `depth` to the wave functions.
 [`SIMotter`](msspy/craft/usv_sim.py) moves the payload of this vehicle off
 centre, offers other guidance laws, and takes the waves as an option. For the hydrodynamic vessels,
 [`SIMhydroVessel`](msspy/craft/hydrovessel_sim.py) applies the wave loads itself:
-set `Hs`, `w0` and `beta_wave` in `cfg["environment"]`, as in the script below.
+set `Hs`, `w0` and `beta_wave` in `cfg["environment"]`, where the script below
+sets the current.
 
 #### Start from your own hull
 
