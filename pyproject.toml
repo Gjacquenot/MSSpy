@@ -41,6 +41,7 @@ lint = ["ruff>=0.17,<0.18"]
 msspy = "msspy.__main__:main"
 
 [project.urls]
+Documentation = "https://msspy.readthedocs.io"
 Repository = "https://github.com/Gjacquenot/MSSpy"
 Issues = "https://github.com/Gjacquenot/MSSpy/issues"
 Upstream = "https://github.com/cybergalactic/MSS"
